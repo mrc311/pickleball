@@ -1,4 +1,7 @@
-const CACHE_NAME = 'pickle-dicks-pwa-v1';
+const SHELL_CACHE = 'dink-ralley-shell-v2';
+const CDN_CACHE = 'dink-ralley-cdn-v2';
+const KEEP_CACHES = new Set([SHELL_CACHE, CDN_CACHE]);
+
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,6 +12,7 @@ const APP_SHELL = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png'
 ];
+
 const STATIC_CDN_HOSTS = new Set([
   'cdn.tailwindcss.com',
   'cdn.jsdelivr.net',
@@ -18,7 +22,9 @@ const STATIC_CDN_HOSTS = new Set([
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(SHELL_CACHE).then((cache) =>
+      Promise.allSettled(APP_SHELL.map((asset) => cache.add(asset)))
+    )
   );
   self.skipWaiting();
 });
@@ -28,7 +34,11 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith('pickle-dicks-pwa-') && key !== CACHE_NAME)
+          .filter(
+            (key) =>
+              (key.startsWith('pickle-dicks-pwa-') || key.startsWith('dink-ralley-')) &&
+              !KEEP_CACHES.has(key)
+          )
           .map((key) => caches.delete(key))
       )
     )
@@ -50,10 +60,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for Tailwind, confetti, and Google Fonts so offline launches stay styled
+  // Stale-while-revalidate for Tailwind, confetti, and Google Fonts in a separate cache
   if (STATIC_CDN_HOSTS.has(url.hostname)) {
     event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
+      caches.open(CDN_CACHE).then((cache) =>
         cache.match(req).then((cached) => {
           const networkFetch = fetch(req)
             .then((res) => {
@@ -78,7 +88,7 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+            caches.open(SHELL_CACHE).then((cache) => cache.put('./index.html', copy));
           }
           return res;
         })
@@ -93,7 +103,7 @@ self.addEventListener('fetch', (event) => {
       return fetch(req).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy));
         }
         return res;
       });

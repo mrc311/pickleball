@@ -3,11 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Pickle Dicks Clubhouse</title>
+  <title>Dink Ralley</title>
   <meta name="description" content="Weekly pickleball RSVP roll call, court brackets, round robin standings, and season leaderboard." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="canonical" href="https://www.dinkralley.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Dink Ralley" />
+  <meta property="og:description" content="Weekly pickleball RSVP roll call, court brackets, round robin standings, and season leaderboard." />
+  <meta property="og:url" content="https://www.dinkralley.com/" />
+  <meta property="og:image" content="https://www.dinkralley.com/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Clubhouse" />
+  <meta name="apple-mobile-web-app-title" content="Dink Ralley" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0B0F14" />
   <link rel="manifest" href="./manifest.json" />
@@ -506,7 +514,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="header-brand-text font-display font-extrabold text-lg sm:text-2xl leading-none text-white tracking-wide uppercase truncate">
-              Pickle Dicks <span class="hidden lg:inline opacity-75">Clubhouse</span>
+              Dink Ralley
             </span>
           </div>
           <p id="headerThemeSubtitle" class="header-brand-sub text-[9px] sm:text-[10px] font-bold tracking-[0.14em] uppercase text-[#C4F042] leading-tight truncate mt-0.5">
@@ -639,6 +647,10 @@
             <button id="btnOpenPinSettings" type="button" role="menuitem"
               class="w-full text-left px-4 py-3 text-xs font-bold text-slate-300 hover:bg-[#212C38] flex items-center gap-2.5 cursor-pointer">
               <span>🔐</span> <span id="pinMenuLabel">Set Organizer PIN</span>
+            </button>
+            <button id="btnLockOrganizer" type="button" role="menuitem"
+              class="hidden w-full text-left px-4 py-2.5 text-xs font-bold text-amber-300 hover:bg-[#212C38] flex items-center gap-2.5 cursor-pointer">
+              <span>🔒</span> Lock Organizer Controls
             </button>
           </div>
         </div>
@@ -1303,8 +1315,19 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbznh2fKoSAZhHRKPpZD98AVB2Uz6lJCAsL5kDVvy1hbrYC5f0LyNc-tZoXAzBeRVk3hZQ/exec';
+    const APP_BRAND = {
+      publicName: 'Dink Ralley',
+      crewName: 'Pickle Dicks',
+      clubLabel: 'The Clubhouse',
+      siteUrl: 'https://www.dinkralley.com',
+      icsDomain: 'www.dinkralley.com',
+      prodId: '-//Dink Ralley//Matchday//EN'
+    };
     const STORAGE_KEY = 'pickle_dicks_clubhouse_v5';
     const LOCAL_PREFS_KEY = 'pickle_dicks_local_prefs_v1';
+    const PENDING_SYNC_KEY = 'pickle_dicks_pending_sync_v1';
+    const FETCH_TIMEOUT_MS = 10000;
+    const SYNC_TIMEOUT_MS = 12000;
     const MODAL_IDS = ['modalManualBracket', 'modalEditWeek', 'modalNewWeek', 'modalAddPlayer', 'modalPin', 'modalAddToCal'];
 
     const DEFAULT_STATE = {
@@ -1316,7 +1339,6 @@
         locationName: 'The Springs',
         locationUrl: ''
       },
-      manageMode: false,
       players: [
         { id: 'p-patrick', name: 'Patrick', isGuest: false, hostId: '', status: 'not_going', phone: '', gamesPlayed: 0, weeksPlayed: 0, titlesWon: 0, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 },
         { id: 'p-greg-r', name: 'Greg R', isGuest: false, hostId: '', status: 'undecided', phone: '', gamesPlayed: 0, weeksPlayed: 0, titlesWon: 0, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 },
@@ -1339,6 +1361,7 @@
     let addPlayerMode = 'regular';
     let editingPlayerId = null;
     let switchingPlayer = false;
+    let manageMode = false;
     let pinUnlocked = false;
     let pendingPinCallback = null;
     let pinModalMode = 'unlock';
@@ -1348,7 +1371,10 @@
     let isSyncing = false;
     let isFetching = false;
     let localMutationSeq = 0;
-    let pendingSyncJob = null;
+    let pendingSyncQueue = loadPendingSync();
+    let syncRetryTimer = null;
+    let syncRetryAttempt = 0;
+    let serverRevision = null;
     let lastFocusedEl = null;
     let scoreSyncTimer = null;
     let toastTimer = null;
@@ -1405,6 +1431,33 @@
       try { localStorage.setItem(LOCAL_PREFS_KEY, JSON.stringify(localPrefs)); } catch (e) {}
     }
 
+    function loadPendingSync() {
+      try {
+        const raw = localStorage.getItem(PENDING_SYNC_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.filter(item => item && (item.type === 'saveState' || (item.type === 'updateRsvp' && item.playerId)));
+          }
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function savePendingSync() {
+      try {
+        if (pendingSyncQueue.length) {
+          localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(pendingSyncQueue));
+        } else {
+          localStorage.removeItem(PENDING_SYNC_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function hasPendingSync() {
+      return pendingSyncQueue.length > 0;
+    }
+
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1412,6 +1465,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.session && Array.isArray(parsed.players)) {
             if (!Array.isArray(parsed.pastChampions)) parsed.pastChampions = [];
+            delete parsed.manageMode;
             return migrateMichaelToMike(parsed);
           }
         }
@@ -1421,7 +1475,9 @@
 
     function saveLocalState(fromServer) {
       if (!fromServer) localMutationSeq++;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      const clean = JSON.parse(JSON.stringify(state));
+      delete clean.manageMode;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clean)); } catch (e) {}
     }
 
     function buildServerStatePayload() {
@@ -1437,6 +1493,7 @@
       delete copy.manageMode;
       delete copy.selectedPlayerId;
       delete copy.activeTab;
+      delete copy.revision;
       return JSON.stringify(copy);
     }
 
@@ -1582,21 +1639,89 @@
       return el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA');
     }
 
+    async function fetchWithTimeout(url, options, timeoutMs) {
+      const hasAbort = typeof AbortController === 'function';
+      const controller = hasAbort ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        const opts = controller ? Object.assign({}, options, { signal: controller.signal }) : options;
+        return await fetch(url, opts);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    function clearSyncRetry() {
+      if (syncRetryTimer) {
+        clearTimeout(syncRetryTimer);
+        syncRetryTimer = null;
+      }
+    }
+
+    function scheduleSyncRetry() {
+      if (syncRetryTimer || !hasPendingSync()) return;
+      const delay = Math.min(60000, 5000 * Math.pow(2, syncRetryAttempt));
+      syncRetryAttempt = Math.min(syncRetryAttempt + 1, 5);
+      syncRetryTimer = setTimeout(() => {
+        syncRetryTimer = null;
+        if (hasPendingSync() && !isSyncing && navigator.onLine !== false) {
+          flushPendingSync(true);
+        }
+      }, delay);
+    }
+
+    function enqueueSyncJob(action, extraPayload) {
+      const seq = localMutationSeq;
+      if (action === 'updateRsvp' && extraPayload && extraPayload.playerId) {
+        const hasFullSave = pendingSyncQueue.some(item => item.type === 'saveState');
+        if (hasFullSave) {
+          pendingSyncQueue = [{ type: 'saveState', seq, ts: Date.now() }];
+        } else {
+          pendingSyncQueue = pendingSyncQueue.filter(item => !(item.type === 'updateRsvp' && item.playerId === extraPayload.playerId));
+          pendingSyncQueue.push({
+            type: 'updateRsvp',
+            playerId: extraPayload.playerId,
+            status: extraPayload.status,
+            seq,
+            ts: Date.now()
+          });
+        }
+      } else {
+        pendingSyncQueue = [{ type: 'saveState', seq, ts: Date.now() }];
+      }
+      savePendingSync();
+    }
+
     async function fetchStateFromServer(silent) {
       if (isSyncing || isFetching) return;
+      if (scoreSyncTimer) {
+        flushPendingScoreSync();
+        return;
+      }
+      if (hasPendingSync()) {
+        if (!silent) {
+          await flushPendingSync(false);
+        } else {
+          scheduleSyncRetry();
+        }
+        return;
+      }
       isFetching = true;
       const seqAtStart = localMutationSeq;
       if (!silent) setSyncStatus('Syncing...', 'pending');
       try {
         const sep = API_URL.includes('?') ? '&' : '?';
-        const res = await fetch(`${API_URL}${sep}t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
+        const res = await fetchWithTimeout(`${API_URL}${sep}t=${Date.now()}`, { method: 'GET', cache: 'no-store' }, FETCH_TIMEOUT_MS);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        if (seqAtStart !== localMutationSeq || isSyncing) return;
+        if (seqAtStart !== localMutationSeq || isSyncing || hasPendingSync() || scoreSyncTimer) return;
         const serverState = (data && data.state) ? data.state : data;
         if (serverState && serverState.session && Array.isArray(serverState.players)) {
           if (!Array.isArray(serverState.pastChampions)) serverState.pastChampions = [];
+          const nextRev = (data && data.revision !== undefined) ? data.revision : (serverState.revision !== undefined ? serverState.revision : null);
+          if (nextRev !== null) serverRevision = nextRev;
+          delete serverState.manageMode;
           const migrated = migrateMichaelToMike(serverState);
-          migrated.manageMode = state.manageMode;
           if (comparableStateJson(migrated) !== comparableStateJson(state)) {
             state = migrated;
             saveLocalState(true);
@@ -1604,92 +1729,162 @@
           }
           setSyncStatus('Live', 'ok');
         } else if (data && data.ok && !data.state) {
-          isFetching = false;
-          await syncStateToServer('saveState');
-          return;
+          setSyncStatus('Server Empty', 'pending');
+          if (!silent) showToast('Server returned empty state. Local data was kept safe.');
         } else {
           setSyncStatus('Sync Error', 'error');
         }
       } catch (err) {
-        if (!silent) setSyncStatus('Offline', 'error');
+        if (!silent) setSyncStatus(navigator.onLine === false ? 'Offline' : 'Sync Error', 'error');
       } finally {
         isFetching = false;
       }
     }
 
-    async function syncStateToServer(action, extraPayload) {
-      saveLocalState();
-      const jobSeq = localMutationSeq;
-      const cleanState = buildServerStatePayload();
-
-      if (isSyncing) {
-        pendingSyncJob = { action: 'saveState', extraPayload: null, seq: jobSeq, statePayload: cleanState };
-        return;
-      }
-
+    async function flushPendingSync(silent) {
+      if (isSyncing || !hasPendingSync()) return;
+      clearSyncRetry();
       isSyncing = true;
-      let currentJob = { action, extraPayload, seq: jobSeq, statePayload: cleanState };
+      let hadError = false;
 
       try {
-        while (currentJob) {
+        while (pendingSyncQueue.length > 0) {
+          const item = pendingSyncQueue[0];
+          const sentSeq = item.seq;
+          const statePayload = buildServerStatePayload();
           setSyncStatus('Saving...', 'pending');
-          const body = currentJob.action === 'updateRsvp' && currentJob.extraPayload
+
+          const body = item.type === 'updateRsvp'
             ? {
                 action: 'updateRsvp',
-                playerId: currentJob.extraPayload.playerId,
-                status: currentJob.extraPayload.status,
-                fallbackState: currentJob.statePayload
+                playerId: item.playerId,
+                status: item.status,
+                fallbackState: statePayload
               }
-            : { action: 'saveState', state: currentJob.statePayload };
+            : Object.assign(
+                { action: 'saveState', state: statePayload },
+                serverRevision !== null ? { baseRevision: serverRevision } : {}
+              );
 
-          const res = await fetch(API_URL, {
+          const res = await fetchWithTimeout(API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(body)
-          });
+          }, SYNC_TIMEOUT_MS);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
 
+          if (data && data.conflict) {
+            hadError = true;
+            setSyncStatus('Conflict', 'error');
+            if (!silent) showToast('Another device updated the server. Refresh to review changes.');
+            break;
+          }
+
+          if (!data || !data.ok) {
+            hadError = true;
+            setSyncStatus('Saved Local', 'error');
+            scheduleSyncRetry();
+            break;
+          }
+
+          if (data.revision !== undefined) {
+            serverRevision = data.revision;
+          } else if (data.state && data.state.revision !== undefined) {
+            serverRevision = data.state.revision;
+          }
+
+          // Remove head item only if it wasn't superseded by a newer mutation while in flight
+          if (pendingSyncQueue.length > 0 && pendingSyncQueue[0].seq === sentSeq && pendingSyncQueue[0].type === item.type && pendingSyncQueue[0].playerId === item.playerId) {
+            pendingSyncQueue.shift();
+          } else if (item.type === 'saveState' && pendingSyncQueue.length > 0 && pendingSyncQueue[0].type === 'saveState' && pendingSyncQueue[0].seq === sentSeq) {
+            pendingSyncQueue.shift();
+          }
+          savePendingSync();
+
           if (
-            currentJob.action === 'updateRsvp' &&
-            data && data.state && typeof data.state === 'object' &&
+            item.type === 'updateRsvp' &&
+            data.state && typeof data.state === 'object' &&
             data.state.session && Array.isArray(data.state.players) &&
-            currentJob.seq === localMutationSeq &&
-            !pendingSyncJob
+            pendingSyncQueue.length === 0 &&
+            sentSeq === localMutationSeq &&
+            !scoreSyncTimer
           ) {
             if (!Array.isArray(data.state.pastChampions)) data.state.pastChampions = [];
+            delete data.state.manageMode;
             const merged = migrateMichaelToMike(data.state);
-            merged.manageMode = state.manageMode;
             if (comparableStateJson(merged) !== comparableStateJson(state)) {
               state = merged;
               saveLocalState(true);
               renderAll(true);
             }
           }
+        }
 
-          setSyncStatus(data && data.ok ? 'Live' : 'Saved Local', data && data.ok ? 'ok' : 'error');
-
-          if (pendingSyncJob) {
-            currentJob = pendingSyncJob;
-            pendingSyncJob = null;
-          } else {
-            currentJob = null;
-          }
+        if (!hadError && pendingSyncQueue.length === 0) {
+          syncRetryAttempt = 0;
+          clearSyncRetry();
+          setSyncStatus('Live', 'ok');
+          if (!silent) showToast('All local changes synced.');
         }
       } catch (err) {
-        setSyncStatus('Saved Local', 'error');
+        setSyncStatus(navigator.onLine === false ? 'Offline · Saved' : 'Retry Sync', 'error');
+        scheduleSyncRetry();
+        if (!silent) showToast('Could not reach server — changes are saved locally.');
       } finally {
         isSyncing = false;
       }
     }
 
+    async function syncStateToServer(action, extraPayload) {
+      saveLocalState();
+      enqueueSyncJob(action, extraPayload);
+      if (isSyncing) return;
+      await flushPendingSync(true);
+    }
+
+    function flushPendingScoreSync() {
+      if (!scoreSyncTimer) return;
+      clearTimeout(scoreSyncTimer);
+      scoreSyncTimer = null;
+      syncStateToServer('saveState');
+    }
+
     setInterval(() => {
-      if (document.visibilityState === 'visible' && !isAnyModalOpen() && !isEditingInput() && !isSyncing && !isFetching) {
+      if (document.visibilityState !== 'visible' || isSyncing || isFetching || scoreSyncTimer) return;
+      if (hasPendingSync()) {
+        flushPendingSync(true);
+        return;
+      }
+      if (!isAnyModalOpen() && !isEditingInput()) {
         fetchStateFromServer(true);
       }
     }, 25000);
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && !isSyncing && !isFetching) {
+      if (document.visibilityState === 'hidden') {
+        flushPendingScoreSync();
+        return;
+      }
+      if (document.visibilityState === 'visible' && !isSyncing && !isFetching && !scoreSyncTimer) {
+        if (hasPendingSync()) {
+          flushPendingSync(true);
+        } else if (!isAnyModalOpen() && !isEditingInput()) {
+          fetchStateFromServer(true);
+        }
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      flushPendingScoreSync();
+    });
+
+    window.addEventListener('online', () => {
+      if (scoreSyncTimer) {
+        flushPendingScoreSync();
+      } else if (hasPendingSync()) {
+        flushPendingSync(true);
+      } else {
         fetchStateFromServer(true);
       }
     });
@@ -1826,8 +2021,8 @@
       const dtEnd = fmtLocal(endDt);
       const dtStamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
       const mapLink = getMapUrl(locationName, locationUrl);
-      const title = 'Pickle Dicks — Weekly Matchday';
-      const details = `Weekly Pickleball at ${locationName} (${timezone}). Maps: ${mapLink} | Clubhouse: https://picklers.netlify.app`;
+      const title = `${APP_BRAND.publicName} — Weekly Matchday`;
+      const details = `Weekly Pickleball at ${locationName} (${timezone}). Maps: ${mapLink} | ${APP_BRAND.publicName}: ${APP_BRAND.siteUrl}`;
       return { date: safeDate, dtStamp, dtStart, dtEnd, locationName, title, details };
     }
 
@@ -1836,9 +2031,9 @@
       const ics = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//Pickle Dicks//The Clubhouse//EN',
+        `PRODID:${APP_BRAND.prodId}`,
         'BEGIN:VEVENT',
-        `UID:pickledicks-${date}@picklers.netlify.app`,
+        `UID:dinkralley-${date}@${APP_BRAND.icsDomain}`,
         `DTSTAMP:${dtStamp}`,
         `DTSTART:${dtStart}`,
         `DTEND:${dtEnd}`,
@@ -2353,7 +2548,7 @@
       const { date, time, locationName } = state.session;
       const dtShort = formatDisplayDate(date).replace(/, \d{4}$/, '');
       const lines = [
-        `🏆 PICKLE DICKS — GAME DAY RECAP`,
+        `🏆 ${APP_BRAND.crewName.toUpperCase()} — GAME DAY RECAP`,
         `📅 ${dtShort} @ ${time} · 📍 ${locationName}`,
         `━━━━━━━━━━━━━━━━━━━━`
       ];
@@ -2551,17 +2746,20 @@
 
       const pinIcon = document.getElementById('pinLockIcon');
       const pinMenu = document.getElementById('pinMenuLabel');
+      const lockBtn = document.getElementById('btnLockOrganizer');
       if (state.organizerPin) {
         pinIcon.classList.remove('hidden');
         pinMenu.textContent = pinUnlocked ? 'Change / Remove PIN' : 'Unlock / Change PIN';
+        if (lockBtn) lockBtn.classList.toggle('hidden', !pinUnlocked);
       } else {
         pinIcon.classList.add('hidden');
         pinMenu.textContent = 'Set Organizer PIN';
+        if (lockBtn) lockBtn.classList.add('hidden');
       }
 
-      document.getElementById('manageMenuLabel').textContent = state.manageMode ? 'Exit Manage Roster' : 'Manage Roster';
+      document.getElementById('manageMenuLabel').textContent = manageMode ? 'Exit Manage Roster' : 'Manage Roster';
       const manageBanner = document.getElementById('manageModeBanner');
-      if (state.manageMode) manageBanner.classList.remove('hidden');
+      if (manageMode) manageBanner.classList.remove('hidden');
       else manageBanner.classList.add('hidden');
     }
 
@@ -2721,7 +2919,8 @@
         ? '<span class="status-badge-out text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-red-500/15 text-red-400">OUT</span>'
         : '<span class="status-badge-nr text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">NR</span>';
 
-      const phoneBtn = (!p.isGuest && p.phone) ? `
+      const canViewPhones = !state.organizerPin || pinUnlocked || manageMode;
+      const phoneBtn = (!p.isGuest && p.phone && canViewPhones) ? `
         <button type="button" data-action="nudge" data-id="${escapeHtml(p.id)}" title="Text ${escapeHtml(p.name)}" aria-label="Text ${escapeHtml(p.name)}"
           class="surface-chip w-9 h-9 rounded-lg bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-200 transition cursor-pointer shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -2729,7 +2928,7 @@
           </svg>
         </button>` : '';
 
-      const manageControls = state.manageMode ? `
+      const manageControls = manageMode ? `
         <div class="mt-2.5 pt-2.5 border-t border-slate-500/20 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
             <button type="button" data-action="set-status" data-status="going" data-id="${escapeHtml(p.id)}"
@@ -3138,7 +3337,16 @@
     }
 
     // --- Event Listeners ---
-    document.getElementById('btnForceSync').addEventListener('click', () => fetchStateFromServer(false));
+    document.getElementById('btnForceSync').addEventListener('click', () => {
+      if (scoreSyncTimer) {
+        flushPendingScoreSync();
+        showToast('Syncing saved scores...');
+      } else if (hasPendingSync()) {
+        flushPendingSync(false);
+      } else {
+        fetchStateFromServer(false);
+      }
+    });
     document.getElementById('btnAddToCalendar').addEventListener('click', openCalendarModal);
     document.getElementById('linkCalApple').addEventListener('click', () => setTimeout(() => closeModal('modalAddToCal'), 250));
     document.getElementById('linkCalGoogle').addEventListener('click', () => setTimeout(() => closeModal('modalAddToCal'), 250));
@@ -3221,23 +3429,28 @@
       if (!player) return;
 
       if (action === 'nudge') {
+        if (state.organizerPin && !pinUnlocked && !manageMode) return;
         const cleanPhone = String(player.phone || '').replace(/[^\d+]/g, '');
         if (cleanPhone) window.location.href = `sms:${cleanPhone}`;
       } else if (action === 'set-status') {
-        player.status = btn.getAttribute('data-status');
-        renderAll();
-        syncStateToServer('updateRsvp', { playerId: player.id, status: player.status });
+        requireOrganizerAuth(() => {
+          player.status = btn.getAttribute('data-status');
+          renderAll();
+          syncStateToServer('updateRsvp', { playerId: player.id, status: player.status });
+        });
       } else if (action === 'edit') {
-        openEditPlayerModal(id);
+        requireOrganizerAuth(() => openEditPlayerModal(id));
       } else if (action === 'remove') {
-        const guestCount = state.players.filter(p => p.hostId === id).length;
-        const guestNote = guestCount > 0 ? ` and their ${guestCount} guest${guestCount > 1 ? 's' : ''}` : '';
-        if (!confirm(`Remove ${player.name}${guestNote} from the roster? Their season stats entry will also be removed.`)) return;
-        state.players = state.players.filter(p => p.id !== id && p.hostId !== id);
-        if (localPrefs.selectedPlayerId === id) { localPrefs.selectedPlayerId = ''; saveLocalPrefs(); }
-        renderAll();
-        syncStateToServer('saveState');
-        showToast(`Removed ${player.name} from the roster.`);
+        requireOrganizerAuth(() => {
+          const guestCount = state.players.filter(p => p.hostId === id).length;
+          const guestNote = guestCount > 0 ? ` and their ${guestCount} guest${guestCount > 1 ? 's' : ''}` : '';
+          if (!confirm(`Remove ${player.name}${guestNote} from the roster? Their season stats entry will also be removed.`)) return;
+          state.players = state.players.filter(p => p.id !== id && p.hostId !== id);
+          if (localPrefs.selectedPlayerId === id) { localPrefs.selectedPlayerId = ''; saveLocalPrefs(); }
+          renderAll();
+          syncStateToServer('saveState');
+          showToast(`Removed ${player.name} from the roster.`);
+        });
       }
     });
 
@@ -3519,7 +3732,7 @@
       if (!state.bracket?.rounds?.length) { showToast('Generate a bracket first!'); return; }
       const { date, time, locationName } = state.session;
       const dtShort = formatDisplayDate(date).replace(/, \d{4}$/, '');
-      const lines = [`🏓 PICKLE DICKS — ${dtShort} @ ${time} (${locationName})`, ''];
+      const lines = [`🏓 ${APP_BRAND.crewName.toUpperCase()} — ${dtShort} @ ${time} (${locationName})`, ''];
       state.bracket.rounds.forEach((round, rIdx) => {
         const visibleMatches = round.matches.filter(m => !m.isBye);
         if (!visibleMatches.length && !round.byes?.length) return;
@@ -3568,19 +3781,29 @@
     document.getElementById('btnResetWeek').addEventListener('click', openNewWeekHandler);
 
     document.getElementById('btnToggleManage').addEventListener('click', () => {
-      requireOrganizerAuth(() => { state.manageMode = !state.manageMode; renderAll(); });
+      requireOrganizerAuth(() => { manageMode = !manageMode; renderAll(true); });
     });
     document.getElementById('btnInlineManageDone').addEventListener('click', () => {
-      state.manageMode = false;
-      renderAll();
+      manageMode = false;
+      renderAll(true);
+    });
+    document.getElementById('btnLockOrganizer').addEventListener('click', () => {
+      pinUnlocked = false;
+      manageMode = false;
+      document.getElementById('organizerDropdown').classList.add('hidden');
+      document.getElementById('btnOrganizerMenu').setAttribute('aria-expanded', 'false');
+      renderAll(true);
+      showToast('Organizer controls locked.');
     });
 
     document.getElementById('btnOpenPinSettings').addEventListener('click', () => {
       requireOrganizerAuth(() => {
         pinModalMode = 'set';
         document.getElementById('pinModalTitle').textContent = 'Set Organizer PIN';
-        document.getElementById('pinModalDesc').textContent = 'Enter a 4-digit PIN to lock Edit Date, New Week, and Manage Roster (or leave blank to remove the PIN).';
-        document.getElementById('inputPinCode').value = state.organizerPin || '';
+        document.getElementById('pinModalDesc').textContent = state.organizerPin
+          ? 'Enter a new 4–6 digit PIN to change it, or leave blank to remove the PIN.'
+          : 'Enter a 4–6 digit PIN to lock Edit Date, New Week, and Manage Roster (or leave blank to keep unlocked).';
+        document.getElementById('inputPinCode').value = '';
         openModal('modalPin');
         document.getElementById('inputPinCode').focus();
       });
@@ -3646,17 +3869,19 @@
 
     document.getElementById('btnDeletePlayerModal').addEventListener('click', () => {
       if (!editingPlayerId) return;
-      const target = state.players.find(p => p.id === editingPlayerId);
-      const guestCount = state.players.filter(p => p.hostId === editingPlayerId).length;
-      const guestNote = guestCount > 0 ? ` and their ${guestCount} guest${guestCount > 1 ? 's' : ''}` : '';
-      if (!confirm(`Delete ${target ? target.name : 'this player'}${guestNote} from the roster? Their season stats entry will also be removed.`)) return;
-      state.players = state.players.filter(p => p.id !== editingPlayerId && p.hostId !== editingPlayerId);
-      if (localPrefs.selectedPlayerId === editingPlayerId) { localPrefs.selectedPlayerId = ''; saveLocalPrefs(); }
-      editingPlayerId = null;
-      closeModal('modalAddPlayer');
-      renderAll();
-      syncStateToServer('saveState');
-      if (target) showToast(`Deleted ${target.name} from the roster.`);
+      requireOrganizerAuth(() => {
+        const target = state.players.find(p => p.id === editingPlayerId);
+        const guestCount = state.players.filter(p => p.hostId === editingPlayerId).length;
+        const guestNote = guestCount > 0 ? ` and their ${guestCount} guest${guestCount > 1 ? 's' : ''}` : '';
+        if (!confirm(`Delete ${target ? target.name : 'this player'}${guestNote} from the roster? Their season stats entry will also be removed.`)) return;
+        state.players = state.players.filter(p => p.id !== editingPlayerId && p.hostId !== editingPlayerId);
+        if (localPrefs.selectedPlayerId === editingPlayerId) { localPrefs.selectedPlayerId = ''; saveLocalPrefs(); }
+        editingPlayerId = null;
+        closeModal('modalAddPlayer');
+        renderAll();
+        syncStateToServer('saveState');
+        if (target) showToast(`Deleted ${target.name} from the roster.`);
+      });
     });
 
     document.getElementById('formAddPlayer').addEventListener('submit', (e) => {
@@ -3713,7 +3938,7 @@
       const out = state.players.filter(p => p.status === 'not_going').map(p => p.name);
       const maybe = state.players.filter(p => p.status === 'undecided').map(p => p.name);
       const text = [
-        `PICKLE DICKS — ${formatDisplayDate(date)} @ ${time} (${timezone})`,
+        `${APP_BRAND.crewName.toUpperCase()} — ${formatDisplayDate(date)} @ ${time} (${timezone})`,
         `Location: ${locationName}`,
         `Going (${going.length}): ${going.join(', ') || 'None yet'}`,
         `Out (${out.length}): ${out.join(', ') || 'None'}`,
@@ -3791,7 +4016,12 @@
     });
 
     renderAll(true);
-    fetchStateFromServer(false);
+    if (hasPendingSync()) {
+      setSyncStatus(navigator.onLine === false ? 'Offline · Saved' : 'Pending Sync', 'error');
+      flushPendingSync(true);
+    } else {
+      fetchStateFromServer(false);
+    }
   </script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
