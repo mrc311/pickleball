@@ -1331,7 +1331,6 @@
     const MODAL_IDS = ['modalManualBracket', 'modalEditWeek', 'modalNewWeek', 'modalAddPlayer', 'modalPin', 'modalAddToCal'];
 
     const DEFAULT_STATE = {
-      organizerPin: '',
       session: {
         date: '2026-11-22',
         time: '10:00 AM',
@@ -1362,7 +1361,11 @@
     let editingPlayerId = null;
     let switchingPlayer = false;
     let manageMode = false;
+    let hasOrganizerPin = false;
     let pinUnlocked = false;
+    let activeSessionPin = '';
+    let unlockedPhones = {};
+    let pendingPhoneUpdates = {};
     let pendingPinCallback = null;
     let pinModalMode = 'unlock';
     let bracketEditMode = false;
@@ -1477,24 +1480,47 @@
       if (!fromServer) localMutationSeq++;
       const clean = JSON.parse(JSON.stringify(state));
       delete clean.manageMode;
+      delete clean.organizerPin;
+      if (Array.isArray(clean.players)) {
+        clean.players.forEach(p => { delete p.phone; });
+      }
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clean)); } catch (e) {}
     }
 
     function buildServerStatePayload() {
       const clean = JSON.parse(JSON.stringify(state));
       delete clean.manageMode;
+      delete clean.organizerPin;
+      delete clean.hasOrganizerPin;
+      delete clean.revision;
       delete clean.selectedPlayerId;
       delete clean.activeTab;
+      if (Array.isArray(clean.players)) {
+        clean.players.forEach(p => { delete p.phone; });
+      }
       return clean;
     }
 
     function comparableStateJson(s) {
       const copy = JSON.parse(JSON.stringify(s));
       delete copy.manageMode;
+      delete copy.organizerPin;
+      delete copy.hasOrganizerPin;
       delete copy.selectedPlayerId;
       delete copy.activeTab;
       delete copy.revision;
+      if (Array.isArray(copy.players)) {
+        copy.players.forEach(p => { delete p.phone; });
+      }
       return JSON.stringify(copy);
+    }
+
+    function getPlayerPhone(playerId) {
+      if (!playerId) return '';
+      if (Object.prototype.hasOwnProperty.call(unlockedPhones, playerId)) {
+        return unlockedPhones[playerId] || '';
+      }
+      return '';
     }
 
 
@@ -1720,16 +1746,27 @@
           if (!Array.isArray(serverState.pastChampions)) serverState.pastChampions = [];
           const nextRev = (data && data.revision !== undefined) ? data.revision : (serverState.revision !== undefined ? serverState.revision : null);
           if (nextRev !== null) serverRevision = nextRev;
+          if (data && typeof data.hasOrganizerPin === 'boolean') {
+            hasOrganizerPin = data.hasOrganizerPin;
+          } else if (typeof serverState.hasOrganizerPin === 'boolean') {
+            hasOrganizerPin = serverState.hasOrganizerPin;
+          }
           delete serverState.manageMode;
+          delete serverState.organizerPin;
           const migrated = migrateMichaelToMike(serverState);
           if (comparableStateJson(migrated) !== comparableStateJson(state)) {
             state = migrated;
             saveLocalState(true);
             renderAll(true);
+          } else {
+            renderHeaderAndHero();
           }
           setSyncStatus('Live', 'ok');
         } else if (data && data.ok && !data.state) {
+          if (typeof data.hasOrganizerPin === 'boolean') hasOrganizerPin = data.hasOrganizerPin;
+          if (data.revision !== undefined) serverRevision = data.revision;
           setSyncStatus('Server Empty', 'pending');
+          renderHeaderAndHero();
           if (!silent) showToast('Server returned empty state. Local data was kept safe.');
         } else {
           setSyncStatus('Sync Error', 'error');
@@ -1754,6 +1791,8 @@
           const statePayload = buildServerStatePayload();
           setSyncStatus('Saving...', 'pending');
 
+          const hasPhoneUpdates = Object.keys(pendingPhoneUpdates).length > 0;
+          const sentPhoneUpdates = hasPhoneUpdates ? Object.assign({}, pendingPhoneUpdates) : null;
           const body = item.type === 'updateRsvp'
             ? {
                 action: 'updateRsvp',
@@ -1763,7 +1802,9 @@
               }
             : Object.assign(
                 { action: 'saveState', state: statePayload },
-                serverRevision !== null ? { baseRevision: serverRevision } : {}
+                serverRevision !== null ? { baseRevision: serverRevision } : {},
+                activeSessionPin ? { pin: activeSessionPin } : {},
+                sentPhoneUpdates ? { phoneUpdates: sentPhoneUpdates } : {}
               );
 
           const res = await fetchWithTimeout(API_URL, {
@@ -1774,10 +1815,38 @@
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
 
+          if (data && data.authRequired) {
+            hadError = true;
+            hasOrganizerPin = true;
+            pinUnlocked = false;
+            activeSessionPin = '';
+            setSyncStatus('PIN Needed', 'error');
+            renderHeaderAndHero();
+            if (!silent) {
+              showToast('Organizer PIN required to save those changes.');
+              requireOrganizerAuth(() => flushPendingSync(false));
+            }
+            break;
+          }
+
           if (data && data.conflict) {
             hadError = true;
             setSyncStatus('Conflict', 'error');
-            if (!silent) showToast('Another device updated the server. Refresh to review changes.');
+            if (!silent && data.state && confirm('Another device updated the server. Load the latest server version? (Unsaved local edits will be replaced.)')) {
+              if (data.revision !== undefined) serverRevision = data.revision;
+              if (typeof data.hasOrganizerPin === 'boolean') hasOrganizerPin = data.hasOrganizerPin;
+              pendingSyncQueue = [];
+              pendingPhoneUpdates = {};
+              savePendingSync();
+              state = migrateMichaelToMike(data.state);
+              saveLocalState(true);
+              renderAll(true);
+              setSyncStatus('Live', 'ok');
+              hadError = false;
+              showToast('Loaded latest server version.');
+            } else if (!silent) {
+              showToast('Another device updated the server. Tap Sync to resolve.');
+            }
             break;
           }
 
@@ -1786,6 +1855,15 @@
             setSyncStatus('Saved Local', 'error');
             scheduleSyncRetry();
             break;
+          }
+
+          if (typeof data.hasOrganizerPin === 'boolean') hasOrganizerPin = data.hasOrganizerPin;
+          if (sentPhoneUpdates) {
+            Object.keys(sentPhoneUpdates).forEach(pid => {
+              if (pendingPhoneUpdates[pid] === sentPhoneUpdates[pid]) {
+                delete pendingPhoneUpdates[pid];
+              }
+            });
           }
 
           if (data.revision !== undefined) {
@@ -2060,7 +2138,7 @@
 
     // --- Organizer PIN Gate ---
     function requireOrganizerAuth(callback) {
-      if (!state.organizerPin || pinUnlocked) {
+      if (!hasOrganizerPin || pinUnlocked) {
         callback();
         return;
       }
@@ -2747,7 +2825,7 @@
       const pinIcon = document.getElementById('pinLockIcon');
       const pinMenu = document.getElementById('pinMenuLabel');
       const lockBtn = document.getElementById('btnLockOrganizer');
-      if (state.organizerPin) {
+      if (hasOrganizerPin) {
         pinIcon.classList.remove('hidden');
         pinMenu.textContent = pinUnlocked ? 'Change / Remove PIN' : 'Unlock / Change PIN';
         if (lockBtn) lockBtn.classList.toggle('hidden', !pinUnlocked);
@@ -2919,8 +2997,9 @@
         ? '<span class="status-badge-out text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-red-500/15 text-red-400">OUT</span>'
         : '<span class="status-badge-nr text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">NR</span>';
 
-      const canViewPhones = !state.organizerPin || pinUnlocked || manageMode;
-      const phoneBtn = (!p.isGuest && p.phone && canViewPhones) ? `
+      const canViewPhones = !hasOrganizerPin || pinUnlocked;
+      const phoneVal = canViewPhones ? getPlayerPhone(p.id) : '';
+      const phoneBtn = (!p.isGuest && phoneVal && canViewPhones) ? `
         <button type="button" data-action="nudge" data-id="${escapeHtml(p.id)}" title="Text ${escapeHtml(p.name)}" aria-label="Text ${escapeHtml(p.name)}"
           class="surface-chip w-9 h-9 rounded-lg bg-slate-800/80 border border-slate-700 flex items-center justify-center text-slate-200 transition cursor-pointer shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3289,6 +3368,16 @@
       }
     }
 
+    function updatePhoneFieldAccess() {
+      const canEditPhone = !hasOrganizerPin || pinUnlocked;
+      const input = document.getElementById('inputNewPhone');
+      const wrap = input ? input.parentElement : null;
+      if (!input || !wrap) return;
+      input.disabled = !canEditPhone;
+      input.placeholder = canEditPhone ? 'For quick text nudges' : 'Unlock Organizer PIN to save phone numbers';
+      wrap.classList.toggle('opacity-60', !canEditPhone);
+    }
+
     function openAddPlayerModal(mode) {
       editingPlayerId = null;
       document.getElementById('playerModalTitle').textContent = 'Add to The Clubhouse';
@@ -3298,6 +3387,7 @@
       document.getElementById('inputNewStatus').value = 'going';
       document.getElementById('inputNewName').value = '';
       document.getElementById('inputNewPhone').value = '';
+      updatePhoneFieldAccess();
       openModal('modalAddPlayer');
     }
 
@@ -3310,9 +3400,10 @@
       document.getElementById('btnDeletePlayerModal').classList.remove('hidden');
       setPlayerModalType(p.isGuest ? 'guest' : 'regular', p.id);
       document.getElementById('inputNewName').value = p.name;
-      document.getElementById('inputNewPhone').value = p.phone || '';
+      document.getElementById('inputNewPhone').value = getPlayerPhone(p.id);
       document.getElementById('inputNewStatus').value = p.status || 'undecided';
       if (p.isGuest && p.hostId) document.getElementById('inputGuestHost').value = p.hostId;
+      updatePhoneFieldAccess();
       openModal('modalAddPlayer');
     }
 
@@ -3429,8 +3520,8 @@
       if (!player) return;
 
       if (action === 'nudge') {
-        if (state.organizerPin && !pinUnlocked && !manageMode) return;
-        const cleanPhone = String(player.phone || '').replace(/[^\d+]/g, '');
+        if (hasOrganizerPin && !pinUnlocked) return;
+        const cleanPhone = String(getPlayerPhone(player.id) || '').replace(/[^\d+]/g, '');
         if (cleanPhone) window.location.href = `sms:${cleanPhone}`;
       } else if (action === 'set-status') {
         requireOrganizerAuth(() => {
@@ -3789,6 +3880,8 @@
     });
     document.getElementById('btnLockOrganizer').addEventListener('click', () => {
       pinUnlocked = false;
+      activeSessionPin = '';
+      unlockedPhones = {};
       manageMode = false;
       document.getElementById('organizerDropdown').classList.add('hidden');
       document.getElementById('btnOrganizerMenu').setAttribute('aria-expanded', 'false');
@@ -3800,7 +3893,7 @@
       requireOrganizerAuth(() => {
         pinModalMode = 'set';
         document.getElementById('pinModalTitle').textContent = 'Set Organizer PIN';
-        document.getElementById('pinModalDesc').textContent = state.organizerPin
+        document.getElementById('pinModalDesc').textContent = hasOrganizerPin
           ? 'Enter a new 4–6 digit PIN to change it, or leave blank to remove the PIN.'
           : 'Enter a 4–6 digit PIN to lock Edit Date, New Week, and Manage Roster (or leave blank to keep unlocked).';
         document.getElementById('inputPinCode').value = '';
@@ -3809,25 +3902,75 @@
       });
     });
 
-    document.getElementById('formPin').addEventListener('submit', (e) => {
+    document.getElementById('formPin').addEventListener('submit', async (e) => {
       e.preventDefault();
       const val = document.getElementById('inputPinCode').value.trim();
-      if (pinModalMode === 'unlock') {
-        if (val === String(state.organizerPin || '').trim()) {
+      const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        if (pinModalMode === 'unlock') {
+          if (!val) {
+            showToast('Enter your organizer PIN.');
+            return;
+          }
+          const res = await fetchWithTimeout(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'unlockOrganizer', pin: val })
+          }, SYNC_TIMEOUT_MS);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data && data.ok) {
+            pinUnlocked = true;
+            activeSessionPin = val;
+            if (typeof data.hasOrganizerPin === 'boolean') hasOrganizerPin = data.hasOrganizerPin;
+            if (data.phones && typeof data.phones === 'object') {
+              unlockedPhones = Object.assign({}, data.phones);
+            }
+            const cb = pendingPinCallback;
+            closeModal('modalPin');
+            renderAll(true);
+            if (cb) cb();
+          } else {
+            showToast((data && data.error) || 'Incorrect PIN.');
+          }
+        } else {
+          if (val && !/^\d{4,6}$/.test(val)) {
+            showToast('PIN must be 4–6 digits (or leave blank to remove).');
+            return;
+          }
+          const res = await fetchWithTimeout(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'setPin', pin: activeSessionPin, newPin: val })
+          }, SYNC_TIMEOUT_MS);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data && data.authRequired) {
+            pinUnlocked = false;
+            activeSessionPin = '';
+            hasOrganizerPin = true;
+            closeModal('modalPin');
+            renderHeaderAndHero();
+            showToast('Current organizer PIN required.');
+            return;
+          }
+          if (!data || !data.ok) {
+            showToast((data && data.error) || 'Could not update PIN.');
+            return;
+          }
+          hasOrganizerPin = Boolean(data.hasOrganizerPin);
+          activeSessionPin = val || '';
           pinUnlocked = true;
-          const cb = pendingPinCallback;
           closeModal('modalPin');
-          renderHeaderAndHero();
-          if (cb) cb();
-        } else { showToast('Incorrect PIN.'); }
-      } else {
-        if (val && !/^\d{4,6}$/.test(val)) {
-          showToast('PIN must be 4–6 digits (or leave blank to remove).');
-          return;
+          renderAll(true);
+          showToast(val ? 'Organizer PIN saved!' : 'Organizer PIN removed.');
         }
-        state.organizerPin = val; pinUnlocked = true; closeModal('modalPin');
-        renderHeaderAndHero(); syncStateToServer('saveState');
-        showToast(val ? 'Organizer PIN saved!' : 'Organizer PIN removed.');
+      } catch (err) {
+        showToast('Could not reach server to verify PIN.');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
 
@@ -3902,13 +4045,23 @@
       const status = document.getElementById('inputNewStatus').value;
       const isGuest = addPlayerMode === 'guest';
       const hostId = isGuest ? document.getElementById('inputGuestHost').value : '';
-      const phone = isGuest ? '' : document.getElementById('inputNewPhone').value.trim();
+      const canEditPhone = !hasOrganizerPin || pinUnlocked;
+      const phone = (isGuest || !canEditPhone) ? '' : document.getElementById('inputNewPhone').value.trim();
 
       if (editingPlayerId) {
         const existing = state.players.find(p => p.id === editingPlayerId);
         if (existing) {
           existing.name = name; existing.isGuest = isGuest; existing.hostId = hostId;
-          existing.status = status; existing.phone = phone;
+          existing.status = status;
+          if (canEditPhone) {
+            if (isGuest) {
+              delete unlockedPhones[existing.id];
+              pendingPhoneUpdates[existing.id] = '';
+            } else {
+              unlockedPhones[existing.id] = phone;
+              pendingPhoneUpdates[existing.id] = phone;
+            }
+          }
           if (isGuest && localPrefs.selectedPlayerId === existing.id) { localPrefs.selectedPlayerId = ''; saveLocalPrefs(); }
         }
         editingPlayerId = null;
@@ -3920,10 +4073,15 @@
       }
 
       if (isGuest) {
-        state.players.push({ id: 'g-' + Date.now(), name, isGuest: true, hostId, status, phone: '', gamesPlayed: 0, weeksPlayed: 0, titlesWon: 0, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 });
+        state.players.push({ id: 'g-' + Date.now(), name, isGuest: true, hostId, status, gamesPlayed: 0, weeksPlayed: 0, titlesWon: 0, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 });
       } else {
-        const newPlayer = { id: 'p-' + Date.now(), name, isGuest: false, hostId: '', status, phone, gamesPlayed: 0, weeksPlayed: 0, titlesWon: 0, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 };
+        const newId = 'p-' + Date.now();
+        const newPlayer = { id: newId, name, isGuest: false, hostId: '', status, gamesPlayed: 0, weeksPlayed: 0, titlesWon: 0, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 };
         state.players.push(newPlayer);
+        if (canEditPhone && phone) {
+          unlockedPhones[newId] = phone;
+          pendingPhoneUpdates[newId] = phone;
+        }
       }
 
       closeModal('modalAddPlayer');
