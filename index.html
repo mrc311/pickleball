@@ -938,6 +938,10 @@
           </button>
 
           <div class="flex flex-wrap items-center gap-2 sm:ml-auto w-full sm:w-auto pt-1 sm:pt-0">
+            <button id="btnAddRound" type="button"
+              class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-400/35 transition cursor-pointer min-h-[40px]">
+              ➕ Add Round
+            </button>
             <button id="btnRebalanceRR" type="button"
               class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-400/35 transition cursor-pointer min-h-[40px]">
               ⚖️ Rebalance Remaining
@@ -2835,13 +2839,16 @@
       });
 
       if (!courtMatchups.length) return false;
+      const { seeding, maxCourts, rounds: numRounds } = getSelectedFormatOptions();
       const hasSinglesAndDoubles = courtMatchups.some(c => c.isSingles) && courtMatchups.some(c => !c.isSingles);
       let rounds;
+      let markAsRoundRobin = false;
       if (hasSinglesAndDoubles) {
-        // Don't cross a 1v1 winner into a 2v2 team match — keep clean Doubles + Singles courts
+        const sitList = Array.isArray(sittingOut) ? sittingOut : [];
+        // Keep exact hand-picked Round 1 (no 1v2!)
         rounds = [{
-          name: 'Round 1 · 2v2 & 1v1 Courts (No 1v2)',
-          byes: Array.isArray(sittingOut) ? sittingOut.map(p => p.isGuest ? `${p.name} (Guest)` : p.name) : [],
+          name: 'Round 1 · 2v2 & 1v1 Courts',
+          byes: sitList.map(p => p.isGuest ? `${p.name} (Guest)` : p.name),
           matches: courtMatchups.map((cm, idx) => ({
             id: `r0-m${idx}`,
             courtLabel: cm.isSingles ? `Court ${idx + 1} · 1v1 Singles` : `Court ${idx + 1} · 2v2 Doubles`,
@@ -2850,9 +2857,45 @@
             scoreA: '',
             scoreB: '',
             winnerId: null,
-            isBye: false
+            isBye: false,
+            isSingles: Boolean(cm.isSingles)
           }))
         }];
+        // Also generate Rounds 2..numRounds rotating fairly so Manual honors "Rounds: 4 Rounds" too!
+        const { confirmed } = getConfirmedAndWaitlist();
+        const pool = confirmed.slice(0, 20);
+        if (numRounds > 1 && pool.length >= 3) {
+          const partnerHistory = {};
+          const sitCounts = {};
+          const singlesCounts = {};
+          pool.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; singlesCounts[p.id] = 0; });
+          const assignedIds = new Set();
+          courtMatchups.forEach(cm => {
+            [cm.teamAId, cm.teamBId].forEach(tid => {
+              const t = teams.find(tm => tm.id === tid);
+              if (!t) return;
+              t.members.forEach(mem => assignedIds.add(mem.id));
+              if (t.members.length === 1) singlesCounts[t.members[0].id] = (singlesCounts[t.members[0].id] || 0) + 1;
+              else if (t.members.length === 2) {
+                const [m1, m2] = t.members;
+                if (!partnerHistory[m1.id]) partnerHistory[m1.id] = new Set();
+                if (!partnerHistory[m2.id]) partnerHistory[m2.id] = new Set();
+                partnerHistory[m1.id].add(m2.id);
+                partnerHistory[m2.id].add(m1.id);
+              }
+            });
+          });
+          // Anyone Going not placed in Round 1 counts as sitting out Round 1
+          const r1Byes = pool.filter(p => !assignedIds.has(p.id));
+          r1Byes.forEach(p => { sitCounts[p.id] = (sitCounts[p.id] || 0) + 1; });
+          if (r1Byes.length) rounds[0].byes = r1Byes.map(p => p.isGuest ? `${p.name} (Guest)` : p.name);
+
+          const teamCounterRef = { n: teamCounter };
+          for (let r = 1; r < numRounds; r++) {
+            rounds.push(buildRoundRobinRound(pool, r, partnerHistory, sitCounts, singlesCounts, teams, teamCounterRef, '', seeding, maxCourts));
+          }
+          markAsRoundRobin = true;
+        }
       } else {
         rounds = buildCourtRounds(courtMatchups);
         if (Array.isArray(sittingOut) && sittingOut.length && rounds[0]) {
@@ -2862,8 +2905,9 @@
       state.bracket = {
         createdAt: state.session.date,
         isCrossover: !hasSinglesAndDoubles && courtMatchups.length === 2,
-        isRoundRobin: false,
+        isRoundRobin: markAsRoundRobin,
         isKingOfCourt: false,
+        maxCourts,
         targetScore,
         teams,
         rounds,
@@ -3279,6 +3323,58 @@
         m.scoreB = '';
         m.winnerId = null;
       });
+    }
+
+    function appendNextRotatingRound() {
+      if (!state.bracket || !state.bracket.rounds?.length) return;
+      const { confirmed } = getConfirmedAndWaitlist();
+      const pool = confirmed.slice(0, 20);
+      if (pool.length < 3) {
+        showToast('Need at least 3 Going players to add another round!');
+        return;
+      }
+      const { seeding, maxCourts } = getSelectedFormatOptions();
+      const partnerHistory = {};
+      const sitCounts = {};
+      const singlesCounts = {};
+      pool.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; singlesCounts[p.id] = 0; });
+
+      // Rebuild partner, singles & sit-out history from all existing rounds so nobody gets double-sat
+      state.bracket.rounds.forEach(rd => {
+        const playedIds = new Set();
+        rd.matches.forEach(m => {
+          [m.teamAId, m.teamBId].forEach(tid => {
+            const t = state.bracket.teams.find(tm => tm.id === tid);
+            if (!t) return;
+            t.members.forEach(mem => playedIds.add(mem.id));
+            if (t.members.length === 1) {
+              singlesCounts[t.members[0].id] = (singlesCounts[t.members[0].id] || 0) + 1;
+            } else if (t.members.length >= 2) {
+              const [m1, m2] = t.members;
+              if (!partnerHistory[m1.id]) partnerHistory[m1.id] = new Set();
+              if (!partnerHistory[m2.id]) partnerHistory[m2.id] = new Set();
+              partnerHistory[m1.id].add(m2.id);
+              partnerHistory[m2.id].add(m1.id);
+            }
+          });
+        });
+        pool.forEach(p => {
+          if (!playedIds.has(p.id)) sitCounts[p.id] = (sitCounts[p.id] || 0) + 1;
+        });
+      });
+
+      const nextRoundIdx = state.bracket.rounds.length;
+      const teamCounterRef = { n: state.bracket.teams.length + 100 };
+      const newRound = buildRoundRobinRound(pool, nextRoundIdx, partnerHistory, sitCounts, singlesCounts, state.bracket.teams, teamCounterRef, '', seeding, maxCourts);
+      state.bracket.rounds.push(newRound);
+      state.bracket.isRoundRobin = true;
+      state.bracket.isCrossover = false;
+      state.bracket.isKingOfCourt = false;
+      state.bracket.maxCourts = maxCourts;
+      renderAll();
+      syncStateToServer('saveState');
+      const plan = describeCourtPlan(pool.length, maxCourts);
+      showToast(`Added Round ${nextRoundIdx + 1} (${plan.label}) — existing scores kept!`);
     }
 
     function rebalanceRoundRobin() {
@@ -4016,11 +4112,17 @@
         : `${confirmed.length} confirmed going`;
 
       const toggleEditBtn = document.getElementById('btnToggleBracketEdit');
+      const addRoundBtn = document.getElementById('btnAddRound');
       const rebalanceBtn = document.getElementById('btnRebalanceRR');
       const editToolbar = document.getElementById('bracketEditToolbar');
       const rrCard = document.getElementById('roundRobinStandingsCard');
       const rrBadge = document.getElementById('roundRobinRoundsBadge');
       const hasBracket = Boolean(state.bracket?.rounds?.length);
+
+      if (addRoundBtn) {
+        const canAddRound = hasBracket && (state.bracket.isRoundRobin || !state.bracket.isCrossover);
+        addRoundBtn.classList.toggle('hidden', !canAddRound);
+      }
 
       if (hasBracket && state.bracket.isRoundRobin && !state.bracket.isKingOfCourt && state.bracket.rounds.some(r => r.matches.every(m => !m.winnerId && !hasMatchScore(m)))) {
         rebalanceBtn.classList.remove('hidden');
@@ -4838,8 +4940,9 @@
       renderAll();
       syncStateToServer('saveState');
       const hasMixedManual = validAssignments.some(c => c.sideA.length === 1) && validAssignments.some(c => c.sideA.length === 2);
-      showToast(hasMixedManual
-        ? `Built 1 manual round (2v2 + 1v1). Use Round Robin for multi-round rotation!`
+      const totalRounds = state.bracket?.rounds?.length || 1;
+      showToast(hasMixedManual && totalRounds > 1
+        ? `Kept Round 1 & built ${totalRounds} rotating rounds (no 1v2)!`
         : `Built manual bracket with ${validAssignments.length} court${validAssignments.length > 1 ? 's' : ''}!`);
     });
 
@@ -5288,6 +5391,7 @@
 
     // --- King of Court & Rebalance Remaining ---
     document.getElementById('btnGenerateKing').addEventListener('click', () => requireOrganizerAuth(generateKingOfCourt));
+    document.getElementById('btnAddRound').addEventListener('click', appendNextRotatingRound);
     document.getElementById('btnRebalanceRR').addEventListener('click', rebalanceRoundRobin);
 
     // --- Live Tap-to-Scorekeeper ---
