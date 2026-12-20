@@ -23,6 +23,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -638,6 +639,11 @@
               class="w-full text-left px-4 py-3 text-xs font-bold text-slate-100 hover:bg-[#212C38] flex items-center gap-2.5 cursor-pointer">
               <span>🛠️</span> <span id="manageMenuLabel">Manage Roster</span>
             </button>
+            <button id="btnOpenPods" type="button" role="menuitem"
+              class="w-full text-left px-4 py-3 text-xs font-bold text-slate-100 hover:bg-[#212C38] flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2.5"><span>👥</span> Switch Group / Pod</span>
+              <span id="menuPodBadge" class="text-[10px] font-black uppercase tracking-wider opacity-70">Main</span>
+            </button>
             <div class="my-1 border-t border-slate-700/50" role="separator"></div>
             <button id="btnMenuSoundToggle" type="button" role="menuitem"
               class="w-full text-left px-4 py-2.5 text-xs font-bold text-slate-300 hover:bg-[#212C38] flex items-center justify-between gap-2 cursor-pointer">
@@ -689,6 +695,14 @@
             class="surface-chip inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2.5 sm:py-2 rounded-xl bg-[#1A232D] hover:bg-[#232F3C] text-slate-100 border border-slate-700/80 transition cursor-pointer active:scale-[0.97] min-h-[40px]">
             📣 <span>Nudge Holdouts</span>
           </button>
+          <button id="btnNeedSub" type="button"
+            class="surface-chip inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2.5 sm:py-2 rounded-xl bg-[#1A232D] hover:bg-[#232F3C] text-amber-300 border border-amber-400/30 transition cursor-pointer active:scale-[0.97] min-h-[40px]">
+            🙋 <span>Need a Sub</span>
+          </button>
+          <button id="btnOpenQrShare" type="button"
+            class="surface-chip inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2.5 sm:py-2 rounded-xl bg-[#1A232D] hover:bg-[#232F3C] text-slate-100 border border-slate-700/80 transition cursor-pointer active:scale-[0.97] min-h-[40px]">
+            📲 <span>QR Join</span>
+          </button>
           <button id="btnAddToCalendar" type="button"
             class="surface-chip t-accent inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3.5 py-2.5 sm:py-2 rounded-xl bg-[#1A232D] hover:bg-[#232F3C] text-[#C4F042] border border-[#C4F042]/30 transition cursor-pointer active:scale-[0.97] min-h-[40px]">
             📅 <span>Add to Cal</span>
@@ -724,6 +738,9 @@
           </button>
         </div>
       </div>
+
+      <!-- Optional Session Extras: Cap/Waitlist, Pod, Match Note, Hangout Spot -->
+      <div id="sessionExtrasBar" class="hidden flex-wrap items-center gap-2 text-xs"></div>
 
       <!-- Gold-Trimmed Defending Champs Highlight Card -->
       <div id="defendingChampsStrip" class="hidden gold-card rounded-2xl p-4 sm:px-5 sm:py-4 flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -905,18 +922,26 @@
         <div class="flex flex-wrap items-center gap-2">
           <button id="btnGenerateBracket" type="button"
             class="lime-btn inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer active:scale-[0.98] min-h-[42px]">
-            🎲 Random Bracket
+            🎲 Bracket
           </button>
           <button id="btnGenerateRoundRobin" type="button"
             class="surface-chip inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-[#1E2A38] hover:opacity-90 text-white border border-slate-600/70 transition cursor-pointer active:scale-[0.98] min-h-[42px]">
             🔄 Round Robin
           </button>
+          <button id="btnGenerateKing" type="button"
+            class="surface-chip inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-[#1E2A38] hover:opacity-90 text-amber-300 border border-amber-400/35 transition cursor-pointer active:scale-[0.98] min-h-[42px]">
+            👑 King of Court
+          </button>
           <button id="btnOpenManualBracket" type="button"
             class="surface-chip t-accent inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-[#C4F042]/[0.12] hover:opacity-90 text-[#C4F042] border border-[#C4F042]/35 transition cursor-pointer active:scale-[0.98] min-h-[42px]">
-            ✏️ Manual Bracket
+            ✏️ Manual
           </button>
 
           <div class="flex flex-wrap items-center gap-2 sm:ml-auto w-full sm:w-auto pt-1 sm:pt-0">
+            <button id="btnRebalanceRR" type="button"
+              class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-400/35 transition cursor-pointer min-h-[40px]">
+              ⚖️ Rebalance Remaining
+            </button>
             <button id="btnToggleBracketEdit" type="button"
               class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-400/35 transition cursor-pointer min-h-[40px]">
               🔧 Adjust Matchups
@@ -929,11 +954,43 @@
               class="surface-chip inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#1A232D] hover:opacity-90 text-slate-200 border border-slate-700/80 transition cursor-pointer min-h-[40px]">
               🎉 Copy Recap
             </button>
+            <button id="btnOpenRecapCard" type="button"
+              class="surface-chip t-accent inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#C4F042]/[0.12] hover:opacity-90 text-[#C4F042] border border-[#C4F042]/30 transition cursor-pointer min-h-[40px]">
+              🖼️ Share Card
+            </button>
             <button id="btnResetBracket" type="button"
               class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-400/30 transition cursor-pointer min-h-[40px]">
               Clear
             </button>
           </div>
+        </div>
+
+        <!-- Compact Format Options Strip -->
+        <div class="glass-recessed rounded-xl p-3 flex flex-wrap items-center gap-3 text-xs">
+          <label class="inline-flex items-center gap-1.5 font-bold t-muted text-slate-300">
+            <span>Seeding:</span>
+            <select id="selectSeedingMode" class="dark-input rounded-lg px-2.5 py-1.5 text-xs font-bold min-h-[34px]">
+              <option value="random">Random</option>
+              <option value="balanced">Balanced (Rating)</option>
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1.5 font-bold t-muted text-slate-300">
+            <span>Rounds:</span>
+            <select id="selectRoundCount" class="dark-input rounded-lg px-2.5 py-1.5 text-xs font-bold min-h-[34px]">
+              <option value="3">3 Rounds</option>
+              <option value="4" selected>4 Rounds</option>
+              <option value="5">5 Rounds</option>
+              <option value="6">6 Rounds</option>
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1.5 font-bold t-muted text-slate-300">
+            <span>Play To:</span>
+            <select id="selectTargetScore" class="dark-input rounded-lg px-2.5 py-1.5 text-xs font-bold min-h-[34px]">
+              <option value="11" selected>11 pts</option>
+              <option value="15">15 pts</option>
+              <option value="21">21 pts</option>
+            </select>
+          </label>
         </div>
       </div>
 
@@ -959,7 +1016,7 @@
             <h3 class="t-ink font-display text-xl font-extrabold uppercase text-white tracking-wide">🔄 Round Robin Live Standings</h3>
             <p class="t-muted text-[11px] text-slate-400">Ranked by Wins, then Point Differential, then Points For.</p>
           </div>
-          <span class="surface-chip t-accent text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#C4F042]/[0.12] text-[#C4F042] border border-[#C4F042]/30">4 Rotating Rounds</span>
+          <span id="roundRobinRoundsBadge" class="surface-chip t-accent text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#C4F042]/[0.12] text-[#C4F042] border border-[#C4F042]/30">4 Rotating Rounds</span>
         </div>
         <div class="overflow-x-auto ios-scroll">
           <table class="w-full text-left text-xs min-w-[300px]">
@@ -1011,22 +1068,44 @@
         </div>
       </div>
 
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3" id="crewInsightsGrid">
+        <div class="glass-panel rounded-2xl p-3.5">
+          <div class="t-muted text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Top Rated</div>
+          <div id="insightTopRated" class="t-accent font-display text-xl font-extrabold text-[#C4F042] mt-0.5 truncate">—</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-3.5">
+          <div class="t-muted text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Hot Streak</div>
+          <div id="insightHotStreak" class="t-ink font-display text-xl font-extrabold text-white mt-0.5 truncate">—</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-3.5">
+          <div class="t-muted text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Best Duo</div>
+          <div id="insightBestDuo" class="t-ink font-display text-xl font-extrabold text-white mt-0.5 truncate">—</div>
+        </div>
+        <div class="glass-panel rounded-2xl p-3.5">
+          <div class="t-muted text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Biggest Upset</div>
+          <div id="insightBiggestUpset" class="t-gold font-display text-xl font-extrabold text-[#F5C542] mt-0.5 truncate">—</div>
+        </div>
+      </div>
+
       <div class="duo-grid duo-grid-split duo-grid-stats">
         <div class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4">
-          <div>
-            <h2 class="t-ink font-display text-2xl font-extrabold uppercase text-white tracking-wide leading-none">Season Stats Leaderboard</h2>
-            <p class="t-muted text-xs text-slate-400 mt-1">Titles, W-L record, win %, and point differential logged when each game is saved.</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="t-ink font-display text-2xl font-extrabold uppercase text-white tracking-wide leading-none">Season Stats Leaderboard</h2>
+              <p class="t-muted text-xs text-slate-400 mt-1">Tap any player for streaks, form, best partner, and head-to-head insights.</p>
+            </div>
           </div>
           <div class="overflow-x-auto ios-scroll -mx-1 px-1">
-            <table class="w-full text-left text-xs min-w-[360px]">
+            <table class="w-full text-left text-xs min-w-[440px]">
               <thead>
                 <tr class="border-b border-slate-700/40 t-muted text-slate-400 uppercase tracking-wider">
-                  <th class="py-2 pr-3 font-black">Player</th>
-                  <th class="py-2 px-2 font-black text-center">Games</th>
+                  <th class="py-2 pr-3 font-black cursor-pointer hover:opacity-80" data-sort-col="name">Player</th>
+                  <th class="py-2 px-2 font-black text-center cursor-pointer hover:opacity-80" data-sort-col="rating">Rating</th>
+                  <th class="py-2 px-2 font-black text-center cursor-pointer hover:opacity-80" data-sort-col="games">Games</th>
                   <th class="py-2 px-2 font-black text-center">W-L</th>
-                  <th class="py-2 px-2 font-black text-center">Win %</th>
-                  <th class="py-2 px-2 font-black text-center">+/-</th>
-                  <th class="py-2 pl-2 font-black text-center">Titles</th>
+                  <th class="py-2 px-2 font-black text-center cursor-pointer hover:opacity-80" data-sort-col="winPct">Win %</th>
+                  <th class="py-2 px-2 font-black text-center cursor-pointer hover:opacity-80" data-sort-col="diff">+/-</th>
+                  <th class="py-2 pl-2 font-black text-center cursor-pointer hover:opacity-80" data-sort-col="titles">Titles</th>
                 </tr>
               </thead>
               <tbody id="leaderboardBody" class="divide-y divide-slate-800/70 divide-theme tabular-nums"></tbody>
@@ -1137,7 +1216,14 @@
         <h3 id="editWeekModalTitle" class="t-ink font-display text-2xl font-extrabold uppercase text-white tracking-wide">Update Date &amp; Location</h3>
         <button type="button" data-close-modal="modalEditWeek" aria-label="Close modal" class="surface-chip w-9 h-9 rounded-xl bg-slate-800 hover:opacity-80 text-slate-300 font-bold text-xl flex items-center justify-center cursor-pointer">&times;</button>
       </div>
-      <form id="formEditWeek" class="space-y-3.5">
+      <form id="formEditWeek" class="space-y-3.5 max-h-[75dvh] overflow-y-auto ios-scroll pr-0.5">
+        <div id="favoriteCourtsWrap" class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="t-muted text-[11px] font-bold uppercase tracking-wider text-slate-400">Favorite Courts</span>
+            <button id="btnSaveFavoriteCourt" type="button" class="t-accent text-[11px] font-extrabold text-[#C4F042] hover:underline cursor-pointer">+ Save Current</button>
+          </div>
+          <div id="favoriteCourtsContainer" class="flex flex-wrap gap-1.5"></div>
+        </div>
         <div>
           <label for="inputWeekDate" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Match Date</label>
           <input id="inputWeekDate" type="date" required class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold min-h-[44px]" />
@@ -1152,13 +1238,27 @@
             <input id="inputWeekTz" type="text" required placeholder="Eastern time" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold min-h-[44px]" />
           </div>
         </div>
-        <div>
-          <label for="inputLocationName" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Location Name</label>
-          <input id="inputLocationName" type="text" required placeholder="The Springs" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold min-h-[44px]" />
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label for="inputLocationName" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Location Name</label>
+            <input id="inputLocationName" type="text" required placeholder="The Springs" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold min-h-[44px]" />
+          </div>
+          <div>
+            <label for="inputMaxPlayers" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Cap (0=∞)</label>
+            <input id="inputMaxPlayers" type="number" min="0" max="64" placeholder="0" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold min-h-[44px]" />
+          </div>
         </div>
         <div>
           <label for="inputLocationUrl" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Maps Link (optional)</label>
           <input id="inputLocationUrl" type="url" placeholder="Auto-generated from location name if blank" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm min-h-[44px]" />
+        </div>
+        <div>
+          <label for="inputMatchNote" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Matchday Note (optional)</label>
+          <input id="inputMatchNote" type="text" maxlength="160" placeholder="e.g. Bring extra balls · Court 2 has lights" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm min-h-[44px]" />
+        </div>
+        <div>
+          <label for="inputHangoutSpot" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Post-Game Hangout (optional)</label>
+          <input id="inputHangoutSpot" type="text" maxlength="100" placeholder="e.g. Tacos & beers after" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm min-h-[44px]" />
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" data-close-modal="modalEditWeek"
@@ -1310,6 +1410,143 @@
     </div>
   </div>
 
+  <!-- Modal: Live Tap-to-Scorekeeper -->
+  <div id="modalScorekeeper" data-modal-backdrop="modalScorekeeper" role="dialog" aria-modal="true" aria-labelledby="scorekeeperTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="modal-panel modal-surface bg-[#141A21] rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-700/80 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="scorekeeperTitle" class="t-ink font-display text-2xl font-extrabold uppercase text-white tracking-wide">Live Scorekeeper</h3>
+          <p id="scorekeeperSubtitle" class="t-muted text-xs text-slate-400">Play to 11 · Win by 2</p>
+        </div>
+        <button type="button" data-close-modal="modalScorekeeper" aria-label="Close modal" class="surface-chip w-9 h-9 rounded-xl bg-slate-800 hover:opacity-80 text-slate-300 font-bold text-xl flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+
+      <div class="glass-recessed rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="skCallout" class="t-accent font-display text-2xl font-extrabold tracking-wide text-[#C4F042] tabular-nums">0 - 0 - 2</span>
+        <div class="flex items-center gap-2">
+          <button id="btnSkModeToggle" type="button" class="surface-chip px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[32px]">Side-Out</button>
+          <button id="btnSkSwap" type="button" class="surface-chip px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[32px]">⇄ Swap</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div id="skCardA" class="glass-recessed rounded-2xl p-3.5 text-center space-y-2.5 border-2 border-[#C4F042]/45">
+          <div class="flex items-center justify-center gap-1.5">
+            <span id="skServeBadgeA" class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded lime-btn">SERVE 2</span>
+          </div>
+          <div id="skNameA" class="t-ink font-display text-lg font-extrabold truncate text-white">Side A</div>
+          <div id="skScoreA" class="t-ink font-display text-6xl font-extrabold text-white leading-none tabular-nums">0</div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button id="btnSkMinusA" type="button" class="surface-chip w-11 h-11 rounded-xl font-black text-xl cursor-pointer active:scale-95">−</button>
+            <button id="btnSkPlusA" type="button" class="lime-btn flex-1 h-11 rounded-xl font-black text-sm uppercase tracking-wider cursor-pointer active:scale-95">+1 Pt</button>
+          </div>
+        </div>
+
+        <div id="skCardB" class="glass-recessed rounded-2xl p-3.5 text-center space-y-2.5 border-2 border-slate-700/60">
+          <div class="flex items-center justify-center gap-1.5">
+            <span id="skServeBadgeB" class="invisible text-[10px] font-black uppercase px-1.5 py-0.5 rounded lime-btn">SERVE 1</span>
+          </div>
+          <div id="skNameB" class="t-ink font-display text-lg font-extrabold truncate text-white">Side B</div>
+          <div id="skScoreB" class="t-ink font-display text-6xl font-extrabold text-white leading-none tabular-nums">0</div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button id="btnSkMinusB" type="button" class="surface-chip w-11 h-11 rounded-xl font-black text-xl cursor-pointer active:scale-95">−</button>
+            <button id="btnSkPlusB" type="button" class="lime-btn flex-1 h-11 rounded-xl font-black text-sm uppercase tracking-wider cursor-pointer active:scale-95">+1 Pt</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="skGamePointBanner" class="hidden text-center text-xs font-black uppercase tracking-wider px-3 py-2 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/35"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex items-center gap-2">
+          <button id="btnSkSideOut" type="button" class="surface-chip px-3 py-2 rounded-xl text-xs font-bold cursor-pointer min-h-[40px]">Next Server</button>
+          <button id="btnSkUndo" type="button" class="surface-chip px-3 py-2 rounded-xl text-xs font-bold cursor-pointer min-h-[40px]">↩ Undo</button>
+        </div>
+        <button id="btnSkApply" type="button" class="lime-btn px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer min-h-[42px]">
+          Apply Score
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: QR Code Share -->
+  <div id="modalQrShare" data-modal-backdrop="modalQrShare" role="dialog" aria-modal="true" aria-labelledby="qrShareTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="modal-panel modal-surface bg-[#141A21] rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-700/80 space-y-4 text-center">
+      <div class="flex items-center justify-between text-left">
+        <div>
+          <h3 id="qrShareTitle" class="t-ink font-display text-2xl font-extrabold uppercase text-white tracking-wide">Scan to Join</h3>
+          <p id="qrShareSubtitle" class="t-muted text-xs text-slate-400">Open Dink Ralley right on any phone</p>
+        </div>
+        <button type="button" data-close-modal="modalQrShare" aria-label="Close modal" class="surface-chip w-9 h-9 rounded-xl bg-slate-800 hover:opacity-80 text-slate-300 font-bold text-xl flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+      <div class="inline-flex items-center justify-center p-4 rounded-2xl bg-white mx-auto shadow-inner">
+        <canvas id="qrCanvas" width="220" height="220" class="w-[220px] h-[220px]"></canvas>
+      </div>
+      <p id="qrUrlLabel" class="t-muted text-[11px] font-mono break-all text-slate-400"></p>
+      <div class="flex items-center justify-center gap-2">
+        <button id="btnQrCopyLink" type="button" class="surface-chip flex-1 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer min-h-[42px]">📋 Copy Link</button>
+        <button id="btnQrNativeShare" type="button" class="lime-btn flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer min-h-[42px]">↗ Share</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Player Insights -->
+  <div id="modalPlayerStats" data-modal-backdrop="modalPlayerStats" role="dialog" aria-modal="true" aria-labelledby="playerStatsTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+    <div class="modal-panel modal-surface bg-[#141A21] rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-700/80 space-y-4 max-h-[88dvh] overflow-y-auto ios-scroll">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="playerStatsTitle" class="t-ink font-display text-2xl font-extrabold uppercase text-white tracking-wide">Player Insights</h3>
+          <p id="playerStatsSubtitle" class="t-muted text-xs text-slate-400">Crew Rating, streaks, synergy &amp; head-to-head</p>
+        </div>
+        <button type="button" data-close-modal="modalPlayerStats" aria-label="Close modal" class="surface-chip w-9 h-9 rounded-xl bg-slate-800 hover:opacity-80 text-slate-300 font-bold text-xl flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+      <div id="playerStatsContent" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Shareable PNG Recap Card -->
+  <div id="modalRecapCard" data-modal-backdrop="modalRecapCard" role="dialog" aria-modal="true" aria-labelledby="recapCardTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+    <div class="modal-panel modal-surface bg-[#141A21] rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-700/80 space-y-4 max-h-[90dvh] overflow-y-auto ios-scroll">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="recapCardTitle" class="t-ink font-display text-2xl font-extrabold uppercase text-white tracking-wide">Shareable Recap Card</h3>
+          <p class="t-muted text-xs text-slate-400">Ready for iMessage, WhatsApp, or Stories</p>
+        </div>
+        <button type="button" data-close-modal="modalRecapCard" aria-label="Close modal" class="surface-chip w-9 h-9 rounded-xl bg-slate-800 hover:opacity-80 text-slate-300 font-bold text-xl flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-700/60 bg-black/30">
+        <canvas id="recapCanvas" width="1080" height="1350" class="w-full h-auto block"></canvas>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnDownloadRecapPng" type="button" class="surface-chip py-2.5 rounded-xl text-xs font-extrabold cursor-pointer min-h-[42px]">⬇ Download PNG</button>
+        <button id="btnShareRecapPng" type="button" class="lime-btn py-2.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer min-h-[42px]">↗ Share Image</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Switch Group / Pod -->
+  <div id="modalPods" data-modal-backdrop="modalPods" role="dialog" aria-modal="true" aria-labelledby="podsTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="modal-panel modal-surface bg-[#141A21] rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-700/80 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="podsTitle" class="t-ink font-display text-2xl font-extrabold uppercase text-white tracking-wide">Groups / Pods</h3>
+          <p class="t-muted text-xs text-slate-400">Separate rosters &amp; stats per crew using URL pods</p>
+        </div>
+        <button type="button" data-close-modal="modalPods" aria-label="Close modal" class="surface-chip w-9 h-9 rounded-xl bg-slate-800 hover:opacity-80 text-slate-300 font-bold text-xl flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+      <div class="text-xs font-bold t-muted text-slate-300">Current Group: <span id="podsCurrentLabel" class="t-accent font-black text-[#C4F042]">Main</span></div>
+      <div id="podsPresetList" class="flex flex-wrap gap-2"></div>
+      <form id="formOpenPod" class="space-y-2.5">
+        <label for="inputPodSlug" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400">Jump to or Create Pod</label>
+        <div class="flex gap-2">
+          <input id="inputPodSlug" type="text" maxlength="24" placeholder="e.g. tuesday" class="dark-input flex-1 rounded-xl px-3.5 py-2.5 text-sm font-semibold min-h-[42px]" />
+          <button type="submit" class="lime-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer min-h-[42px]">Go</button>
+        </div>
+      </form>
+      <p class="t-muted text-[11px] text-slate-400">Letters, numbers, hyphens, or underscores. Each pod saves to its own tab in Google Sheets.</p>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" role="status" aria-live="polite" style="bottom: calc(5.25rem + var(--safe-bottom));" class="fixed right-3 left-3 sm:left-auto sm:right-6 sm:!bottom-6 z-50 hidden max-w-sm bg-[#161F28] text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl border border-[#C4F042]/45"></div>
 
@@ -1323,12 +1560,39 @@
       icsDomain: 'www.dinkralley.com',
       prodId: '-//Dink Ralley//Matchday//EN'
     };
-    const STORAGE_KEY = 'pickle_dicks_clubhouse_v5';
-    const LOCAL_PREFS_KEY = 'pickle_dicks_local_prefs_v1';
-    const PENDING_SYNC_KEY = 'pickle_dicks_pending_sync_v1';
+    function getActivePod() {
+      try {
+        const raw = new URLSearchParams(window.location.search).get('pod') || '';
+        const clean = raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+        return clean && clean !== 'main' && clean !== 'default' ? clean : 'default';
+      } catch (e) {
+        return 'default';
+      }
+    }
+    const ACTIVE_POD = getActivePod();
+    const POD_SUFFIX = ACTIVE_POD === 'default' ? '' : `__pod_${ACTIVE_POD}`;
+    const STORAGE_KEY = 'pickle_dicks_clubhouse_v5' + POD_SUFFIX;
+    const LOCAL_PREFS_KEY = 'pickle_dicks_local_prefs_v1' + POD_SUFFIX;
+    const PENDING_SYNC_KEY = 'pickle_dicks_pending_sync_v1' + POD_SUFFIX;
     const FETCH_TIMEOUT_MS = 10000;
     const SYNC_TIMEOUT_MS = 12000;
-    const MODAL_IDS = ['modalManualBracket', 'modalEditWeek', 'modalNewWeek', 'modalAddPlayer', 'modalPin', 'modalAddToCal'];
+    const MODAL_IDS = [
+      'modalManualBracket', 'modalEditWeek', 'modalNewWeek', 'modalAddPlayer', 'modalPin',
+      'modalAddToCal', 'modalScorekeeper', 'modalQrShare', 'modalPlayerStats', 'modalRecapCard', 'modalPods'
+    ];
+    const DEFAULT_RATING = 3.5;
+
+    function apiGetUrl() {
+      const params = [`t=${Date.now()}`];
+      if (ACTIVE_POD !== 'default') params.push(`pod=${encodeURIComponent(ACTIVE_POD)}`);
+      const sep = API_URL.includes('?') ? '&' : '?';
+      return `${API_URL}${sep}${params.join('&')}`;
+    }
+
+    function getShareableSiteUrl() {
+      const base = APP_BRAND.siteUrl.replace(/\/$/, '');
+      return ACTIVE_POD === 'default' ? base + '/' : `${base}/?pod=${encodeURIComponent(ACTIVE_POD)}`;
+    }
 
     const DEFAULT_STATE = {
       session: {
@@ -1336,8 +1600,15 @@
         time: '10:00 AM',
         timezone: 'Eastern time',
         locationName: 'The Springs',
-        locationUrl: ''
+        locationUrl: '',
+        maxPlayers: 0,
+        matchNote: '',
+        hangoutSpot: ''
       },
+      favoriteCourts: [
+        { id: 'fc-springs', name: 'The Springs', url: '' }
+      ],
+      matchHistory: [],
       players: [
         { id: 'p-patrick', name: 'Patrick', isGuest: false, hostId: '', status: 'not_going', phone: '', gamesPlayed: 0, weeksPlayed: 0, titlesWon: 0, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 },
         { id: 'p-greg-r', name: 'Greg R', isGuest: false, hostId: '', status: 'undecided', phone: '', gamesPlayed: 0, weeksPlayed: 0, titlesWon: 0, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 },
@@ -1383,10 +1654,25 @@
     let toastTimer = null;
     let calBlobUrl = null;
 
+    let leaderboardSort = { col: 'titles', dir: 'desc' };
+    let matchHistoryCache = []; // full history from server MatchHistory tab (or local mirror)
+    let skState = null; // live scorekeeper session
+
     // --- State Migration & Local Persistence ---
     function migrateMichaelToMike(s) {
       if (!s || !Array.isArray(s.players)) return s;
       const VALID_STATUSES = new Set(['going', 'not_going', 'undecided']);
+      if (!s.session || typeof s.session !== 'object') s.session = {};
+      if (!Number.isFinite(Number(s.session.maxPlayers)) || Number(s.session.maxPlayers) < 0) s.session.maxPlayers = 0;
+      else s.session.maxPlayers = Math.floor(Number(s.session.maxPlayers));
+      if (typeof s.session.matchNote !== 'string') s.session.matchNote = '';
+      if (typeof s.session.hangoutSpot !== 'string') s.session.hangoutSpot = '';
+      if (!Array.isArray(s.favoriteCourts)) {
+        s.favoriteCourts = s.session.locationName
+          ? [{ id: 'fc-default', name: s.session.locationName, url: s.session.locationUrl || '' }]
+          : [];
+      }
+      if (!Array.isArray(s.matchHistory)) s.matchHistory = [];
       s.players.forEach(p => {
         if (p.id === 'p-michael' && p.name === 'Michael') p.name = 'Mike';
         const fallbackWeeks = Number.isFinite(p.weeksPlayed) ? p.weeksPlayed : 0;
@@ -1417,6 +1703,191 @@
         });
       }
       return s;
+    }
+
+    // --- Waitlist Helpers ---
+    function getConfirmedAndWaitlist() {
+      const cap = Number(state.session?.maxPlayers) || 0;
+      const going = state.players
+        .filter(p => p.status === 'going')
+        .slice()
+        .sort((a, b) => {
+          const ta = a.statusChangedAt ? Date.parse(a.statusChangedAt) || 0 : 0;
+          const tb = b.statusChangedAt ? Date.parse(b.statusChangedAt) || 0 : 0;
+          if (ta !== tb) return ta - tb;
+          return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+        });
+      if (cap <= 0 || going.length <= cap) {
+        return { cap, confirmed: going, waitlist: [], waitlistMap: {} };
+      }
+      const confirmed = going.slice(0, cap);
+      const waitlist = going.slice(cap);
+      const waitlistMap = {};
+      waitlist.forEach((p, idx) => { waitlistMap[p.id] = idx + 1; });
+      return { cap, confirmed, waitlist, waitlistMap };
+    }
+
+    // --- Crew Elo Rating, Streaks, Form, Partner & H2H Analytics ---
+    function getEffectiveMatchHistory() {
+      const local = Array.isArray(state.matchHistory) ? state.matchHistory : [];
+      if (!matchHistoryCache.length) return local;
+      const seen = new Set();
+      const merged = [];
+      [...matchHistoryCache, ...local].forEach(m => {
+        if (!m || !m.id || seen.has(m.id)) return;
+        seen.add(m.id);
+        merged.push(m);
+      });
+      merged.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.id || '').localeCompare(String(b.id || '')));
+      return merged;
+    }
+
+    function computeAnalytics() {
+      const ratings = {};
+      const form = {};
+      const streaks = {};
+      const bestStreaks = {};
+      const partnerStats = {}; // pid -> { partnerId -> { w, l } }
+      const rivalStats = {};   // pid -> { oppId -> { w, l } }
+      const recentMatches = {}; // pid -> []
+      const attendanceDates = {}; // pid -> Set(date)
+
+      state.players.forEach(p => {
+        ratings[p.id] = DEFAULT_RATING;
+        form[p.id] = [];
+        streaks[p.id] = 0;
+        bestStreaks[p.id] = 0;
+        partnerStats[p.id] = {};
+        rivalStats[p.id] = {};
+        recentMatches[p.id] = [];
+        attendanceDates[p.id] = new Set();
+      });
+
+      let biggestUpset = null;
+      const history = getEffectiveMatchHistory();
+      const K = 0.08;
+
+      history.forEach(m => {
+        const aIds = Array.isArray(m.teamAIds) ? m.teamAIds.filter(Boolean) : [];
+        const bIds = Array.isArray(m.teamBIds) ? m.teamBIds.filter(Boolean) : [];
+        if (!aIds.length || !bIds.length) return;
+        const sA = Number(m.scoreA) || 0;
+        const sB = Number(m.scoreB) || 0;
+        const aWon = m.winnerSide === 'A' || (m.winnerSide !== 'B' && sA > sB);
+
+        const avg = (ids) => ids.reduce((sum, id) => sum + (ratings[id] !== undefined ? ratings[id] : DEFAULT_RATING), 0) / ids.length;
+        const rA = avg(aIds);
+        const rB = avg(bIds);
+        const expectedA = 1 / (1 + Math.pow(10, (rB - rA) / 0.8));
+        const margin = Math.max(1, Math.abs(sA - sB));
+        const movMult = Math.min(1.6, 0.85 + Math.log(margin + 1) * 0.35);
+        const deltaA = K * movMult * ((aWon ? 1 : 0) - expectedA);
+
+        const winnerAvg = aWon ? rA : rB;
+        const loserAvg = aWon ? rB : rA;
+        if (loserAvg > winnerAvg + 0.05) {
+          const gap = loserAvg - winnerAvg;
+          if (!biggestUpset || gap > biggestUpset.gap) {
+            biggestUpset = {
+              gap,
+              date: m.date,
+              winnerNames: (aWon ? m.teamANames : m.teamBNames) || [],
+              loserNames: (aWon ? m.teamBNames : m.teamANames) || [],
+              score: aWon ? `${sA}-${sB}` : `${sB}-${sA}`
+            };
+          }
+        }
+
+        const updateSide = (ids, oppIds, won, pf, pa, delta, oppNames, ownNames) => {
+          ids.forEach(id => {
+            if (ratings[id] === undefined) {
+              ratings[id] = DEFAULT_RATING;
+              form[id] = [];
+              streaks[id] = 0;
+              bestStreaks[id] = 0;
+              partnerStats[id] = {};
+              rivalStats[id] = {};
+              recentMatches[id] = [];
+              attendanceDates[id] = new Set();
+            }
+            ratings[id] = Math.max(2.0, Math.min(6.0, ratings[id] + delta));
+            form[id].push(won ? 'W' : 'L');
+            if (won) {
+              streaks[id] = streaks[id] >= 0 ? streaks[id] + 1 : 1;
+              if (streaks[id] > bestStreaks[id]) bestStreaks[id] = streaks[id];
+            } else {
+              streaks[id] = streaks[id] <= 0 ? streaks[id] - 1 : -1;
+            }
+            if (m.date) attendanceDates[id].add(m.date);
+            ids.forEach(pid => {
+              if (pid === id) return;
+              if (!partnerStats[id][pid]) partnerStats[id][pid] = { w: 0, l: 0 };
+              if (won) partnerStats[id][pid].w++; else partnerStats[id][pid].l++;
+            });
+            oppIds.forEach(oid => {
+              if (!rivalStats[id][oid]) rivalStats[id][oid] = { w: 0, l: 0 };
+              if (won) rivalStats[id][oid].w++; else rivalStats[id][oid].l++;
+            });
+            recentMatches[id].unshift({
+              date: m.date,
+              won,
+              score: `${pf}-${pa}`,
+              partners: (ownNames || []).filter((_, i) => ids[i] !== id),
+              opponents: oppNames || [],
+              delta
+            });
+          });
+        };
+
+        updateSide(aIds, bIds, aWon, sA, sB, deltaA, m.teamBNames, m.teamANames);
+        updateSide(bIds, aIds, !aWon, sB, sA, -deltaA, m.teamANames, m.teamBNames);
+      });
+
+      // Fallback light rating adjustment from legacy W-L when no matchHistory exists yet
+      if (history.length === 0) {
+        state.players.forEach(p => {
+          const w = p.wins || 0, l = p.losses || 0, tot = w + l;
+          if (tot > 0) {
+            const diff = (p.pointsFor || 0) - (p.pointsAgainst || 0);
+            const winRatio = (w / tot) - 0.5;
+            ratings[p.id] = Math.max(2.0, Math.min(6.0, DEFAULT_RATING + winRatio * 0.9 + Math.max(-0.35, Math.min(0.35, diff / 120))));
+          }
+        });
+      }
+
+      // Compute Best Duo across all regulars (min 2 games together)
+      let bestDuo = null;
+      const duoSeen = new Set();
+      Object.keys(partnerStats).forEach(id1 => {
+        const p1 = state.players.find(p => p.id === id1 && !p.isGuest);
+        if (!p1) return;
+        Object.keys(partnerStats[id1]).forEach(id2 => {
+          const pairKey = [id1, id2].sort().join('|');
+          if (duoSeen.has(pairKey)) return;
+          duoSeen.add(pairKey);
+          const p2 = state.players.find(p => p.id === id2 && !p.isGuest);
+          if (!p2) return;
+          const st = partnerStats[id1][id2];
+          const tot = st.w + st.l;
+          if (tot < 2) return;
+          const pct = st.w / tot;
+          if (!bestDuo || pct > bestDuo.pct || (pct === bestDuo.pct && st.w > bestDuo.w)) {
+            bestDuo = { names: `${p1.name} & ${p2.name}`, w: st.w, l: st.l, pct };
+          }
+        });
+      });
+
+      return { ratings, form, streaks, bestStreaks, partnerStats, rivalStats, recentMatches, biggestUpset, bestDuo, matchCount: history.length };
+    }
+
+    function getSafeHttpUrl(rawUrl) {
+      if (!rawUrl || !String(rawUrl).trim()) return '';
+      try {
+        const parsed = new URL(String(rawUrl).trim());
+        return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '';
+      } catch (e) {
+        return '';
+      }
     }
 
     function loadLocalPrefs() {
@@ -1736,12 +2207,14 @@
       const seqAtStart = localMutationSeq;
       if (!silent) setSyncStatus('Syncing...', 'pending');
       try {
-        const sep = API_URL.includes('?') ? '&' : '?';
-        const res = await fetchWithTimeout(`${API_URL}${sep}t=${Date.now()}`, { method: 'GET', cache: 'no-store' }, FETCH_TIMEOUT_MS);
+        const res = await fetchWithTimeout(apiGetUrl(), { method: 'GET', cache: 'no-store' }, FETCH_TIMEOUT_MS);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (seqAtStart !== localMutationSeq || isSyncing || hasPendingSync() || scoreSyncTimer) return;
         const serverState = (data && data.state) ? data.state : data;
+        if (Array.isArray(data && data.matchHistory)) {
+          matchHistoryCache = data.matchHistory;
+        }
         if (serverState && serverState.session && Array.isArray(serverState.players)) {
           if (!Array.isArray(serverState.pastChampions)) serverState.pastChampions = [];
           const nextRev = (data && data.revision !== undefined) ? data.revision : (serverState.revision !== undefined ? serverState.revision : null);
@@ -1793,15 +2266,18 @@
 
           const hasPhoneUpdates = Object.keys(pendingPhoneUpdates).length > 0;
           const sentPhoneUpdates = hasPhoneUpdates ? Object.assign({}, pendingPhoneUpdates) : null;
+          const podField = ACTIVE_POD !== 'default' ? { pod: ACTIVE_POD } : {};
           const body = item.type === 'updateRsvp'
-            ? {
+            ? Object.assign({
                 action: 'updateRsvp',
                 playerId: item.playerId,
                 status: item.status,
+                statusChangedAt: item.ts ? new Date(item.ts).toISOString() : new Date().toISOString(),
                 fallbackState: statePayload
-              }
+              }, podField)
             : Object.assign(
                 { action: 'saveState', state: statePayload },
+                podField,
                 serverRevision !== null ? { baseRevision: serverRevision } : {},
                 activeSessionPin ? { pin: activeSessionPin } : {},
                 sentPhoneUpdates ? { phoneUpdates: sentPhoneUpdates } : {}
@@ -2100,7 +2576,10 @@
       const dtStamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
       const mapLink = getMapUrl(locationName, locationUrl);
       const title = `${APP_BRAND.publicName} — Weekly Matchday`;
-      const details = `Weekly Pickleball at ${locationName} (${timezone}). Maps: ${mapLink} | ${APP_BRAND.publicName}: ${APP_BRAND.siteUrl}`;
+      const extraBits = [];
+      if (state.session.matchNote) extraBits.push(`Note: ${state.session.matchNote}`);
+      if (state.session.hangoutSpot) extraBits.push(`After: ${state.session.hangoutSpot}`);
+      const details = `Weekly Pickleball at ${locationName} (${timezone}).${extraBits.length ? ' ' + extraBits.join(' | ') + '.' : ''} Maps: ${mapLink} | ${APP_BRAND.publicName}: ${getShareableSiteUrl()}`;
       return { date: safeDate, dtStamp, dtStart, dtEnd, locationName, title, details };
     }
 
@@ -2275,7 +2754,30 @@
       return members.map(m => formatMemberShortName(m.name, allPlayers)).join(' & ');
     }
 
+    function getSelectedFormatOptions() {
+      const seedingEl = document.getElementById('selectSeedingMode');
+      const roundEl = document.getElementById('selectRoundCount');
+      const targetEl = document.getElementById('selectTargetScore');
+      return {
+        seeding: seedingEl ? seedingEl.value : 'random',
+        rounds: roundEl ? Math.max(3, Math.min(6, Number(roundEl.value) || 4)) : 4,
+        targetScore: targetEl ? (Number(targetEl.value) || 11) : 11
+      };
+    }
+
+    function orderPlayersBySeeding(players, seeding) {
+      if (seeding !== 'balanced') return shuffleArray(players);
+      const { ratings } = computeAnalytics();
+      return players.slice().sort((a, b) => {
+        const ra = ratings[a.id] !== undefined ? ratings[a.id] : DEFAULT_RATING;
+        const rb = ratings[b.id] !== undefined ? ratings[b.id] : DEFAULT_RATING;
+        if (rb !== ra) return rb - ra;
+        return a.name.localeCompare(b.name);
+      });
+    }
+
     function createBracketFromCourtAssignments(courtAssignments) {
+      const { targetScore } = getSelectedFormatOptions();
       const teams = [];
       const courtMatchups = [];
       let teamCounter = 1;
@@ -2297,6 +2799,8 @@
         createdAt: state.session.date,
         isCrossover: courtMatchups.length === 2,
         isRoundRobin: false,
+        isKingOfCourt: false,
+        targetScore,
         teams,
         rounds: buildCourtRounds(courtMatchups),
         championSaved: false,
@@ -2307,7 +2811,8 @@
     }
 
     function generateBracket() {
-      const goingPlayers = state.players.filter(p => p.status === 'going');
+      const { confirmed, waitlist } = getConfirmedAndWaitlist();
+      const goingPlayers = confirmed;
       if (goingPlayers.length < 2) {
         showToast('Need at least 2 Going players to build a court!');
         return;
@@ -2316,63 +2821,78 @@
         return;
       }
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
-      const shuffled = shuffleArray(goingPlayers);
-      const courtSizes = computeCourtSizes(shuffled.length);
+      const { seeding } = getSelectedFormatOptions();
+      const ordered = orderPlayersBySeeding(goingPlayers, seeding);
+      const courtSizes = computeCourtSizes(ordered.length);
       const assignments = [];
       let cursor = 0;
 
       courtSizes.forEach(size => {
-        const courtPlayers = shuffled.slice(cursor, cursor + size);
+        const courtPlayers = ordered.slice(cursor, cursor + size);
         cursor += size;
-        const leftCount = Math.ceil(size / 2);
-        assignments.push({ sideA: courtPlayers.slice(0, leftCount), sideB: courtPlayers.slice(leftCount) });
+        if (seeding === 'balanced' && size === 4) {
+          // Snake-pair: best + 4th vs 2nd + 3rd for balanced games
+          assignments.push({ sideA: [courtPlayers[0], courtPlayers[3]], sideB: [courtPlayers[1], courtPlayers[2]] });
+        } else {
+          const leftCount = Math.ceil(size / 2);
+          assignments.push({ sideA: courtPlayers.slice(0, leftCount), sideB: courtPlayers.slice(leftCount) });
+        }
       });
 
       createBracketFromCourtAssignments(assignments);
       renderAll();
       syncStateToServer('saveState');
-      showToast(`Assigned ${goingPlayers.length} players across ${assignments.length} court${assignments.length > 1 ? 's' : ''}!`);
+      const wlNote = waitlist.length ? ` (${waitlist.length} waitlisted)` : '';
+      showToast(`Assigned ${goingPlayers.length} players (${seeding === 'balanced' ? 'Balanced' : 'Random'}) across ${assignments.length} court${assignments.length > 1 ? 's' : ''}${wlNote}!`);
     }
 
-    function generateRoundRobin() {
-      const goingPlayers = state.players.filter(p => p.status === 'going');
-      if (goingPlayers.length < 4) {
-        showToast('Need at least 4 Going players for Round Robin!');
-        return;
-      }
-      if (state.bracket?.rounds?.length && !confirm('Overwrite the current active bracket and all entered scores?')) {
-        return;
-      }
-      if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
-
-      const pool = shuffleArray(goingPlayers);
+    function buildRoundRobinRound(pool, roundIdx, partnerHistory, sitCounts, teams, teamCounterRef, roundLabel, seeding) {
       const n = pool.length;
-      const numRounds = 4;
-      const teams = [];
-      const rounds = [];
-      let teamCounter = 1;
-      const partnerHistory = {};
-      const sitCounts = {};
-      pool.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; });
+      const activeCount = Math.floor(n / 4) * 4;
+      const sitCount = n - activeCount;
+      const sortedForSit = shuffleArray(pool).sort((a, b) => (sitCounts[a.id] || 0) - (sitCounts[b.id] || 0));
+      const sittingOut = sortedForSit.slice(0, sitCount);
+      sittingOut.forEach(p => { sitCounts[p.id] = (sitCounts[p.id] || 0) + 1; });
 
-      for (let r = 0; r < numRounds; r++) {
-        const activeCount = Math.floor(n / 4) * 4;
-        const sitCount = n - activeCount;
-        const sortedForSit = shuffleArray(pool).sort((a, b) => sitCounts[a.id] - sitCounts[b.id]);
-        const sittingOut = sortedForSit.slice(0, sitCount);
-        sittingOut.forEach(p => { sitCounts[p.id] += 1; });
+      const sitIds = new Set(sittingOut.map(s => s.id));
+      const active = seeding === 'balanced'
+        ? orderPlayersBySeeding(pool.filter(p => !sitIds.has(p.id)), 'balanced')
+        : shuffleArray(pool.filter(p => !sitIds.has(p.id)));
 
-        const sitIds = new Set(sittingOut.map(s => s.id));
-        const active = shuffleArray(pool.filter(p => !sitIds.has(p.id)));
-
-        const pairs = [];
-        const used = new Set();
+      const pairs = [];
+      const used = new Set();
+      if (seeding === 'balanced') {
+        // Pair top with bottom while avoiding repeat partners
+        for (let i = 0; i < active.length; i++) {
+          const p1 = active[i];
+          if (used.has(p1.id)) continue;
+          let partnerIdx = -1;
+          for (let j = active.length - 1; j > i; j--) {
+            if (!used.has(active[j].id) && !(partnerHistory[p1.id]?.has(active[j].id))) {
+              partnerIdx = j; break;
+            }
+          }
+          if (partnerIdx === -1) {
+            for (let j = active.length - 1; j > i; j--) {
+              if (!used.has(active[j].id)) { partnerIdx = j; break; }
+            }
+          }
+          if (partnerIdx !== -1) {
+            const p2 = active[partnerIdx];
+            used.add(p1.id); used.add(p2.id);
+            if (!partnerHistory[p1.id]) partnerHistory[p1.id] = new Set();
+            if (!partnerHistory[p2.id]) partnerHistory[p2.id] = new Set();
+            partnerHistory[p1.id].add(p2.id); partnerHistory[p2.id].add(p1.id);
+            pairs.push([p1, p2]);
+          }
+        }
+      } else {
         for (let i = 0; i < active.length; i++) {
           const p1 = active[i];
           if (used.has(p1.id)) continue;
           let partnerIdx = -1;
           for (let j = i + 1; j < active.length; j++) {
-            if (!used.has(active[j].id) && !partnerHistory[p1.id].has(active[j].id)) {
+            if (!used.has(active[j].id) && !(partnerHistory[p1.id]?.has(active[j].id))) {
               partnerIdx = j; break;
             }
           }
@@ -2384,39 +2904,69 @@
           if (partnerIdx !== -1) {
             const p2 = active[partnerIdx];
             used.add(p1.id); used.add(p2.id);
+            if (!partnerHistory[p1.id]) partnerHistory[p1.id] = new Set();
+            if (!partnerHistory[p2.id]) partnerHistory[p2.id] = new Set();
             partnerHistory[p1.id].add(p2.id); partnerHistory[p2.id].add(p1.id);
             pairs.push([p1, p2]);
           }
         }
+      }
 
-        const matches = [];
-        for (let c = 0; c < pairs.length; c += 2) {
-          if (!pairs[c + 1]) break;
-          const leftPair = pairs[c].map(p => ({ id: p.id, name: p.isGuest ? `${p.name} (Guest)` : p.name }));
-          const rightPair = pairs[c + 1].map(p => ({ id: p.id, name: p.isGuest ? `${p.name} (Guest)` : p.name }));
-          const tAId = `rr-t${teamCounter++}`;
-          const tBId = `rr-t${teamCounter++}`;
-          teams.push({ id: tAId, name: formatTeamName(leftPair, pool), members: leftPair });
-          teams.push({ id: tBId, name: formatTeamName(rightPair, pool), members: rightPair });
-          matches.push({
-            id: `rr-r${r}-m${c / 2}`,
-            courtLabel: `Court ${(c / 2) + 1}`,
-            teamAId: tAId, teamBId: tBId,
-            scoreA: '', scoreB: '', winnerId: null, isBye: false
-          });
-        }
-
-        rounds.push({
-          name: `Round ${r + 1} · Rotating Partners`,
-          byes: sittingOut.map(p => p.isGuest ? `${p.name} (Guest)` : p.name),
-          matches
+      const matches = [];
+      for (let c = 0; c < pairs.length; c += 2) {
+        if (!pairs[c + 1]) break;
+        const leftPair = pairs[c].map(p => ({ id: p.id, name: p.isGuest ? `${p.name} (Guest)` : p.name }));
+        const rightPair = pairs[c + 1].map(p => ({ id: p.id, name: p.isGuest ? `${p.name} (Guest)` : p.name }));
+        const tAId = `rr-t${teamCounterRef.n++}`;
+        const tBId = `rr-t${teamCounterRef.n++}`;
+        teams.push({ id: tAId, name: formatTeamName(leftPair, pool), members: leftPair });
+        teams.push({ id: tBId, name: formatTeamName(rightPair, pool), members: rightPair });
+        matches.push({
+          id: `rr-r${roundIdx}-m${c / 2}`,
+          courtLabel: `Court ${(c / 2) + 1}`,
+          teamAId: tAId, teamBId: tBId,
+          scoreA: '', scoreB: '', winnerId: null, isBye: false
         });
+      }
+
+      return {
+        name: roundLabel || `Round ${roundIdx + 1} · Rotating Partners`,
+        byes: sittingOut.map(p => p.isGuest ? `${p.name} (Guest)` : p.name),
+        matches
+      };
+    }
+
+    function generateRoundRobin() {
+      const { confirmed } = getConfirmedAndWaitlist();
+      const goingPlayers = confirmed;
+      if (goingPlayers.length < 4) {
+        showToast('Need at least 4 Going players for Round Robin!');
+        return;
+      }
+      if (state.bracket?.rounds?.length && !confirm('Overwrite the current active bracket and all entered scores?')) {
+        return;
+      }
+      if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
+
+      const { seeding, rounds: numRounds, targetScore } = getSelectedFormatOptions();
+      const pool = shuffleArray(goingPlayers);
+      const teams = [];
+      const rounds = [];
+      const teamCounterRef = { n: 1 };
+      const partnerHistory = {};
+      const sitCounts = {};
+      pool.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; });
+
+      for (let r = 0; r < numRounds; r++) {
+        rounds.push(buildRoundRobinRound(pool, r, partnerHistory, sitCounts, teams, teamCounterRef, `Round ${r + 1} · Rotating Partners`, seeding));
       }
 
       state.bracket = {
         createdAt: state.session.date,
         isCrossover: false,
         isRoundRobin: true,
+        isKingOfCourt: false,
+        targetScore,
         teams,
         rounds,
         championSaved: false,
@@ -2425,7 +2975,190 @@
       bracketEditMode = false;
       renderAll();
       syncStateToServer('saveState');
-      showToast(`Built 4-round Round Robin for ${goingPlayers.length} players!`);
+      showToast(`Built ${numRounds}-round Round Robin (${seeding === 'balanced' ? 'Balanced' : 'Random'}, to ${targetScore}) for ${goingPlayers.length} players!`);
+    }
+
+    function generateKingOfCourt() {
+      const { confirmed } = getConfirmedAndWaitlist();
+      const goingPlayers = confirmed;
+      if (goingPlayers.length < 4) {
+        showToast('Need at least 4 Going players for King of the Court!');
+        return;
+      }
+      if (state.bracket?.rounds?.length && !confirm('Overwrite the current active bracket and all entered scores?')) {
+        return;
+      }
+      if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
+
+      const { seeding, rounds: numRounds, targetScore } = getSelectedFormatOptions();
+      const ordered = orderPlayersBySeeding(goingPlayers, seeding);
+      const teams = [];
+      const teamCounterRef = { n: 1 };
+      const numCourts = Math.floor(ordered.length / 4);
+      const sittingOut = ordered.slice(numCourts * 4);
+      const r1Matches = [];
+
+      for (let c = 0; c < numCourts; c++) {
+        const quad = ordered.slice(c * 4, c * 4 + 4);
+        const leftPair = [quad[0], quad[3]].map(p => ({ id: p.id, name: p.isGuest ? `${p.name} (Guest)` : p.name }));
+        const rightPair = [quad[1], quad[2]].map(p => ({ id: p.id, name: p.isGuest ? `${p.name} (Guest)` : p.name }));
+        const tAId = `kotc-t${teamCounterRef.n++}`;
+        const tBId = `kotc-t${teamCounterRef.n++}`;
+        teams.push({ id: tAId, name: formatTeamName(leftPair, ordered), members: leftPair });
+        teams.push({ id: tBId, name: formatTeamName(rightPair, ordered), members: rightPair });
+        r1Matches.push({
+          id: `kotc-r0-m${c}`,
+          courtLabel: c === 0 ? 'Court 1 · King Court 👑' : `Court ${c + 1}`,
+          teamAId: tAId, teamBId: tBId,
+          scoreA: '', scoreB: '', winnerId: null, isBye: false
+        });
+      }
+
+      const rounds = [{
+        name: 'Round 1 · Opening Ladder',
+        byes: sittingOut.map(p => p.isGuest ? `${p.name} (Guest)` : p.name),
+        matches: r1Matches
+      }];
+
+      for (let r = 1; r < numRounds; r++) {
+        const matches = [];
+        for (let c = 0; c < numCourts; c++) {
+          matches.push({
+            id: `kotc-r${r}-m${c}`,
+            courtLabel: c === 0 ? 'Court 1 · King Court 👑' : `Court ${c + 1}`,
+            teamAId: null, teamBId: null,
+            scoreA: '', scoreB: '', winnerId: null, isBye: false
+          });
+        }
+        rounds.push({
+          name: `Round ${r + 1} · Move Up / Down`,
+          byes: [],
+          matches
+        });
+      }
+
+      state.bracket = {
+        createdAt: state.session.date,
+        isCrossover: false,
+        isRoundRobin: true,
+        isKingOfCourt: true,
+        targetScore,
+        teams,
+        rounds,
+        championSaved: false,
+        statsAlreadySaved: false
+      };
+      bracketEditMode = false;
+      renderAll();
+      syncStateToServer('saveState');
+      showToast(`Started ${numRounds}-round King of the Court (winners move up & split!).`);
+    }
+
+    function propagateKingOfCourtRound(roundIdx) {
+      if (!state.bracket || !state.bracket.isKingOfCourt) return;
+      const rounds = state.bracket.rounds;
+      const curr = rounds[roundIdx];
+      const next = rounds[roundIdx + 1];
+      if (!curr || !next) return;
+      if (!curr.matches.every(m => m.isBye || m.winnerId)) return;
+
+      // Only populate next round if it has no winners recorded yet
+      if (next.matches.some(m => m.winnerId || hasMatchScore(m))) return;
+
+      const courtCount = curr.matches.length;
+      const playerBuckets = Array.from({ length: courtCount }, () => []);
+
+      curr.matches.forEach((m, cIdx) => {
+        const tA = state.bracket.teams.find(t => t.id === m.teamAId);
+        const tB = state.bracket.teams.find(t => t.id === m.teamBId);
+        if (!tA || !tB) return;
+        const winMembers = m.winnerId === m.teamAId ? tA.members : tB.members;
+        const loseMembers = m.winnerId === m.teamAId ? tB.members : tA.members;
+        const winTarget = Math.max(0, cIdx - 1);
+        const loseTarget = Math.min(courtCount - 1, cIdx + 1);
+        playerBuckets[winTarget].push({ side: 'w', members: winMembers });
+        playerBuckets[loseTarget].push({ side: 'l', members: loseMembers });
+      });
+
+      let nextTeamIdx = state.bracket.teams.length + 1;
+      playerBuckets.forEach((entries, cIdx) => {
+        const m = next.matches[cIdx];
+        if (!m) return;
+        const flat = [];
+        entries.forEach(e => e.members.forEach(mem => flat.push(mem)));
+        if (flat.length < 4) return;
+        // Split partners from the previous court: [0,2] vs [1,3]
+        const left = [flat[0], flat[2]];
+        const right = [flat[1], flat[3]];
+        const tAId = `kotc-t${nextTeamIdx++}`;
+        const tBId = `kotc-t${nextTeamIdx++}`;
+        state.bracket.teams.push({ id: tAId, name: formatTeamName(left, state.players), members: left });
+        state.bracket.teams.push({ id: tBId, name: formatTeamName(right, state.players), members: right });
+        m.teamAId = tAId;
+        m.teamBId = tBId;
+        m.scoreA = '';
+        m.scoreB = '';
+        m.winnerId = null;
+      });
+    }
+
+    function rebalanceRoundRobin() {
+      if (!state.bracket || !state.bracket.isRoundRobin) return;
+      const { confirmed } = getConfirmedAndWaitlist();
+      if (confirmed.length < 4) {
+        showToast('Need at least 4 Going players to rebalance remaining rounds!');
+        return;
+      }
+      const rounds = state.bracket.rounds;
+      // Find first round with zero completed/scored matches
+      let splitIdx = rounds.findIndex(r => r.matches.every(m => !m.winnerId && !hasMatchScore(m)));
+      if (splitIdx === -1) {
+        showToast('All rounds already have scores recorded.');
+        return;
+      }
+      if (!confirm(`Lock ${splitIdx} completed/active round${splitIdx === 1 ? '' : 's'} and rebalance the remaining ${rounds.length - splitIdx} round${rounds.length - splitIdx === 1 ? '' : 's'} for the ${confirmed.length} Going players?`)) {
+        return;
+      }
+
+      const partnerHistory = {};
+      const sitCounts = {};
+      confirmed.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; });
+
+      // Rebuild partner & sit-out history from locked rounds
+      for (let r = 0; r < splitIdx; r++) {
+        const rd = rounds[r];
+        (rd.byes || []).forEach(bName => {
+          const clean = String(bName).replace(/\s*\(Guest\)\s*$/i, '').trim().toLowerCase();
+          const pl = confirmed.find(p => p.name.trim().toLowerCase() === clean);
+          if (pl) sitCounts[pl.id] = (sitCounts[pl.id] || 0) + 1;
+        });
+        rd.matches.forEach(m => {
+          [m.teamAId, m.teamBId].forEach(tid => {
+            const t = state.bracket.teams.find(tm => tm.id === tid);
+            if (!t || t.members.length < 2) return;
+            const [m1, m2] = t.members;
+            if (!partnerHistory[m1.id]) partnerHistory[m1.id] = new Set();
+            if (!partnerHistory[m2.id]) partnerHistory[m2.id] = new Set();
+            partnerHistory[m1.id].add(m2.id);
+            partnerHistory[m2.id].add(m1.id);
+          });
+        });
+      }
+
+      const { seeding } = getSelectedFormatOptions();
+      const teamCounterRef = { n: state.bracket.teams.length + 100 };
+      const keptRounds = rounds.slice(0, splitIdx);
+      const totalRounds = rounds.length;
+      for (let r = splitIdx; r < totalRounds; r++) {
+        keptRounds.push(
+          buildRoundRobinRound(confirmed, r, partnerHistory, sitCounts, state.bracket.teams, teamCounterRef, `Round ${r + 1} · Rebalanced`, seeding)
+        );
+      }
+      state.bracket.rounds = keptRounds;
+      state.bracket.isKingOfCourt = false;
+      renderAll();
+      syncStateToServer('saveState');
+      showToast(`Rebalanced ${totalRounds - splitIdx} remaining round${totalRounds - splitIdx === 1 ? '' : 's'} for ${confirmed.length} players!`);
     }
 
     function computeRoundRobinStandings() {
@@ -2575,7 +3308,11 @@
       if (changedWinner) warnIfAlreadySaved();
 
       if (state.bracket.isRoundRobin) {
+        if (state.bracket.isKingOfCourt) {
+          propagateKingOfCourtRound(roundIdx);
+        }
         if (rounds.every(r => r.matches.every(m => m.isBye || m.winnerId))) fireConfetti(true);
+        if (getChampionTeam()) playSound('champion'); else playSound('win');
         renderAll();
         syncStateToServer('saveState');
         return;
@@ -2775,10 +3512,42 @@
       document.getElementById('displayLocationName').textContent = locationName;
       document.getElementById('displayLocationLink').href = getMapUrl(locationName, locationUrl);
 
-      const goingCount = state.players.filter(p => p.status === 'going').length;
+      const { cap, confirmed, waitlist } = getConfirmedAndWaitlist();
+      const goingCount = confirmed.length + waitlist.length;
       const notGoingCount = state.players.filter(p => p.status === 'not_going').length;
       const undecidedCount = state.players.filter(p => p.status === 'undecided').length;
-      document.getElementById('heroStatsBadge').textContent = `${goingCount} going · ${notGoingCount} sitting out · ${undecidedCount} no response`;
+      document.getElementById('heroStatsBadge').textContent = cap > 0
+        ? `${confirmed.length}/${cap} confirmed${waitlist.length ? ` · ${waitlist.length} waitlisted` : ''} · ${notGoingCount} out · ${undecidedCount} no response`
+        : `${goingCount} going · ${notGoingCount} sitting out · ${undecidedCount} no response`;
+
+      const menuPodBadge = document.getElementById('menuPodBadge');
+      if (menuPodBadge) menuPodBadge.textContent = ACTIVE_POD === 'default' ? 'Main' : ACTIVE_POD;
+
+      const extrasBar = document.getElementById('sessionExtrasBar');
+      if (extrasBar) {
+        const pills = [];
+        if (ACTIVE_POD !== 'default') {
+          pills.push(`<span class="surface-chip t-accent inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-extrabold uppercase tracking-wider text-[10px] border border-[#C4F042]/30">👥 Pod: ${escapeHtml(ACTIVE_POD)}</span>`);
+        }
+        if (cap > 0) {
+          pills.push(`<span class="surface-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold text-[11px] border">Cap: ${confirmed.length}/${cap}${waitlist.length ? ` · ${waitlist.length} waitlist` : ''}</span>`);
+        }
+        if (state.session.matchNote) {
+          pills.push(`<span class="surface-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold text-[11px] border">📝 ${escapeHtml(state.session.matchNote)}</span>`);
+        }
+        if (state.session.hangoutSpot) {
+          pills.push(`<span class="status-badge-in inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold text-[11px] border">🍻 After: ${escapeHtml(state.session.hangoutSpot)}</span>`);
+        }
+        if (pills.length) {
+          extrasBar.innerHTML = pills.join('');
+          extrasBar.classList.remove('hidden');
+          extrasBar.classList.add('flex');
+        } else {
+          extrasBar.innerHTML = '';
+          extrasBar.classList.add('hidden');
+          extrasBar.classList.remove('flex');
+        }
+      }
 
       const filterLabels = {
         all: `All (${state.players.length})`,
@@ -2991,7 +3760,11 @@
         guestLabel = host ? `Guest of ${host.name}` : 'Guest';
       }
 
-      const statusChip = p.status === 'going'
+      const { waitlistMap } = getConfirmedAndWaitlist();
+      const wlPos = p.status === 'going' ? waitlistMap[p.id] : 0;
+      const statusChip = wlPos
+        ? `<span class="status-badge-nr text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/35">WAITLIST #${wlPos}</span>`
+        : p.status === 'going'
         ? '<span class="status-badge-in text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-[#C4F042]/15 text-[#C4F042]">IN</span>'
         : p.status === 'not_going'
         ? '<span class="status-badge-out text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-red-500/15 text-red-400">OUT</span>'
@@ -3046,13 +3819,23 @@
     }
 
     function renderBracketView() {
-      const goingPlayers = state.players.filter(p => p.status === 'going');
-      document.getElementById('bracketEligibleBadge').textContent = `${goingPlayers.length} confirmed going`;
+      const { confirmed, waitlist } = getConfirmedAndWaitlist();
+      document.getElementById('bracketEligibleBadge').textContent = waitlist.length
+        ? `${confirmed.length} confirmed · ${waitlist.length} waitlisted`
+        : `${confirmed.length} confirmed going`;
 
       const toggleEditBtn = document.getElementById('btnToggleBracketEdit');
+      const rebalanceBtn = document.getElementById('btnRebalanceRR');
       const editToolbar = document.getElementById('bracketEditToolbar');
       const rrCard = document.getElementById('roundRobinStandingsCard');
+      const rrBadge = document.getElementById('roundRobinRoundsBadge');
       const hasBracket = Boolean(state.bracket?.rounds?.length);
+
+      if (hasBracket && state.bracket.isRoundRobin && !state.bracket.isKingOfCourt && state.bracket.rounds.some(r => r.matches.every(m => !m.winnerId && !hasMatchScore(m)))) {
+        rebalanceBtn.classList.remove('hidden');
+      } else {
+        rebalanceBtn.classList.add('hidden');
+      }
 
       if (hasBracket) {
         toggleEditBtn.classList.remove('hidden');
@@ -3067,6 +3850,11 @@
 
       if (hasBracket && state.bracket.isRoundRobin) {
         rrCard.classList.remove('hidden');
+        if (rrBadge) {
+          rrBadge.textContent = state.bracket.isKingOfCourt
+            ? `${state.bracket.rounds.length}R King of Court`
+            : `${state.bracket.rounds.length} Rotating Rounds`;
+        }
         const standings = computeRoundRobinStandings();
         document.getElementById('roundRobinStandingsBody').innerHTML = standings.map((s, idx) => {
           const diff = s.pf - s.pa;
@@ -3221,16 +4009,26 @@
           </div>`;
       };
 
+      const targetPts = Number(state.bracket?.targetScore) || 11;
       return `
         <div class="${cardShellClass} rounded-2xl p-3.5 sm:p-4 space-y-3 overflow-hidden">
           <div class="flex items-center justify-between gap-2 px-0.5">
             <div class="flex items-center gap-2 min-w-0">
               <span class="font-display text-xl font-extrabold uppercase tracking-wider truncate ${headerAccent}">${escapeHtml(match.courtLabel)}</span>
               ${tierBadge}
+              <span class="t-muted text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">to ${targetPts}</span>
             </div>
-            <span class="${match.winnerId ? 'status-badge-in' : 'surface-chip'} text-[10px] font-extrabold uppercase tracking-wider shrink-0 px-2 py-0.5 rounded-full border">
-              ${match.winnerId ? 'Final' : (canSelect ? 'Live' : 'Waiting')}
-            </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${canSelect ? `
+                <button type="button" data-action="open-scorekeeper" data-round="${rIdx}" data-match="${mIdx}"
+                  title="Open live tap-to-scorekeeper"
+                  class="surface-chip text-[10px] font-extrabold uppercase tracking-wider px-2 py-1 rounded-full border cursor-pointer hover:opacity-85 min-h-[26px]">
+                  ⏱ Live
+                </button>` : ''}
+              <span class="${match.winnerId ? 'status-badge-in' : 'surface-chip'} text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border">
+                ${match.winnerId ? 'Final' : (canSelect ? 'Live' : 'Waiting')}
+              </span>
+            </div>
           </div>
 
           <div class="flex flex-col sm:flex-row items-stretch gap-2.5">
@@ -3246,21 +4044,55 @@
     }
 
     function renderLeaderboardView() {
-      const regulars = state.players.filter(p => !p.isGuest).slice().sort((a, b) => {
-        if ((b.titlesWon || 0) !== (a.titlesWon || 0)) return (b.titlesWon || 0) - (a.titlesWon || 0);
+      const analytics = computeAnalytics();
+      const regularsBase = state.players.filter(p => !p.isGuest);
+
+      // Crew Insights cards
+      const byRating = regularsBase.slice().sort((a, b) => (analytics.ratings[b.id] || DEFAULT_RATING) - (analytics.ratings[a.id] || DEFAULT_RATING));
+      const topRated = byRating[0];
+      document.getElementById('insightTopRated').textContent = (topRated && ((topRated.wins || 0) + (topRated.losses || 0) > 0 || analytics.matchCount > 0))
+        ? `${topRated.name} (${(analytics.ratings[topRated.id] || DEFAULT_RATING).toFixed(2)})`
+        : '—';
+
+      let hottest = null;
+      regularsBase.forEach(p => {
+        const s = analytics.streaks[p.id] || 0;
+        if (s > 0 && (!hottest || s > hottest.s)) hottest = { name: p.name, s };
+      });
+      document.getElementById('insightHotStreak').textContent = hottest ? `${hottest.name} (${hottest.s}W)` : '—';
+      document.getElementById('insightBestDuo').textContent = analytics.bestDuo
+        ? `${analytics.bestDuo.names} (${analytics.bestDuo.w}-${analytics.bestDuo.l})`
+        : '—';
+      document.getElementById('insightBiggestUpset').textContent = analytics.biggestUpset
+        ? `${analytics.biggestUpset.winnerNames.join(' & ')} (${analytics.biggestUpset.score})`
+        : '—';
+
+      const dir = leaderboardSort.dir === 'asc' ? 1 : -1;
+      const regulars = regularsBase.slice().sort((a, b) => {
         const totA = (a.wins || 0) + (a.losses || 0), totB = (b.wins || 0) + (b.losses || 0);
         const pctA = totA > 0 ? (a.wins || 0) / totA : -1, pctB = totB > 0 ? (b.wins || 0) / totB : -1;
-        if (pctB !== pctA) return pctB - pctA;
         const diffA = (a.pointsFor || 0) - (a.pointsAgainst || 0), diffB = (b.pointsFor || 0) - (b.pointsAgainst || 0);
-        if (diffB !== diffA) return diffB - diffA;
         const gA = a.gamesPlayed ?? a.weeksPlayed ?? 0, gB = b.gamesPlayed ?? b.weeksPlayed ?? 0;
-        if (gB !== gA) return gB - gA;
+        const rA = analytics.ratings[a.id] || DEFAULT_RATING, rB = analytics.ratings[b.id] || DEFAULT_RATING;
+
+        let cmp = 0;
+        if (leaderboardSort.col === 'name') cmp = a.name.localeCompare(b.name);
+        else if (leaderboardSort.col === 'rating') cmp = rA - rB;
+        else if (leaderboardSort.col === 'games') cmp = gA - gB;
+        else if (leaderboardSort.col === 'winPct') cmp = pctA - pctB;
+        else if (leaderboardSort.col === 'diff') cmp = diffA - diffB;
+        else cmp = (a.titlesWon || 0) - (b.titlesWon || 0);
+
+        if (cmp !== 0) return cmp * dir;
+        if ((b.titlesWon || 0) !== (a.titlesWon || 0)) return (b.titlesWon || 0) - (a.titlesWon || 0);
+        if (rB !== rA) return rB - rA;
+        if (pctB !== pctA) return pctB - pctA;
         return a.name.localeCompare(b.name);
       });
 
       document.getElementById('statTotalGames').textContent = String(state.pastChampions?.length || 0);
       document.getElementById('statCrewSize').textContent = String(regulars.length);
-      const topWinner = regulars[0];
+      const topWinner = regularsBase.slice().sort((a, b) => (b.titlesWon || 0) - (a.titlesWon || 0))[0];
       document.getElementById('statTitleLeader').textContent = (topWinner && topWinner.titlesWon > 0)
         ? `${topWinner.name} (${topWinner.titlesWon}🏆)`
         : '—';
@@ -3271,13 +4103,19 @@
         const diff = (p.pointsFor || 0) - (p.pointsAgainst || 0);
         const diffStr = tot > 0 ? (diff > 0 ? `+${diff}` : `${diff}`) : '—';
         const diffCls = tot === 0 ? 't-muted text-slate-500' : (diff > 0 ? 't-accent text-[#C4F042]' : (diff < 0 ? 'text-red-400' : 't-muted text-slate-400'));
+        const rating = (analytics.ratings[p.id] || DEFAULT_RATING).toFixed(2);
+        const streak = analytics.streaks[p.id] || 0;
+        const streakBadge = streak >= 2
+          ? `<span class="ml-1 text-[10px] font-black text-emerald-400">🔥${streak}</span>`
+          : '';
         const hasRecord = p.titlesWon > 0 || w > 0;
         const rankColor = idx === 0 && hasRecord ? 't-gold text-[#F5C542]' : idx === 1 && hasRecord ? 't-ink text-slate-200' : idx === 2 && hasRecord ? 'text-amber-500' : 't-muted text-slate-500';
         const rankLabel = `<span class="font-display text-base font-extrabold mr-2 ${rankColor}">#${idx + 1}</span>`;
 
         return `
-          <tr class="hover:bg-black/[0.03] transition">
-            <td class="t-ink py-3 pr-3 font-extrabold text-white whitespace-nowrap">${rankLabel}${escapeHtml(p.name)}</td>
+          <tr class="hover:bg-white/[0.04] transition cursor-pointer" data-open-player-stats="${escapeHtml(p.id)}" title="Tap for ${escapeHtml(p.name)}'s insights">
+            <td class="t-ink py-3 pr-3 font-extrabold text-white whitespace-nowrap">${rankLabel}${escapeHtml(p.name)}${streakBadge}</td>
+            <td class="t-accent py-3 px-2 text-center font-black text-[#C4F042]">${rating}</td>
             <td class="t-muted py-3 px-2 text-center font-bold text-slate-300">${p.gamesPlayed ?? p.weeksPlayed ?? 0}</td>
             <td class="t-ink py-3 px-2 text-center font-bold text-white whitespace-nowrap">${tot > 0 ? `${w}-${l}` : '—'}</td>
             <td class="t-muted py-3 px-2 text-center font-bold text-slate-300">${winPct}</td>
@@ -3294,16 +4132,25 @@
         return;
       }
       clearBtn.classList.remove('hidden');
-      container.innerHTML = state.pastChampions.map((item, idx) => `
+      container.innerHTML = state.pastChampions.map((item, idx) => {
+        const safeVideo = getSafeHttpUrl(item.videoUrl);
+        return `
         <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl ${idx === 0 ? 'gold-card' : 'glass-recessed'}">
-          <div>
+          <div class="min-w-0">
             <div class="t-ink font-display text-lg font-extrabold tracking-wide text-white leading-tight">🏆 ${escapeHtml(item.teamName)}${item.finalScore ? ` <span class="t-gold text-[#F5C542]">(${escapeHtml(item.finalScore)})</span>` : ''}</div>
             <div class="t-muted text-[11px] text-slate-300 mt-0.5">${escapeHtml(Array.isArray(item.players) ? item.players.join(', ') : '')}</div>
           </div>
-          <div class="t-muted text-[11px] font-bold text-slate-400">
-            ${escapeHtml(formatDisplayDate(item.date))} · ${escapeHtml(item.location)}
+          <div class="flex flex-col items-end gap-1">
+            <div class="t-muted text-[11px] font-bold text-slate-400">
+              ${escapeHtml(formatDisplayDate(item.date))} · ${escapeHtml(item.location)}
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${safeVideo ? `<a href="${escapeHtml(safeVideo)}" target="_blank" rel="noopener noreferrer" class="status-badge-in text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border">▶ Highlights</a>` : ''}
+              <button type="button" data-edit-champ-video="${idx}" class="surface-chip text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer hover:opacity-80">🎬 ${safeVideo ? 'Edit Clip' : 'Add Film'}</button>
+            </div>
           </div>
-        </div>`).join('');
+        </div>`;
+      }).join('');
     }
 
     // --- Modals ---
@@ -3333,12 +4180,31 @@
       MODAL_IDS.forEach(closeModal);
     }
 
+    function renderFavoriteCourts() {
+      const container = document.getElementById('favoriteCourtsContainer');
+      if (!container) return;
+      const list = Array.isArray(state.favoriteCourts) ? state.favoriteCourts : [];
+      if (!list.length) {
+        container.innerHTML = '<span class="t-muted text-[11px] italic text-slate-500">No saved courts yet — tap "+ Save Current".</span>';
+        return;
+      }
+      container.innerHTML = list.map((fc, idx) => `
+        <span class="surface-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border">
+          <button type="button" data-pick-court="${idx}" class="hover:opacity-75 cursor-pointer">📍 ${escapeHtml(fc.name)}</button>
+          ${list.length > 1 ? `<button type="button" data-remove-court="${idx}" aria-label="Remove ${escapeHtml(fc.name)}" class="text-red-400 hover:opacity-75 cursor-pointer ml-0.5">&times;</button>` : ''}
+        </span>`).join('');
+    }
+
     function openEditWeekModal() {
       document.getElementById('inputWeekDate').value = state.session.date;
       document.getElementById('inputWeekTime').value = state.session.time;
       document.getElementById('inputWeekTz').value = state.session.timezone;
       document.getElementById('inputLocationName').value = state.session.locationName;
       document.getElementById('inputLocationUrl').value = state.session.locationUrl || '';
+      document.getElementById('inputMaxPlayers').value = state.session.maxPlayers || 0;
+      document.getElementById('inputMatchNote').value = state.session.matchNote || '';
+      document.getElementById('inputHangoutSpot').value = state.session.hangoutSpot || '';
+      renderFavoriteCourts();
       openModal('modalEditWeek');
     }
 
@@ -3500,14 +4366,26 @@
       const newStatus = btn.getAttribute('data-status');
       const player = state.players.find(p => p.id === localPrefs.selectedPlayerId);
       if (player) {
+        const beforeWL = getConfirmedAndWaitlist();
+        const wasConfirmed = beforeWL.confirmed.some(p => p.id === player.id);
         const wasGoing = player.status === 'going';
         player.status = newStatus;
+        player.statusChangedAt = new Date().toISOString();
+        const afterWL = getConfirmedAndWaitlist();
         if (newStatus === 'going') { playSound('rsvp_going'); if (!wasGoing) fireConfetti(false); }
         else if (newStatus === 'not_going') playSound('rsvp_out');
         else playSound('rsvp_nr');
         renderAll();
         syncStateToServer('updateRsvp', { playerId: player.id, status: newStatus });
-        showToast(`Saved: ${player.name} is ${newStatus === 'going' ? 'IN' : newStatus === 'not_going' ? 'OUT' : 'No Response'}.`);
+
+        const wlPos = newStatus === 'going' ? afterWL.waitlistMap[player.id] : 0;
+        if (wlPos) {
+          showToast(`${player.name} added to Waitlist #${wlPos}.`);
+        } else if (wasConfirmed && newStatus !== 'going' && beforeWL.waitlist.length > 0 && afterWL.confirmed.some(p => p.id === beforeWL.waitlist[0].id)) {
+          showToast(`Spot opened! ${beforeWL.waitlist[0].name} moved off the waitlist!`);
+        } else {
+          showToast(`Saved: ${player.name} is ${newStatus === 'going' ? 'IN' : newStatus === 'not_going' ? 'OUT' : 'No Response'}.`);
+        }
       }
     });
 
@@ -3526,6 +4404,7 @@
       } else if (action === 'set-status') {
         requireOrganizerAuth(() => {
           player.status = btn.getAttribute('data-status');
+          player.statusChangedAt = new Date().toISOString();
           renderAll();
           syncStateToServer('updateRsvp', { playerId: player.id, status: player.status });
         });
@@ -3552,6 +4431,11 @@
         if (mode === 'random') requireOrganizerAuth(generateBracket);
         else if (mode === 'rr') requireOrganizerAuth(generateRoundRobin);
         else if (mode === 'manual') openManualBracketModal(false);
+        return;
+      }
+      const skBtn = e.target.closest('button[data-action="open-scorekeeper"]');
+      if (skBtn) {
+        openScorekeeperModal(Number(skBtn.getAttribute('data-round')), Number(skBtn.getAttribute('data-match')));
         return;
       }
       const btn = e.target.closest('button[data-action="pick-winner"]');
@@ -3766,8 +4650,9 @@
       }
 
       const participantIds = new Set();
-      state.bracket.rounds.forEach(round => {
-        round.matches.forEach(m => {
+      const recordedMatches = [];
+      state.bracket.rounds.forEach((round, rIdx) => {
+        round.matches.forEach((m, mIdx) => {
           if (m.isBye) return;
           const tA = state.bracket.teams.find(t => t.id === m.teamAId);
           const tB = state.bracket.teams.find(t => t.id === m.teamBId);
@@ -3778,8 +4663,29 @@
           const aWon = m.winnerId === m.teamAId;
           if (tA) tA.members.forEach(mem => { const p = state.players.find(pl => pl.id === mem.id && !pl.isGuest); if (p) { if (aWon) p.wins = (p.wins || 0) + 1; else p.losses = (p.losses || 0) + 1; p.pointsFor = (p.pointsFor || 0) + sA; p.pointsAgainst = (p.pointsAgainst || 0) + sB; } });
           if (tB) tB.members.forEach(mem => { const p = state.players.find(pl => pl.id === mem.id && !pl.isGuest); if (p) { if (!aWon) p.wins = (p.wins || 0) + 1; else p.losses = (p.losses || 0) + 1; p.pointsFor = (p.pointsFor || 0) + sB; p.pointsAgainst = (p.pointsAgainst || 0) + sA; } });
+          if (tA && tB) {
+            recordedMatches.push({
+              id: `${state.session.date}-${m.id || (`r${rIdx}m${mIdx}`)}-${Date.now().toString(36).slice(-4)}`,
+              date: state.session.date,
+              location: state.session.locationName,
+              court: m.courtLabel || '',
+              teamAIds: tA.members.map(mem => mem.id),
+              teamANames: tA.members.map(mem => mem.name),
+              teamBIds: tB.members.map(mem => mem.id),
+              teamBNames: tB.members.map(mem => mem.name),
+              scoreA: sA,
+              scoreB: sB,
+              winnerSide: aWon ? 'A' : 'B'
+            });
+          }
         });
       });
+
+      if (!Array.isArray(state.matchHistory)) state.matchHistory = [];
+      if (recordedMatches.length) {
+        state.matchHistory = [...state.matchHistory, ...recordedMatches].slice(-120);
+        matchHistoryCache = [...matchHistoryCache, ...recordedMatches];
+      }
 
       const finalMatch = state.bracket.rounds[state.bracket.rounds.length - 1].matches[0];
       let finalScore = '';
@@ -3800,13 +4706,23 @@
         if (!p.isGuest && champMemberIds.has(p.id)) p.titlesWon = (p.titlesWon || 0) + 1;
       });
 
-      state.pastChampions.unshift({ date: state.session.date, location: state.session.locationName, teamName: champ.name, finalScore, players: champ.members.map(m => m.name) });
+      state.pastChampions.unshift({ date: state.session.date, location: state.session.locationName, teamName: champ.name, finalScore, players: champ.members.map(m => m.name), videoUrl: '' });
       state.bracket.championSaved = true;
       state.bracket.statsAlreadySaved = true;
       renderAll();
       syncStateToServer('saveState');
+      if (recordedMatches.length) {
+        fetchWithTimeout(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign(
+            { action: 'appendMatches', matches: recordedMatches },
+            ACTIVE_POD !== 'default' ? { pod: ACTIVE_POD } : {}
+          ))
+        }, SYNC_TIMEOUT_MS).catch(() => {});
+      }
       playSound('champion');
-      showToast(`Saved ${champ.name} & updated Season Stats!`);
+      showToast(`Saved ${champ.name} & updated ratings (${recordedMatches.length} match${recordedMatches.length === 1 ? '' : 'es'})!`);
     });
 
     document.getElementById('btnClearHistory').addEventListener('click', () => {
@@ -3917,7 +4833,7 @@
           const res = await fetchWithTimeout(API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'unlockOrganizer', pin: val })
+            body: JSON.stringify(Object.assign({ action: 'unlockOrganizer', pin: val }, ACTIVE_POD !== 'default' ? { pod: ACTIVE_POD } : {}))
           }, SYNC_TIMEOUT_MS);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
@@ -3943,7 +4859,7 @@
           const res = await fetchWithTimeout(API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'setPin', pin: activeSessionPin, newPin: val })
+            body: JSON.stringify(Object.assign({ action: 'setPin', pin: activeSessionPin, newPin: val }, ACTIVE_POD !== 'default' ? { pod: ACTIVE_POD } : {}))
           }, SYNC_TIMEOUT_MS);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
@@ -3981,10 +4897,49 @@
       state.session.timezone = document.getElementById('inputWeekTz').value.trim() || 'Eastern time';
       state.session.locationName = document.getElementById('inputLocationName').value.trim() || 'The Springs';
       state.session.locationUrl = document.getElementById('inputLocationUrl').value.trim();
+      const rawCap = parseInt(document.getElementById('inputMaxPlayers').value, 10);
+      state.session.maxPlayers = Number.isFinite(rawCap) && rawCap > 0 ? rawCap : 0;
+      state.session.matchNote = document.getElementById('inputMatchNote').value.trim();
+      state.session.hangoutSpot = document.getElementById('inputHangoutSpot').value.trim();
       closeModal('modalEditWeek');
       renderAll();
       syncStateToServer('saveState');
-      showToast('Session date & location updated!');
+      showToast('Session details updated!');
+    });
+
+    document.getElementById('btnSaveFavoriteCourt').addEventListener('click', () => {
+      const name = document.getElementById('inputLocationName').value.trim();
+      const url = document.getElementById('inputLocationUrl').value.trim();
+      if (!name) { showToast('Enter a location name first.'); return; }
+      if (!Array.isArray(state.favoriteCourts)) state.favoriteCourts = [];
+      const exists = state.favoriteCourts.find(c => c.name.toLowerCase() === name.toLowerCase());
+      if (exists) {
+        exists.url = url;
+        showToast(`Updated saved court "${name}".`);
+      } else {
+        state.favoriteCourts.push({ id: 'fc-' + Date.now(), name, url });
+        showToast(`Saved "${name}" to favorite courts.`);
+      }
+      renderFavoriteCourts();
+    });
+
+    document.getElementById('favoriteCourtsContainer').addEventListener('click', (e) => {
+      const pick = e.target.closest('button[data-pick-court]');
+      if (pick) {
+        const fc = state.favoriteCourts[Number(pick.getAttribute('data-pick-court'))];
+        if (fc) {
+          document.getElementById('inputLocationName').value = fc.name;
+          document.getElementById('inputLocationUrl').value = fc.url || '';
+          playSound('click');
+        }
+        return;
+      }
+      const rem = e.target.closest('button[data-remove-court]');
+      if (rem) {
+        const idx = Number(rem.getAttribute('data-remove-court'));
+        state.favoriteCourts.splice(idx, 1);
+        renderFavoriteCourts();
+      }
     });
 
     document.getElementById('btnConfirmNewWeek').addEventListener('click', () => {
@@ -4091,18 +5046,560 @@
     });
 
     document.getElementById('btnCopySummary').addEventListener('click', () => {
-      const { date, time, timezone, locationName } = state.session;
-      const going = state.players.filter(p => p.status === 'going').map(p => p.isGuest ? `${p.name} (Guest)` : p.name);
+      const { date, time, timezone, locationName, matchNote, hangoutSpot } = state.session;
+      const { confirmed, waitlist } = getConfirmedAndWaitlist();
+      const going = confirmed.map(p => p.isGuest ? `${p.name} (Guest)` : p.name);
+      const wl = waitlist.map(p => p.isGuest ? `${p.name} (Guest)` : p.name);
       const out = state.players.filter(p => p.status === 'not_going').map(p => p.name);
       const maybe = state.players.filter(p => p.status === 'undecided').map(p => p.name);
-      const text = [
+      const lines = [
         `${APP_BRAND.crewName.toUpperCase()} — ${formatDisplayDate(date)} @ ${time} (${timezone})`,
         `Location: ${locationName}`,
+        ...(matchNote ? [`Note: ${matchNote}`] : []),
+        ...(hangoutSpot ? [`After: ${hangoutSpot}`] : []),
         `Going (${going.length}): ${going.join(', ') || 'None yet'}`,
+        ...(wl.length ? [`Waitlist (${wl.length}): ${wl.join(', ')}`] : []),
         `Out (${out.length}): ${out.join(', ') || 'None'}`,
-        `No Response (${maybe.length}): ${maybe.join(', ') || 'None'}`
-      ].join('\n');
-      copyTextToClipboard(text, 'Group roll call copied!');
+        `No Response (${maybe.length}): ${maybe.join(', ') || 'None'}`,
+        `RSVP: ${getShareableSiteUrl()}`
+      ];
+      copyTextToClipboard(lines.join('\n'), 'Group roll call copied!');
+    });
+
+    document.getElementById('btnNeedSub').addEventListener('click', () => {
+      const { date, time, locationName } = state.session;
+      const { cap, confirmed } = getConfirmedAndWaitlist();
+      const target = cap > 0 ? cap : Math.max(4, Math.ceil(confirmed.length / 4) * 4);
+      const need = Math.max(1, target - confirmed.length);
+      const text = `🙋 Sub needed! Looking for ${need} player${need > 1 ? 's' : ''} for ${APP_BRAND.crewName} pickleball on ${formatDisplayDate(date)} @ ${time} at ${locationName}. Claim your spot: ${getShareableSiteUrl()}`;
+      copyTextToClipboard(text, 'Sub request copied!');
+    });
+
+    // --- King of Court & Rebalance Remaining ---
+    document.getElementById('btnGenerateKing').addEventListener('click', () => requireOrganizerAuth(generateKingOfCourt));
+    document.getElementById('btnRebalanceRR').addEventListener('click', rebalanceRoundRobin);
+
+    // --- Live Tap-to-Scorekeeper ---
+    function openScorekeeperModal(rIdx, mIdx) {
+      if (!state.bracket) return;
+      const match = state.bracket.rounds[rIdx]?.matches[mIdx];
+      if (!match) return;
+      const tA = state.bracket.teams.find(t => t.id === match.teamAId);
+      const tB = state.bracket.teams.find(t => t.id === match.teamBId);
+      if (!tA || !tB) return;
+
+      skState = {
+        rIdx,
+        mIdx,
+        target: Number(state.bracket.targetScore) || 11,
+        scoreA: parseInt(match.scoreA, 10) || 0,
+        scoreB: parseInt(match.scoreB, 10) || 0,
+        serving: 'A',
+        serverNum: 2,
+        rallyMode: false,
+        swapped: false,
+        teamAName: tA.name,
+        teamBName: tB.name,
+        teamAId: tA.id,
+        teamBId: tB.id,
+        history: []
+      };
+      renderScorekeeper();
+      openModal('modalScorekeeper');
+    }
+
+    function pushSkHistory() {
+      if (!skState) return;
+      skState.history.push({
+        scoreA: skState.scoreA,
+        scoreB: skState.scoreB,
+        serving: skState.serving,
+        serverNum: skState.serverNum
+      });
+      if (skState.history.length > 60) skState.history.shift();
+    }
+
+    function advanceSkServer() {
+      if (!skState) return;
+      if (skState.rallyMode) {
+        skState.serving = skState.serving === 'A' ? 'B' : 'A';
+        skState.serverNum = 1;
+        return;
+      }
+      if (skState.serverNum === 1) {
+        skState.serverNum = 2;
+      } else {
+        skState.serving = skState.serving === 'A' ? 'B' : 'A';
+        skState.serverNum = 1;
+      }
+    }
+
+    function renderScorekeeper() {
+      if (!skState) return;
+      const leftKey = skState.swapped ? 'B' : 'A';
+      const rightKey = skState.swapped ? 'A' : 'B';
+      const scoreOf = k => k === 'A' ? skState.scoreA : skState.scoreB;
+      const nameOf = k => k === 'A' ? skState.teamAName : skState.teamBName;
+
+      document.getElementById('scorekeeperSubtitle').textContent = `Play to ${skState.target} · Win by 2 · ${skState.rallyMode ? 'Rally Scoring' : 'Side-Out Scoring'}`;
+      document.getElementById('btnSkModeToggle').textContent = skState.rallyMode ? 'Rally' : 'Side-Out';
+      document.getElementById('skNameA').textContent = nameOf(leftKey);
+      document.getElementById('skNameB').textContent = nameOf(rightKey);
+      document.getElementById('skScoreA').textContent = String(scoreOf(leftKey));
+      document.getElementById('skScoreB').textContent = String(scoreOf(rightKey));
+
+      const srvScore = scoreOf(skState.serving);
+      const rcvScore = scoreOf(skState.serving === 'A' ? 'B' : 'A');
+      document.getElementById('skCallout').textContent = skState.rallyMode
+        ? `${srvScore} - ${rcvScore}`
+        : `${srvScore} - ${rcvScore} - ${skState.serverNum}`;
+
+      const badgeA = document.getElementById('skServeBadgeA');
+      const badgeB = document.getElementById('skServeBadgeB');
+      const cardA = document.getElementById('skCardA');
+      const cardB = document.getElementById('skCardB');
+      const leftServing = skState.serving === leftKey;
+      badgeA.classList.toggle('invisible', !leftServing);
+      badgeB.classList.toggle('invisible', leftServing);
+      badgeA.textContent = skState.rallyMode ? 'SERVING' : `SERVE ${skState.serverNum}`;
+      badgeB.textContent = skState.rallyMode ? 'SERVING' : `SERVE ${skState.serverNum}`;
+      cardA.classList.toggle('border-[#C4F042]/45', leftServing);
+      cardA.classList.toggle('border-slate-700/60', !leftServing);
+      cardB.classList.toggle('border-[#C4F042]/45', !leftServing);
+      cardB.classList.toggle('border-slate-700/60', leftServing);
+
+      const banner = document.getElementById('skGamePointBanner');
+      const diff = Math.abs(skState.scoreA - skState.scoreB);
+      const high = Math.max(skState.scoreA, skState.scoreB);
+      if (high >= skState.target && diff >= 2) {
+        const winner = skState.scoreA > skState.scoreB ? skState.teamAName : skState.teamBName;
+        banner.textContent = `🏆 Final! ${winner} wins ${Math.max(skState.scoreA, skState.scoreB)}–${Math.min(skState.scoreA, skState.scoreB)}`;
+        banner.classList.remove('hidden');
+      } else if (high >= skState.target - 1 && diff >= 1) {
+        banner.textContent = 'Game Point!';
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function skAddPoint(slotIsLeft, delta) {
+      if (!skState) return;
+      const teamKey = slotIsLeft ? (skState.swapped ? 'B' : 'A') : (skState.swapped ? 'A' : 'B');
+      pushSkHistory();
+      if (delta > 0) {
+        if (!skState.rallyMode && skState.serving !== teamKey) {
+          advanceSkServer();
+          playSound('click');
+        } else {
+          if (teamKey === 'A') skState.scoreA++;
+          else skState.scoreB++;
+          if (skState.rallyMode) skState.serving = teamKey;
+          playSound('score');
+        }
+      } else {
+        if (teamKey === 'A') skState.scoreA = Math.max(0, skState.scoreA - 1);
+        else skState.scoreB = Math.max(0, skState.scoreB - 1);
+        playSound('click');
+      }
+      renderScorekeeper();
+    }
+
+    document.getElementById('btnSkPlusA').addEventListener('click', () => skAddPoint(true, 1));
+    document.getElementById('btnSkMinusA').addEventListener('click', () => skAddPoint(true, -1));
+    document.getElementById('btnSkPlusB').addEventListener('click', () => skAddPoint(false, 1));
+    document.getElementById('btnSkMinusB').addEventListener('click', () => skAddPoint(false, -1));
+    document.getElementById('btnSkSideOut').addEventListener('click', () => {
+      if (!skState) return;
+      pushSkHistory();
+      advanceSkServer();
+      playSound('click');
+      renderScorekeeper();
+    });
+    document.getElementById('btnSkSwap').addEventListener('click', () => {
+      if (!skState) return;
+      skState.swapped = !skState.swapped;
+      playSound('click');
+      renderScorekeeper();
+    });
+    document.getElementById('btnSkModeToggle').addEventListener('click', () => {
+      if (!skState) return;
+      skState.rallyMode = !skState.rallyMode;
+      playSound('click');
+      renderScorekeeper();
+    });
+    document.getElementById('btnSkUndo').addEventListener('click', () => {
+      if (!skState || !skState.history.length) return;
+      const prev = skState.history.pop();
+      skState.scoreA = prev.scoreA;
+      skState.scoreB = prev.scoreB;
+      skState.serving = prev.serving;
+      skState.serverNum = prev.serverNum;
+      renderScorekeeper();
+    });
+    document.getElementById('btnSkApply').addEventListener('click', () => {
+      if (!skState || !state.bracket) return;
+      const match = state.bracket.rounds[skState.rIdx]?.matches[skState.mIdx];
+      if (!match) return;
+      match.scoreA = String(skState.scoreA);
+      match.scoreB = String(skState.scoreB);
+      const { rIdx, mIdx, scoreA, scoreB, teamAId, teamBId, target } = skState;
+      closeModal('modalScorekeeper');
+      skState = null;
+      if (scoreA !== scoreB && Math.max(scoreA, scoreB) >= target && Math.abs(scoreA - scoreB) >= 2) {
+        selectMatchWinner(rIdx, mIdx, scoreA > scoreB ? teamAId : teamBId);
+        showToast('Final score & winner saved!');
+      } else {
+        if (state.bracket.isCrossover) seedCrossoverFinals();
+        renderAll();
+        syncStateToServer('saveState');
+        showToast('Score applied!');
+      }
+    });
+
+    // --- QR Code Join Modal ---
+    function openQrShareModal() {
+      const url = getShareableSiteUrl();
+      document.getElementById('qrUrlLabel').textContent = url;
+      document.getElementById('qrShareSubtitle').textContent = ACTIVE_POD === 'default'
+        ? `Open ${APP_BRAND.publicName} right on any phone`
+        : `Join group pod "${ACTIVE_POD}" on ${APP_BRAND.publicName}`;
+      const canvas = document.getElementById('qrCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (typeof qrcode === 'function') {
+        try {
+          const qr = qrcode(0, 'M');
+          qr.addData(url);
+          qr.make();
+          const count = qr.getModuleCount();
+          const pad = 12;
+          const cell = (canvas.width - pad * 2) / count;
+          ctx.fillStyle = '#0B0F14';
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                ctx.fillRect(Math.round(pad + c * cell), Math.round(pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+              }
+            }
+          }
+        } catch (err) {
+          ctx.fillStyle = '#0B0F14';
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Copy link below', canvas.width / 2, canvas.height / 2);
+        }
+      } else {
+        ctx.fillStyle = '#0B0F14';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('QR loads online', canvas.width / 2, canvas.height / 2 - 8);
+        ctx.font = '12px sans-serif';
+        ctx.fillText('Use Copy Link below', canvas.width / 2, canvas.height / 2 + 12);
+      }
+      openModal('modalQrShare');
+    }
+    document.getElementById('btnOpenQrShare').addEventListener('click', openQrShareModal);
+    document.getElementById('btnQrCopyLink').addEventListener('click', () => {
+      copyTextToClipboard(getShareableSiteUrl(), 'Invite link copied!');
+    });
+    document.getElementById('btnQrNativeShare').addEventListener('click', async () => {
+      const url = getShareableSiteUrl();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: APP_BRAND.publicName, text: `Join ${APP_BRAND.crewName} on ${APP_BRAND.publicName}!`, url });
+          return;
+        } catch (e) {}
+      }
+      copyTextToClipboard(url, 'Invite link copied!');
+    });
+
+    // --- Leaderboard Sort & Player Insights Modal ---
+    document.querySelectorAll('#viewLeaderboard th[data-sort-col]').forEach(th => {
+      th.addEventListener('click', () => {
+        const col = th.getAttribute('data-sort-col');
+        if (leaderboardSort.col === col) {
+          leaderboardSort.dir = leaderboardSort.dir === 'desc' ? 'asc' : 'desc';
+        } else {
+          leaderboardSort = { col, dir: col === 'name' ? 'asc' : 'desc' };
+        }
+        playSound('click');
+        renderLeaderboardView();
+      });
+    });
+
+    function openPlayerStatsModal(playerId) {
+      const p = state.players.find(pl => pl.id === playerId);
+      if (!p) return;
+      const analytics = computeAnalytics();
+      const rating = (analytics.ratings[p.id] || DEFAULT_RATING).toFixed(2);
+      const w = p.wins || 0, l = p.losses || 0, tot = w + l;
+      const pct = tot > 0 ? `${Math.round((w / tot) * 100)}%` : '—';
+      const diff = (p.pointsFor || 0) - (p.pointsAgainst || 0);
+      const streak = analytics.streaks[p.id] || 0;
+      const best = analytics.bestStreaks[p.id] || 0;
+      const formArr = (analytics.form[p.id] || []).slice(-5);
+
+      const pName = (id) => (state.players.find(pl => pl.id === id)?.name) || 'Guest';
+      const pEntries = Object.entries(analytics.partnerStats[p.id] || {}).map(([id, st]) => ({ id, name: pName(id), w: st.w, l: st.l, tot: st.w + st.l, pct: st.w / (st.w + st.l) })).sort((a, b) => b.pct - a.pct || b.w - a.w);
+      const bestPartner = pEntries[0];
+
+      const rEntries = Object.entries(analytics.rivalStats[p.id] || {}).map(([id, st]) => ({ id, name: pName(id), w: st.w, l: st.l, tot: st.w + st.l })).sort((a, b) => b.tot - a.tot || b.l - a.l);
+      const recent = (analytics.recentMatches[p.id] || []).slice(0, 6);
+
+      document.getElementById('playerStatsTitle').textContent = p.name;
+      document.getElementById('playerStatsSubtitle').textContent = `Dink Rating ${rating} · ${p.titlesWon || 0} Title${p.titlesWon === 1 ? '' : 's'} · ${p.gamesPlayed ?? p.weeksPlayed ?? 0} Sessions`;
+
+      document.getElementById('playerStatsContent').innerHTML = `
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="glass-recessed rounded-xl p-2.5"><div class="t-muted text-[10px] font-bold uppercase">Rating</div><div class="t-accent font-display text-2xl font-extrabold text-[#C4F042]">${rating}</div></div>
+          <div class="glass-recessed rounded-xl p-2.5"><div class="t-muted text-[10px] font-bold uppercase">W-L</div><div class="t-ink font-display text-2xl font-extrabold text-white">${w}-${l}</div></div>
+          <div class="glass-recessed rounded-xl p-2.5"><div class="t-muted text-[10px] font-bold uppercase">Win %</div><div class="t-ink font-display text-2xl font-extrabold text-white">${pct}</div></div>
+          <div class="glass-recessed rounded-xl p-2.5"><div class="t-muted text-[10px] font-bold uppercase">+/-</div><div class="font-display text-2xl font-extrabold ${diff >= 0 ? 't-accent text-[#C4F042]' : 'text-red-400'}">${diff >= 0 ? '+' + diff : diff}</div></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 glass-recessed rounded-xl p-3 text-xs">
+          <div><span class="t-muted font-bold">Form:</span> ${formArr.length ? formArr.map(r => `<span class="inline-block px-1.5 py-0.5 rounded font-black text-[10px] ml-1 ${r === 'W' ? 'status-badge-in' : 'status-badge-out'}">${r}</span>`).join('') : '<span class="t-muted italic ml-1">No match history yet</span>'}</div>
+          <div class="t-muted font-bold">Streak: <strong class="t-ink">${streak > 0 ? `${streak}W` : (streak < 0 ? `${Math.abs(streak)}L` : '—')}</strong> (Best ${best}W)</div>
+        </div>
+        ${bestPartner ? `<div class="glass-recessed rounded-xl p-3 text-xs flex items-center justify-between"><span class="t-muted font-bold">🤝 Best Partner</span><span class="t-ink font-extrabold">${escapeHtml(bestPartner.name)} (${bestPartner.w}-${bestPartner.l}, ${Math.round(bestPartner.pct * 100)}%)</span></div>` : ''}
+        ${rEntries.length ? `
+          <div class="space-y-1.5">
+            <div class="t-muted text-[11px] font-black uppercase tracking-wider">Head-to-Head</div>
+            <div class="glass-recessed rounded-xl divide-y divide-slate-800/60 divide-theme text-xs">
+              ${rEntries.slice(0, 6).map(r => `<div class="flex items-center justify-between px-3 py-2"><span class="t-ink font-bold">vs ${escapeHtml(r.name)}</span><span class="font-black tabular-nums ${r.w >= r.l ? 't-accent text-[#C4F042]' : 'text-red-400'}">${r.w}-${r.l}</span></div>`).join('')}
+            </div>
+          </div>` : ''}
+        ${recent.length ? `
+          <div class="space-y-1.5">
+            <div class="t-muted text-[11px] font-black uppercase tracking-wider">Recent Matches</div>
+            <div class="glass-recessed rounded-xl divide-y divide-slate-800/60 divide-theme text-xs">
+              ${recent.map(m => `<div class="flex items-center justify-between gap-2 px-3 py-2"><span class="${m.won ? 'status-badge-in' : 'status-badge-out'} px-1.5 py-0.5 rounded text-[10px] font-black">${m.won ? 'W' : 'L'} ${escapeHtml(m.score)}</span><span class="t-muted truncate flex-1">${escapeHtml((m.opponents || []).join(' & '))}</span><span class="text-[10px] font-bold ${m.delta >= 0 ? 't-accent text-[#C4F042]' : 'text-red-400'}">${m.delta >= 0 ? '+' : ''}${m.delta.toFixed(2)}</span></div>`).join('')}
+            </div>
+          </div>` : '<p class="t-muted text-xs italic">Save a completed bracket or round robin to populate match history, rating shifts, and head-to-head insights.</p>'}
+      `;
+      openModal('modalPlayerStats');
+    }
+
+    document.getElementById('leaderboardBody').addEventListener('click', (e) => {
+      const row = e.target.closest('tr[data-open-player-stats]');
+      if (!row) return;
+      openPlayerStatsModal(row.getAttribute('data-open-player-stats'));
+    });
+
+    // --- Past Champions Film / Highlight Link ---
+    document.getElementById('pastChampionsContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-edit-champ-video]');
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-edit-champ-video'));
+      const item = state.pastChampions[idx];
+      if (!item) return;
+      const next = prompt('Paste a highlight video link (YouTube, iCloud, Drive) or leave blank to remove:', item.videoUrl || '');
+      if (next === null) return;
+      const trimmed = next.trim();
+      if (trimmed && !getSafeHttpUrl(trimmed)) {
+        showToast('Please enter a valid https:// link.');
+        return;
+      }
+      item.videoUrl = trimmed;
+      renderLeaderboardView();
+      syncStateToServer('saveState');
+      showToast(trimmed ? 'Highlight link saved!' : 'Highlight link removed.');
+    });
+
+    // --- Shareable PNG Recap Card ---
+    function renderRecapCanvas() {
+      const canvas = document.getElementById('recapCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      const theme = document.documentElement.getAttribute('data-theme') || 'court-night';
+      const pal = theme === 'heritage'
+        ? { bg1: '#163828', bg2: '#0E241A', ink: '#FBF8F1', muted: '#C8B994', accent: '#D4B46A', card: 'rgba(251,248,241,0.08)', gold: '#E8CA7A' }
+        : theme === 'minimal'
+        ? { bg1: '#1E4E8C', bg2: '#0F2B4E', ink: '#FFFFFF', muted: '#CBD5E1', accent: '#34D399', card: 'rgba(255,255,255,0.10)', gold: '#FDE68A' }
+        : { bg1: '#151C24', bg2: '#0B0F14', ink: '#F8FAFC', muted: '#94A3B8', accent: '#C4F042', card: 'rgba(255,255,255,0.05)', gold: '#F5C542' };
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, pal.bg1);
+      grad.addColorStop(1, pal.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle court lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(52, 52, W - 104, H - 104);
+      ctx.beginPath(); ctx.moveTo(52, H / 2); ctx.lineTo(W - 52, H / 2); ctx.stroke();
+
+      // Header brand
+      ctx.fillStyle = pal.accent;
+      ctx.font = '800 30px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(APP_BRAND.publicName.toUpperCase(), W / 2, 130);
+
+      ctx.fillStyle = pal.ink;
+      ctx.font = '900 72px sans-serif';
+      ctx.fillText(`${APP_BRAND.crewName.toUpperCase()}`, W / 2, 220);
+
+      ctx.fillStyle = pal.muted;
+      ctx.font = '600 30px sans-serif';
+      ctx.fillText(`${formatDisplayDate(state.session.date)} · ${state.session.time}`, W / 2, 275);
+      ctx.fillText(state.session.locationName, W / 2, 318);
+
+      // Gold Champion Box
+      const champ = getChampionTeam() || (state.pastChampions?.[0] ? { name: state.pastChampions[0].teamName, members: (state.pastChampions[0].players || []).map(n => ({ name: n })), recordLabel: state.pastChampions[0].finalScore } : null);
+      ctx.fillStyle = pal.card;
+      ctx.strokeStyle = pal.gold;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(96, 390, W - 192, 230, 32);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = pal.gold;
+      ctx.font = '800 28px sans-serif';
+      ctx.fillText('🏆  GAME DAY CHAMPIONS', W / 2, 456);
+      ctx.fillStyle = pal.ink;
+      ctx.font = '900 56px sans-serif';
+      ctx.fillText(champ ? champ.name : 'Matchday In Progress', W / 2, 532);
+      if (champ?.recordLabel) {
+        ctx.fillStyle = pal.gold;
+        ctx.font = '700 30px sans-serif';
+        ctx.fillText(champ.recordLabel, W / 2, 586);
+      }
+
+      // Silver / Standings block
+      let y = 700;
+      const silver = getSilverTeam();
+      if (silver) {
+        ctx.fillStyle = pal.muted;
+        ctx.font = '800 26px sans-serif';
+        ctx.fillText(`🥈 SILVER: ${silver.name}`, W / 2, y);
+        y += 66;
+      }
+
+      ctx.textAlign = 'left';
+      const standings = state.bracket?.isRoundRobin ? computeRoundRobinStandings().slice(0, 4) : [];
+      if (standings.length) {
+        ctx.fillStyle = pal.accent;
+        ctx.font = '800 24px sans-serif';
+        ctx.fillText('TOP STANDINGS', 110, y);
+        y += 42;
+        standings.forEach((s, idx) => {
+          const diff = s.pf - s.pa;
+          ctx.fillStyle = pal.card;
+          ctx.beginPath(); ctx.roundRect(96, y - 34, W - 192, 68, 16); ctx.fill();
+          ctx.fillStyle = pal.ink;
+          ctx.font = '800 30px sans-serif';
+          ctx.fillText(`#${idx + 1}  ${s.name}`, 128, y + 10);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = pal.accent;
+          ctx.fillText(`${s.wins}-${s.losses}  (${diff >= 0 ? '+' + diff : diff})`, W - 128, y + 10);
+          ctx.textAlign = 'left';
+          y += 82;
+        });
+      } else if (state.bracket?.rounds?.length) {
+        ctx.fillStyle = pal.accent;
+        ctx.font = '800 24px sans-serif';
+        ctx.fillText('KEY RESULTS', 110, y);
+        y += 42;
+        const played = [];
+        state.bracket.rounds.forEach(r => r.matches.forEach(m => {
+          if (m.winnerId && m.teamAId && m.teamBId) {
+            const tA = state.bracket.teams.find(t => t.id === m.teamAId);
+            const tB = state.bracket.teams.find(t => t.id === m.teamBId);
+            if (tA && tB) played.push({ label: m.courtLabel, text: `${tA.name} ${m.scoreA || 0}–${m.scoreB || 0} ${tB.name}` });
+          }
+        }));
+        played.slice(-4).forEach(item => {
+          ctx.fillStyle = pal.card;
+          ctx.beginPath(); ctx.roundRect(96, y - 34, W - 192, 68, 16); ctx.fill();
+          ctx.fillStyle = pal.ink;
+          ctx.font = '700 28px sans-serif';
+          ctx.fillText(item.text, 128, y + 10);
+          y += 82;
+        });
+      }
+
+      // Footer
+      ctx.textAlign = 'center';
+      ctx.fillStyle = pal.muted;
+      ctx.font = '700 26px sans-serif';
+      ctx.fillText(APP_BRAND.icsDomain, W / 2, H - 96);
+    }
+
+    document.getElementById('btnOpenRecapCard').addEventListener('click', () => {
+      renderRecapCanvas();
+      openModal('modalRecapCard');
+    });
+    document.getElementById('btnDownloadRecapPng').addEventListener('click', () => {
+      const canvas = document.getElementById('recapCanvas');
+      const a = document.createElement('a');
+      a.download = `dink-ralley-${state.session.date || 'recap'}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('Recap PNG downloaded!');
+    });
+    document.getElementById('btnShareRecapPng').addEventListener('click', () => {
+      const canvas = document.getElementById('recapCanvas');
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], `dink-ralley-${state.session.date || 'recap'}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ title: `${APP_BRAND.crewName} Recap`, files: [file] });
+            return;
+          } catch (e) {}
+        }
+        const a = document.createElement('a');
+        a.download = file.name;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast('Image downloaded — attach it to your group chat!');
+      }, 'image/png');
+    });
+
+    // --- Groups / Pods Modal ---
+    const SAVED_PODS_KEY = 'dink_ralley_saved_pods_v1';
+    function loadSavedPods() {
+      try {
+        const list = JSON.parse(localStorage.getItem(SAVED_PODS_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) { return []; }
+    }
+    function savePodSlug(slug) {
+      if (!slug || slug === 'default') return;
+      const list = loadSavedPods();
+      if (!list.includes(slug)) {
+        list.push(slug);
+        try { localStorage.setItem(SAVED_PODS_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+    }
+    if (ACTIVE_POD !== 'default') savePodSlug(ACTIVE_POD);
+
+    function openPodsModal() {
+      document.getElementById('podsCurrentLabel').textContent = ACTIVE_POD === 'default' ? 'Main' : ACTIVE_POD;
+      const presets = ['default', ...loadSavedPods().filter(s => s !== 'default')];
+      document.getElementById('podsPresetList').innerHTML = presets.map(slug => {
+        const active = slug === ACTIVE_POD;
+        const label = slug === 'default' ? 'Main Group' : slug;
+        const href = slug === 'default' ? './' : `./?pod=${encodeURIComponent(slug)}`;
+        return `<a href="${href}" class="${active ? 'lime-btn' : 'surface-chip border'} px-3 py-2 rounded-xl text-xs font-extrabold">${escapeHtml(label)}</a>`;
+      }).join('');
+      document.getElementById('inputPodSlug').value = '';
+      openModal('modalPods');
+    }
+    document.getElementById('btnOpenPods').addEventListener('click', openPodsModal);
+    document.getElementById('formOpenPod').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = document.getElementById('inputPodSlug').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+      if (!raw || raw === 'main' || raw === 'default') {
+        window.location.href = './';
+        return;
+      }
+      savePodSlug(raw);
+      window.location.href = `./?pod=${encodeURIComponent(raw)}`;
     });
 
     document.getElementById('btnNudgeHoldouts').addEventListener('click', () => {
