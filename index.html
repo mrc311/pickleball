@@ -968,6 +968,17 @@
         <!-- Compact Format Options Strip -->
         <div class="glass-recessed rounded-xl p-3 flex flex-wrap items-center gap-3 text-xs">
           <label class="inline-flex items-center gap-1.5 font-bold t-muted text-slate-300">
+            <span>Courts:</span>
+            <select id="selectMaxCourts" class="dark-input rounded-lg px-2.5 py-1.5 text-xs font-bold min-h-[34px]">
+              <option value="1">1 Court</option>
+              <option value="2" selected>2 Courts</option>
+              <option value="3">3 Courts</option>
+              <option value="4">4 Courts</option>
+              <option value="5">5 Courts</option>
+              <option value="0">Auto</option>
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1.5 font-bold t-muted text-slate-300">
             <span>Seeding:</span>
             <select id="selectSeedingMode" class="dark-input rounded-lg px-2.5 py-1.5 text-xs font-bold min-h-[34px]">
               <option value="random">Random</option>
@@ -991,6 +1002,7 @@
               <option value="21">21 pts</option>
             </select>
           </label>
+          <span id="courtPlanPreview" class="sm:ml-auto status-badge-in text-[11px] font-extrabold px-2.5 py-1 rounded-full border tabular-nums">No 1v2 · Max play</span>
         </div>
       </div>
 
@@ -1244,8 +1256,8 @@
             <input id="inputLocationName" type="text" required placeholder="The Springs" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-semibold min-h-[44px]" />
           </div>
           <div>
-            <label for="inputMaxPlayers" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Cap (0=∞)</label>
-            <input id="inputMaxPlayers" type="number" min="0" max="64" placeholder="0" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold min-h-[44px]" />
+            <label for="inputMaxPlayers" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Cap (3–20, 0=20)</label>
+            <input id="inputMaxPlayers" type="number" min="0" max="20" placeholder="0" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold min-h-[44px]" />
           </div>
         </div>
         <div>
@@ -2652,14 +2664,35 @@
       return copy;
     }
 
-    function computeCourtSizes(n) {
+    // Never allows 1v2 (size 3). Every court is strictly 2v2 (4) or 1v1 (2).
+    // Maximizes active players within maxCourts (0 = unlimited/auto).
+    function computeCourtSizes(n, maxCourts) {
       if (n < 2) return [];
-      const rem = n % 4;
-      const fours = Math.floor(n / 4);
-      if (rem === 0) return Array(fours).fill(4);
-      if (rem === 3) return [...Array(fours).fill(4), 3];
-      if (rem === 2) return [...Array(fours).fill(4), 2];
-      return [...Array(Math.max(0, fours - 1)).fill(4), 3, 2];
+      const capCourts = Number.isFinite(Number(maxCourts)) && Number(maxCourts) > 0 ? Math.floor(Number(maxCourts)) : Infinity;
+      const maxSlots = capCourts === Infinity ? n : capCourts * 4;
+      const usable = Math.min(n, maxSlots);
+      // Drop 1 lone odd player so nobody ever plays 1v2
+      const active = usable - (usable % 2);
+      if (active < 2) return [];
+      const fours = Math.floor(active / 4);
+      const rem = active % 4;
+      const sizes = Array(fours).fill(4);
+      if (rem === 2 && sizes.length < capCourts) sizes.push(2);
+      return sizes;
+    }
+
+    function describeCourtPlan(n, maxCourts) {
+      const sizes = computeCourtSizes(n, maxCourts);
+      if (!sizes.length) return { sizes: [], active: 0, sitOut: n, label: `Need ${Math.max(0, 2 - n)} more` };
+      const active = sizes.reduce((sum, s) => sum + s, 0);
+      const sitOut = Math.max(0, n - active);
+      const doubles = sizes.filter(s => s === 4).length;
+      const singles = sizes.filter(s => s === 2).length;
+      const parts = [];
+      if (doubles) parts.push(doubles > 1 ? `${doubles}× 2v2` : '2v2');
+      if (singles) parts.push(singles > 1 ? `${singles}× 1v1` : '1v1');
+      const sitText = sitOut > 0 ? ` · ${sitOut} sit${sitOut === 1 ? 's' : ''} out` : ' · 0 out';
+      return { sizes, active, sitOut, label: `${parts.join(' + ')}${sitText}` };
     }
 
     function getRoundName(roundIdx, totalRounds) {
@@ -2755,10 +2788,13 @@
     }
 
     function getSelectedFormatOptions() {
+      const courtsEl = document.getElementById('selectMaxCourts');
       const seedingEl = document.getElementById('selectSeedingMode');
       const roundEl = document.getElementById('selectRoundCount');
       const targetEl = document.getElementById('selectTargetScore');
+      const parsedCourts = courtsEl ? parseInt(courtsEl.value, 10) : 2;
       return {
+        maxCourts: Number.isFinite(parsedCourts) ? parsedCourts : 2,
         seeding: seedingEl ? seedingEl.value : 'random',
         rounds: roundEl ? Math.max(3, Math.min(6, Number(roundEl.value) || 4)) : 4,
         targetScore: targetEl ? (Number(targetEl.value) || 11) : 11
@@ -2776,7 +2812,7 @@
       });
     }
 
-    function createBracketFromCourtAssignments(courtAssignments) {
+    function createBracketFromCourtAssignments(courtAssignments, sittingOut) {
       const { targetScore } = getSelectedFormatOptions();
       const teams = [];
       const courtMatchups = [];
@@ -2791,18 +2827,46 @@
         const teamBId = `team-${teamCounter++}`;
         teams.push({ id: teamAId, name: formatTeamName(leftMembers, state.players), members: leftMembers });
         teams.push({ id: teamBId, name: formatTeamName(rightMembers, state.players), members: rightMembers });
-        courtMatchups.push({ teamAId, teamBId });
+        courtMatchups.push({
+          teamAId,
+          teamBId,
+          isSingles: leftMembers.length === 1 && rightMembers.length === 1
+        });
       });
 
       if (!courtMatchups.length) return false;
+      const hasSinglesAndDoubles = courtMatchups.some(c => c.isSingles) && courtMatchups.some(c => !c.isSingles);
+      let rounds;
+      if (hasSinglesAndDoubles) {
+        // Don't cross a 1v1 winner into a 2v2 team match — keep clean Doubles + Singles courts
+        rounds = [{
+          name: 'Round 1 · 2v2 & 1v1 Courts (No 1v2)',
+          byes: Array.isArray(sittingOut) ? sittingOut.map(p => p.isGuest ? `${p.name} (Guest)` : p.name) : [],
+          matches: courtMatchups.map((cm, idx) => ({
+            id: `r0-m${idx}`,
+            courtLabel: cm.isSingles ? `Court ${idx + 1} · 1v1 Singles` : `Court ${idx + 1} · 2v2 Doubles`,
+            teamAId: cm.teamAId,
+            teamBId: cm.teamBId,
+            scoreA: '',
+            scoreB: '',
+            winnerId: null,
+            isBye: false
+          }))
+        }];
+      } else {
+        rounds = buildCourtRounds(courtMatchups);
+        if (Array.isArray(sittingOut) && sittingOut.length && rounds[0]) {
+          rounds[0].byes = sittingOut.map(p => p.isGuest ? `${p.name} (Guest)` : p.name);
+        }
+      }
       state.bracket = {
         createdAt: state.session.date,
-        isCrossover: courtMatchups.length === 2,
+        isCrossover: !hasSinglesAndDoubles && courtMatchups.length === 2,
         isRoundRobin: false,
         isKingOfCourt: false,
         targetScore,
         teams,
-        rounds: buildCourtRounds(courtMatchups),
+        rounds,
         championSaved: false,
         statsAlreadySaved: false
       };
@@ -2812,18 +2876,18 @@
 
     function generateBracket() {
       const { confirmed, waitlist } = getConfirmedAndWaitlist();
-      const goingPlayers = confirmed;
-      if (goingPlayers.length < 2) {
-        showToast('Need at least 2 Going players to build a court!');
+      const goingPlayers = confirmed.slice(0, 20);
+      if (goingPlayers.length < 3) {
+        showToast('Need at least 3 Going players to build courts!');
         return;
       }
       if (state.bracket?.rounds?.length && !confirm('Overwrite the current active bracket and all entered scores?')) {
         return;
       }
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
-      const { seeding } = getSelectedFormatOptions();
+      const { seeding, maxCourts } = getSelectedFormatOptions();
       const ordered = orderPlayersBySeeding(goingPlayers, seeding);
-      const courtSizes = computeCourtSizes(ordered.length);
+      const courtSizes = computeCourtSizes(ordered.length, maxCourts);
       const assignments = [];
       let cursor = 0;
 
@@ -2839,34 +2903,76 @@
         }
       });
 
-      createBracketFromCourtAssignments(assignments);
+      const sittingOut = ordered.slice(cursor);
+      createBracketFromCourtAssignments(assignments, sittingOut);
       renderAll();
       syncStateToServer('saveState');
+      const plan = describeCourtPlan(goingPlayers.length, maxCourts);
       const wlNote = waitlist.length ? ` (${waitlist.length} waitlisted)` : '';
-      showToast(`Assigned ${goingPlayers.length} players (${seeding === 'balanced' ? 'Balanced' : 'Random'}) across ${assignments.length} court${assignments.length > 1 ? 's' : ''}${wlNote}!`);
+      showToast(`Built ${plan.label}${wlNote}!`);
     }
 
-    function buildRoundRobinRound(pool, roundIdx, partnerHistory, sitCounts, teams, teamCounterRef, roundLabel, seeding) {
-      const n = pool.length;
-      const activeCount = Math.floor(n / 4) * 4;
-      const sitCount = n - activeCount;
+    function buildRoundRobinRound(pool, roundIdx, partnerHistory, sitCounts, singlesCounts, teams, teamCounterRef, roundLabel, seeding, maxCourts) {
+      const sizes = computeCourtSizes(pool.length, maxCourts);
+      const activeCount = sizes.reduce((sum, s) => sum + s, 0);
+      const sitCount = Math.max(0, pool.length - activeCount);
       const sortedForSit = shuffleArray(pool).sort((a, b) => (sitCounts[a.id] || 0) - (sitCounts[b.id] || 0));
       const sittingOut = sortedForSit.slice(0, sitCount);
       sittingOut.forEach(p => { sitCounts[p.id] = (sitCounts[p.id] || 0) + 1; });
 
       const sitIds = new Set(sittingOut.map(s => s.id));
+      let remainingActive = pool.filter(p => !sitIds.has(p.id));
+      const matches = [];
+      let courtIdx = 0;
+
+      // If there's a 1v1 court (e.g. 6 or 7 players on 2 courts), pick 2 players with fewest singles rounds so far
+      const hasSinglesCourt = sizes.some(s => s === 2);
+      const singlesCourts = sizes.filter(s => s === 2);
+      const singlesMatches = [];
+      if (hasSinglesCourt) {
+        const sCounts = singlesCounts || {};
+        const sortedForSingles = shuffleArray(remainingActive).sort((a, b) => (sCounts[a.id] || 0) - (sCounts[b.id] || 0));
+        singlesCourts.forEach(() => {
+          if (sortedForSingles.length < 2) return;
+          const p1 = sortedForSingles.shift();
+          const p2 = sortedForSingles.shift();
+          if (singlesCounts) {
+            singlesCounts[p1.id] = (singlesCounts[p1.id] || 0) + 1;
+            singlesCounts[p2.id] = (singlesCounts[p2.id] || 0) + 1;
+          }
+          const left = [{ id: p1.id, name: p1.isGuest ? `${p1.name} (Guest)` : p1.name }];
+          const right = [{ id: p2.id, name: p2.isGuest ? `${p2.name} (Guest)` : p2.name }];
+          const tAId = `rr-t${teamCounterRef.n++}`;
+          const tBId = `rr-t${teamCounterRef.n++}`;
+          teams.push({ id: tAId, name: formatTeamName(left, pool), members: left });
+          teams.push({ id: tBId, name: formatTeamName(right, pool), members: right });
+          singlesMatches.push({
+            teamAId: tAId, teamBId: tBId,
+            scoreA: '', scoreB: '', winnerId: null, isBye: false, isSingles: true
+          });
+        });
+        const singlesIds = new Set();
+        singlesMatches.forEach(sm => {
+          const tA = teams.find(t => t.id === sm.teamAId);
+          const tB = teams.find(t => t.id === sm.teamBId);
+          if (tA) tA.members.forEach(m => singlesIds.add(m.id));
+          if (tB) tB.members.forEach(m => singlesIds.add(m.id));
+        });
+        remainingActive = remainingActive.filter(p => !singlesIds.has(p.id));
+      }
+
+      // Pair remaining active players into 2v2 doubles courts (never 1v2)
       const active = seeding === 'balanced'
-        ? orderPlayersBySeeding(pool.filter(p => !sitIds.has(p.id)), 'balanced')
-        : shuffleArray(pool.filter(p => !sitIds.has(p.id)));
+        ? orderPlayersBySeeding(remainingActive, 'balanced')
+        : shuffleArray(remainingActive);
 
       const pairs = [];
       const used = new Set();
-      if (seeding === 'balanced') {
-        // Pair top with bottom while avoiding repeat partners
-        for (let i = 0; i < active.length; i++) {
-          const p1 = active[i];
-          if (used.has(p1.id)) continue;
-          let partnerIdx = -1;
+      for (let i = 0; i < active.length; i++) {
+        const p1 = active[i];
+        if (used.has(p1.id)) continue;
+        let partnerIdx = -1;
+        if (seeding === 'balanced') {
           for (let j = active.length - 1; j > i; j--) {
             if (!used.has(active[j].id) && !(partnerHistory[p1.id]?.has(active[j].id))) {
               partnerIdx = j; break;
@@ -2877,20 +2983,7 @@
               if (!used.has(active[j].id)) { partnerIdx = j; break; }
             }
           }
-          if (partnerIdx !== -1) {
-            const p2 = active[partnerIdx];
-            used.add(p1.id); used.add(p2.id);
-            if (!partnerHistory[p1.id]) partnerHistory[p1.id] = new Set();
-            if (!partnerHistory[p2.id]) partnerHistory[p2.id] = new Set();
-            partnerHistory[p1.id].add(p2.id); partnerHistory[p2.id].add(p1.id);
-            pairs.push([p1, p2]);
-          }
-        }
-      } else {
-        for (let i = 0; i < active.length; i++) {
-          const p1 = active[i];
-          if (used.has(p1.id)) continue;
-          let partnerIdx = -1;
+        } else {
           for (let j = i + 1; j < active.length; j++) {
             if (!used.has(active[j].id) && !(partnerHistory[p1.id]?.has(active[j].id))) {
               partnerIdx = j; break;
@@ -2901,18 +2994,17 @@
               if (!used.has(active[j].id)) { partnerIdx = j; break; }
             }
           }
-          if (partnerIdx !== -1) {
-            const p2 = active[partnerIdx];
-            used.add(p1.id); used.add(p2.id);
-            if (!partnerHistory[p1.id]) partnerHistory[p1.id] = new Set();
-            if (!partnerHistory[p2.id]) partnerHistory[p2.id] = new Set();
-            partnerHistory[p1.id].add(p2.id); partnerHistory[p2.id].add(p1.id);
-            pairs.push([p1, p2]);
-          }
+        }
+        if (partnerIdx !== -1) {
+          const p2 = active[partnerIdx];
+          used.add(p1.id); used.add(p2.id);
+          if (!partnerHistory[p1.id]) partnerHistory[p1.id] = new Set();
+          if (!partnerHistory[p2.id]) partnerHistory[p2.id] = new Set();
+          partnerHistory[p1.id].add(p2.id); partnerHistory[p2.id].add(p1.id);
+          pairs.push([p1, p2]);
         }
       }
 
-      const matches = [];
       for (let c = 0; c < pairs.length; c += 2) {
         if (!pairs[c + 1]) break;
         const leftPair = pairs[c].map(p => ({ id: p.id, name: p.isGuest ? `${p.name} (Guest)` : p.name }));
@@ -2922,15 +3014,24 @@
         teams.push({ id: tAId, name: formatTeamName(leftPair, pool), members: leftPair });
         teams.push({ id: tBId, name: formatTeamName(rightPair, pool), members: rightPair });
         matches.push({
-          id: `rr-r${roundIdx}-m${c / 2}`,
-          courtLabel: `Court ${(c / 2) + 1}`,
+          id: `rr-r${roundIdx}-m${courtIdx}`,
+          courtLabel: hasSinglesCourt ? `Court ${courtIdx + 1} · 2v2` : `Court ${courtIdx + 1}`,
           teamAId: tAId, teamBId: tBId,
           scoreA: '', scoreB: '', winnerId: null, isBye: false
         });
+        courtIdx++;
       }
 
+      singlesMatches.forEach(sm => {
+        matches.push(Object.assign(sm, {
+          id: `rr-r${roundIdx}-m${courtIdx}`,
+          courtLabel: `Court ${courtIdx + 1} · 1v1`
+        }));
+        courtIdx++;
+      });
+
       return {
-        name: roundLabel || `Round ${roundIdx + 1} · Rotating Partners`,
+        name: roundLabel || (hasSinglesCourt ? `Round ${roundIdx + 1} · 2v2 + 1v1 Rotation` : `Round ${roundIdx + 1} · Rotating Partners`),
         byes: sittingOut.map(p => p.isGuest ? `${p.name} (Guest)` : p.name),
         matches
       };
@@ -2938,9 +3039,9 @@
 
     function generateRoundRobin() {
       const { confirmed } = getConfirmedAndWaitlist();
-      const goingPlayers = confirmed;
-      if (goingPlayers.length < 4) {
-        showToast('Need at least 4 Going players for Round Robin!');
+      const goingPlayers = confirmed.slice(0, 20);
+      if (goingPlayers.length < 3) {
+        showToast('Need at least 3 Going players for Round Robin!');
         return;
       }
       if (state.bracket?.rounds?.length && !confirm('Overwrite the current active bracket and all entered scores?')) {
@@ -2948,17 +3049,18 @@
       }
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
 
-      const { seeding, rounds: numRounds, targetScore } = getSelectedFormatOptions();
+      const { seeding, rounds: numRounds, targetScore, maxCourts } = getSelectedFormatOptions();
       const pool = shuffleArray(goingPlayers);
       const teams = [];
       const rounds = [];
       const teamCounterRef = { n: 1 };
       const partnerHistory = {};
       const sitCounts = {};
-      pool.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; });
+      const singlesCounts = {};
+      pool.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; singlesCounts[p.id] = 0; });
 
       for (let r = 0; r < numRounds; r++) {
-        rounds.push(buildRoundRobinRound(pool, r, partnerHistory, sitCounts, teams, teamCounterRef, `Round ${r + 1} · Rotating Partners`, seeding));
+        rounds.push(buildRoundRobinRound(pool, r, partnerHistory, sitCounts, singlesCounts, teams, teamCounterRef, '', seeding, maxCourts));
       }
 
       state.bracket = {
@@ -2966,6 +3068,7 @@
         isCrossover: false,
         isRoundRobin: true,
         isKingOfCourt: false,
+        maxCourts,
         targetScore,
         teams,
         rounds,
@@ -2975,14 +3078,15 @@
       bracketEditMode = false;
       renderAll();
       syncStateToServer('saveState');
-      showToast(`Built ${numRounds}-round Round Robin (${seeding === 'balanced' ? 'Balanced' : 'Random'}, to ${targetScore}) for ${goingPlayers.length} players!`);
+      const plan = describeCourtPlan(goingPlayers.length, maxCourts);
+      showToast(`Built ${numRounds}-round Round Robin (${plan.label}, to ${targetScore})!`);
     }
 
     function generateKingOfCourt() {
       const { confirmed } = getConfirmedAndWaitlist();
-      const goingPlayers = confirmed;
-      if (goingPlayers.length < 4) {
-        showToast('Need at least 4 Going players for King of the Court!');
+      const goingPlayers = confirmed.slice(0, 20);
+      if (goingPlayers.length < 3) {
+        showToast('Need at least 3 Going players for King of the Court!');
         return;
       }
       if (state.bracket?.rounds?.length && !confirm('Overwrite the current active bracket and all entered scores?')) {
@@ -2990,11 +3094,47 @@
       }
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
 
-      const { seeding, rounds: numRounds, targetScore } = getSelectedFormatOptions();
+      const { seeding, rounds: numRounds, targetScore, maxCourts } = getSelectedFormatOptions();
       const ordered = orderPlayersBySeeding(goingPlayers, seeding);
+      const sizes = computeCourtSizes(ordered.length, maxCourts);
+      // Use rotating 1v1 / 2v2+1v1 ladder whenever there is a singles court (e.g. 3, 6, 7 players) so nobody ever plays 1v2
+      const hasSinglesCourt = sizes.some(s => s === 2);
+      if (hasSinglesCourt) {
+        const pool = shuffleArray(goingPlayers);
+        const teams = [];
+        const rounds = [];
+        const teamCounterRef = { n: 1 };
+        const partnerHistory = {};
+        const sitCounts = {};
+        const singlesCounts = {};
+        pool.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; singlesCounts[p.id] = 0; });
+        const hasDoubles = sizes.some(s => s === 4);
+        for (let r = 0; r < numRounds; r++) {
+          rounds.push(buildRoundRobinRound(pool, r, partnerHistory, sitCounts, singlesCounts, teams, teamCounterRef, `Round ${r + 1} · ${hasDoubles ? '2v2 + 1v1' : '1v1'} Ladder`, seeding, maxCourts));
+        }
+        state.bracket = {
+          createdAt: state.session.date,
+          isCrossover: false,
+          isRoundRobin: true,
+          isKingOfCourt: false,
+          maxCourts,
+          targetScore,
+          teams,
+          rounds,
+          championSaved: false,
+          statsAlreadySaved: false
+        };
+        bracketEditMode = false;
+        renderAll();
+        syncStateToServer('saveState');
+        const plan = describeCourtPlan(goingPlayers.length, maxCourts);
+        showToast(`Built ${numRounds}-round rotation (${plan.label}) so nobody plays 1v2!`);
+        return;
+      }
+
       const teams = [];
       const teamCounterRef = { n: 1 };
-      const numCourts = Math.floor(ordered.length / 4);
+      const numCourts = sizes.filter(s => s === 4).length;
       const sittingOut = ordered.slice(numCourts * 4);
       const r1Matches = [];
 
@@ -3042,6 +3182,7 @@
         isCrossover: false,
         isRoundRobin: true,
         isKingOfCourt: true,
+        maxCourts,
         targetScore,
         teams,
         rounds,
@@ -3051,7 +3192,8 @@
       bracketEditMode = false;
       renderAll();
       syncStateToServer('saveState');
-      showToast(`Started ${numRounds}-round King of the Court (winners move up & split!).`);
+      const plan = describeCourtPlan(goingPlayers.length, maxCourts);
+      showToast(`Started ${numRounds}-round King of the Court (${plan.label})!`);
     }
 
     function propagateKingOfCourtRound(roundIdx) {
@@ -3105,8 +3247,9 @@
     function rebalanceRoundRobin() {
       if (!state.bracket || !state.bracket.isRoundRobin) return;
       const { confirmed } = getConfirmedAndWaitlist();
-      if (confirmed.length < 4) {
-        showToast('Need at least 4 Going players to rebalance remaining rounds!');
+      const pool = confirmed.slice(0, 20);
+      if (pool.length < 3) {
+        showToast('Need at least 3 Going players to rebalance remaining rounds!');
         return;
       }
       const rounds = state.bracket.rounds;
@@ -3116,26 +3259,33 @@
         showToast('All rounds already have scores recorded.');
         return;
       }
-      if (!confirm(`Lock ${splitIdx} completed/active round${splitIdx === 1 ? '' : 's'} and rebalance the remaining ${rounds.length - splitIdx} round${rounds.length - splitIdx === 1 ? '' : 's'} for the ${confirmed.length} Going players?`)) {
+      if (!confirm(`Lock ${splitIdx} completed/active round${splitIdx === 1 ? '' : 's'} and rebalance the remaining ${rounds.length - splitIdx} round${rounds.length - splitIdx === 1 ? '' : 's'} for the ${pool.length} Going players?`)) {
         return;
       }
 
       const partnerHistory = {};
       const sitCounts = {};
-      confirmed.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; });
+      const singlesCounts = {};
+      pool.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; singlesCounts[p.id] = 0; });
 
-      // Rebuild partner & sit-out history from locked rounds
+      // Rebuild partner, singles & sit-out history from locked rounds
       for (let r = 0; r < splitIdx; r++) {
         const rd = rounds[r];
         (rd.byes || []).forEach(bName => {
           const clean = String(bName).replace(/\s*\(Guest\)\s*$/i, '').trim().toLowerCase();
-          const pl = confirmed.find(p => p.name.trim().toLowerCase() === clean);
+          const pl = pool.find(p => p.name.trim().toLowerCase() === clean);
           if (pl) sitCounts[pl.id] = (sitCounts[pl.id] || 0) + 1;
         });
         rd.matches.forEach(m => {
           [m.teamAId, m.teamBId].forEach(tid => {
             const t = state.bracket.teams.find(tm => tm.id === tid);
-            if (!t || t.members.length < 2) return;
+            if (!t) return;
+            if (t.members.length === 1) {
+              const m1 = t.members[0];
+              singlesCounts[m1.id] = (singlesCounts[m1.id] || 0) + 1;
+              return;
+            }
+            if (t.members.length < 2) return;
             const [m1, m2] = t.members;
             if (!partnerHistory[m1.id]) partnerHistory[m1.id] = new Set();
             if (!partnerHistory[m2.id]) partnerHistory[m2.id] = new Set();
@@ -3145,20 +3295,22 @@
         });
       }
 
-      const { seeding } = getSelectedFormatOptions();
+      const { seeding, maxCourts } = getSelectedFormatOptions();
       const teamCounterRef = { n: state.bracket.teams.length + 100 };
       const keptRounds = rounds.slice(0, splitIdx);
       const totalRounds = rounds.length;
       for (let r = splitIdx; r < totalRounds; r++) {
         keptRounds.push(
-          buildRoundRobinRound(confirmed, r, partnerHistory, sitCounts, state.bracket.teams, teamCounterRef, `Round ${r + 1} · Rebalanced`, seeding)
+          buildRoundRobinRound(pool, r, partnerHistory, sitCounts, singlesCounts, state.bracket.teams, teamCounterRef, `Round ${r + 1} · Rebalanced`, seeding, maxCourts)
         );
       }
       state.bracket.rounds = keptRounds;
       state.bracket.isKingOfCourt = false;
+      state.bracket.maxCourts = maxCourts;
       renderAll();
       syncStateToServer('saveState');
-      showToast(`Rebalanced ${totalRounds - splitIdx} remaining round${totalRounds - splitIdx === 1 ? '' : 's'} for ${confirmed.length} players!`);
+      const plan = describeCourtPlan(pool.length, maxCourts);
+      showToast(`Rebalanced ${totalRounds - splitIdx} round${totalRounds - splitIdx === 1 ? '' : 's'} (${plan.label})!`);
     }
 
     function computeRoundRobinStandings() {
@@ -3567,15 +3719,17 @@
         }
       });
 
+      const { maxCourts } = getSelectedFormatOptions();
+      const plan = describeCourtPlan(Math.min(20, confirmed.length), maxCourts);
+      const previewEl = document.getElementById('courtPlanPreview');
+      if (previewEl) previewEl.textContent = `${confirmed.length} in → ${plan.label}`;
+
       const readinessEl = document.getElementById('courtReadinessPill');
-      if (goingCount >= 8) {
-        readinessEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-current"></span><span>${Math.floor(goingCount / 4)} Full Courts Ready</span>`;
-      } else if (goingCount >= 4) {
-        const need = 8 - goingCount;
-        readinessEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span><span>1 Court Ready · Need ${need} for 2</span>`;
+      if (confirmed.length >= 3 && plan.sizes.length) {
+        readinessEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-current"></span><span>${escapeHtml(plan.label)}</span>`;
       } else {
-        const need = 4 - goingCount;
-        readinessEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span><span>Need ${need} More for a Court</span>`;
+        const need = Math.max(1, 3 - confirmed.length);
+        readinessEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span><span>Need ${need} More (Min 3)</span>`;
       }
 
       const champStrip = document.getElementById('defendingChampsStrip');
@@ -4554,18 +4708,25 @@
       const assigned = getAssignedPlayerIds();
       const remaining = shuffleArray(state.players.filter(p => (showNonGoing || p.status === 'going') && !assigned.has(p.id)));
       if (!remaining.length) { showToast(showNonGoing ? 'All players are already assigned!' : 'All Going players are already assigned!'); return; }
+      const { maxCourts } = getSelectedFormatOptions();
+      const capCourts = maxCourts > 0 ? maxCourts : Infinity;
+
+      // Never create a 1v2 court! Use only full 2v2 (4) or 1v1 (2) court sizes
+      const allPool = shuffleArray(state.players.filter(p => showNonGoing || p.status === 'going'));
+      const sizes = computeCourtSizes(allPool.length, capCourts === Infinity ? 0 : capCourts);
+      manualCourts = [];
       let cursor = 0;
-      for (let i = 0; i < manualCourts.length && cursor < remaining.length; i++) {
-        while (manualCourts[i].sideA.length < 2 && cursor < remaining.length) manualCourts[i].sideA.push(remaining[cursor++].id);
-        while (manualCourts[i].sideB.length < 2 && cursor < remaining.length) manualCourts[i].sideB.push(remaining[cursor++].id);
-      }
-      while (cursor < remaining.length) {
-        const chunk = remaining.slice(cursor, cursor + 4);
-        cursor += chunk.length;
-        const left = Math.ceil(chunk.length / 2);
+      sizes.forEach(size => {
+        const chunk = allPool.slice(cursor, cursor + size);
+        cursor += size;
+        const left = size / 2;
         manualCourts.push({ sideA: chunk.slice(0, left).map(p => p.id), sideB: chunk.slice(left).map(p => p.id) });
-      }
+      });
+      const satOut = allPool.length - cursor;
       renderManualBracketModal();
+      showToast(satOut > 0
+        ? `Auto-filled ${cursor} players (${satOut} sit${satOut === 1 ? 's' : ''} out — no 1v2!).`
+        : `Auto-filled all ${cursor} players (no 1v2!).`);
     });
 
     document.getElementById('manualPlayerPool').addEventListener('click', (e) => {
@@ -4631,6 +4792,8 @@
         }))
         .filter(c => c.sideA.length > 0 && c.sideB.length > 0);
       if (!validAssignments.length) { showToast('Assign at least 1 player to both Left and Right sides on a court.'); return; }
+      const hasUnbalanced = validAssignments.some(c => c.sideA.length !== c.sideB.length);
+      if (hasUnbalanced && !confirm('Heads up: one court is unbalanced (e.g., 1 vs 2). Build anyway?')) return;
       if (state.bracket?.rounds?.length && !confirm('Overwrite the current active bracket and all entered scores?')) return;
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
       createBracketFromCourtAssignments(validAssignments);
@@ -4898,7 +5061,11 @@
       state.session.locationName = document.getElementById('inputLocationName').value.trim() || 'The Springs';
       state.session.locationUrl = document.getElementById('inputLocationUrl').value.trim();
       const rawCap = parseInt(document.getElementById('inputMaxPlayers').value, 10);
-      state.session.maxPlayers = Number.isFinite(rawCap) && rawCap > 0 ? rawCap : 0;
+      if (Number.isFinite(rawCap) && rawCap > 0) {
+        state.session.maxPlayers = Math.max(3, Math.min(20, rawCap));
+      } else {
+        state.session.maxPlayers = 0;
+      }
       state.session.matchNote = document.getElementById('inputMatchNote').value.trim();
       state.session.hangoutSpot = document.getElementById('inputHangoutSpot').value.trim();
       closeModal('modalEditWeek');
@@ -5073,6 +5240,10 @@
       const need = Math.max(1, target - confirmed.length);
       const text = `🙋 Sub needed! Looking for ${need} player${need > 1 ? 's' : ''} for ${APP_BRAND.crewName} pickleball on ${formatDisplayDate(date)} @ ${time} at ${locationName}. Claim your spot: ${getShareableSiteUrl()}`;
       copyTextToClipboard(text, 'Sub request copied!');
+    });
+
+    document.getElementById('selectMaxCourts').addEventListener('change', () => {
+      renderHeaderAndHero();
     });
 
     // --- King of Court & Rebalance Remaining ---
