@@ -2885,9 +2885,46 @@
         return;
       }
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
-      const { seeding, maxCourts } = getSelectedFormatOptions();
+      const { seeding, maxCourts, rounds: numRounds, targetScore } = getSelectedFormatOptions();
       const ordered = orderPlayersBySeeding(goingPlayers, seeding);
       const courtSizes = computeCourtSizes(ordered.length, maxCourts);
+      const hasMixed = courtSizes.some(s => s === 4) && courtSizes.some(s => s === 2);
+
+      // When only 1 court fits (3–5 players) or courts are mixed 2v2 + 1v1 (e.g., 6–7 on 2 courts),
+      // honor the selected "Rounds:" count by generating a fair rotating multi-round schedule (no 1v2!).
+      if (courtSizes.length === 1 || hasMixed) {
+        const pool = shuffleArray(goingPlayers);
+        const teams = [];
+        const rounds = [];
+        const teamCounterRef = { n: 1 };
+        const partnerHistory = {};
+        const sitCounts = {};
+        const singlesCounts = {};
+        pool.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; singlesCounts[p.id] = 0; });
+        for (let r = 0; r < numRounds; r++) {
+          rounds.push(buildRoundRobinRound(pool, r, partnerHistory, sitCounts, singlesCounts, teams, teamCounterRef, '', seeding, maxCourts));
+        }
+        state.bracket = {
+          createdAt: state.session.date,
+          isCrossover: false,
+          isRoundRobin: true,
+          isKingOfCourt: false,
+          maxCourts,
+          targetScore,
+          teams,
+          rounds,
+          championSaved: false,
+          statsAlreadySaved: false
+        };
+        bracketEditMode = false;
+        renderAll();
+        syncStateToServer('saveState');
+        const plan = describeCourtPlan(goingPlayers.length, maxCourts);
+        const wlNote = waitlist.length ? ` (${waitlist.length} waitlisted)` : '';
+        showToast(`Built ${numRounds} rounds (${plan.label}, to ${targetScore})${wlNote}!`);
+        return;
+      }
+
       const assignments = [];
       let cursor = 0;
 
@@ -4800,7 +4837,10 @@
       closeModal('modalManualBracket');
       renderAll();
       syncStateToServer('saveState');
-      showToast(`Built manual bracket with ${validAssignments.length} court${validAssignments.length > 1 ? 's' : ''}!`);
+      const hasMixedManual = validAssignments.some(c => c.sideA.length === 1) && validAssignments.some(c => c.sideA.length === 2);
+      showToast(hasMixedManual
+        ? `Built 1 manual round (2v2 + 1v1). Use Round Robin for multi-round rotation!`
+        : `Built manual bracket with ${validAssignments.length} court${validAssignments.length > 1 ? 's' : ''}!`);
     });
 
     // Save Game & Update Season Stats
