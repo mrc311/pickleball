@@ -1815,6 +1815,29 @@
       return ACTIVE_POD === 'default' ? base + '/' : `${base}/?pod=${encodeURIComponent(ACTIVE_POD)}`;
     }
 
+    function getRsvpShareUrl(playerId) {
+      const base = APP_BRAND.siteUrl.replace(/\/$/, '');
+      const params = [];
+      if (ACTIVE_POD !== 'default') params.push(`pod=${encodeURIComponent(ACTIVE_POD)}`);
+      params.push('tab=rsvp');
+      if (playerId) params.push(`player=${encodeURIComponent(playerId)}`);
+      return `${base}/?${params.join('&')}`;
+    }
+
+    function getRsvpLinkParams() {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const tab = (sp.get('tab') || '').trim().toLowerCase();
+        const isRsvp = tab === 'rsvp' || tab === 'clubhouse' || sp.get('rsvp') === '1';
+        const playerId = (sp.get('player') || '').trim();
+        return { isRsvp, playerId };
+      } catch (e) {
+        return { isRsvp: false, playerId: '' };
+      }
+    }
+    const INITIAL_RSVP_LINK = getRsvpLinkParams();
+    let pendingDeepLinkPlayerId = INITIAL_RSVP_LINK.playerId || '';
+
     const DEFAULT_STATE = {
       session: {
         date: '2026-11-22',
@@ -2114,14 +2137,22 @@
     }
 
     function loadLocalPrefs() {
+      const base = { selectedPlayerId: '', activeTab: 'clubhouse' };
       try {
         const raw = localStorage.getItem(LOCAL_PREFS_KEY);
         if (raw) {
           const p = JSON.parse(raw);
-          return { selectedPlayerId: p.selectedPlayerId || '', activeTab: p.activeTab || 'clubhouse' };
+          base.selectedPlayerId = p.selectedPlayerId || '';
+          base.activeTab = p.activeTab || 'clubhouse';
         }
       } catch (e) {}
-      return { selectedPlayerId: '', activeTab: 'clubhouse' };
+      if (INITIAL_RSVP_LINK.isRsvp || INITIAL_RSVP_LINK.playerId) {
+        base.activeTab = 'clubhouse';
+      }
+      if (INITIAL_RSVP_LINK.playerId) {
+        base.selectedPlayerId = INITIAL_RSVP_LINK.playerId;
+      }
+      return base;
     }
 
     function saveLocalPrefs() {
@@ -4321,6 +4352,18 @@
       const bar = document.getElementById('rememberedPlayerBar');
       const wrap = document.getElementById('playerDropdownWrap');
 
+      if (pendingDeepLinkPlayerId && activePlayer && activePlayer.id === pendingDeepLinkPlayerId) {
+        pendingDeepLinkPlayerId = '';
+        saveLocalPrefs();
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('tab');
+          cleanUrl.searchParams.delete('rsvp');
+          cleanUrl.searchParams.delete('player');
+          window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+        } catch (e) {}
+      }
+
       if (activePlayer && !switchingPlayer) {
         select.value = current;
         document.getElementById('rememberedPlayerName').textContent = activePlayer.name;
@@ -4328,7 +4371,7 @@
         wrap.classList.add('hidden');
       } else {
         select.value = activePlayer ? current : '';
-        if (!activePlayer) localPrefs.selectedPlayerId = '';
+        if (!activePlayer && !pendingDeepLinkPlayerId) localPrefs.selectedPlayerId = '';
         bar.classList.add('hidden'); bar.classList.remove('flex');
         wrap.classList.remove('hidden');
       }
@@ -5258,7 +5301,12 @@
       if (action === 'nudge') {
         if (hasOrganizerPin && !pinUnlocked) return;
         const cleanPhone = String(getPlayerPhone(player.id) || '').replace(/[^\d+]/g, '');
-        if (cleanPhone) window.location.href = `sms:${cleanPhone}`;
+        if (cleanPhone) {
+          const { date, time, locationName } = state.session;
+          const rsvpUrl = getRsvpShareUrl(player.id);
+          const msg = `Hey ${player.name} — are you in for Pickleball on ${formatDisplayDate(date)} @ ${time} at ${locationName}?\nTap to RSVP: ${rsvpUrl}`;
+          window.location.href = `sms:${cleanPhone}?body=${encodeURIComponent(msg)}`;
+        }
       } else if (action === 'set-status') {
         requireOrganizerAuth(() => {
           player.status = btn.getAttribute('data-status');
@@ -5986,8 +6034,9 @@
       const holdouts = state.players.filter(p => p.status === 'undecided').map(p => p.name);
       if (!holdouts.length) { showToast('Zero holdouts—everybody has already replied!'); return; }
       const { date, time, locationName } = state.session;
-      const text = `Hey ${holdouts.join(', ')} — are you in for Pickleball on ${formatDisplayDate(date)} @ ${time} at ${locationName}? Tap your RSVP in The Clubhouse!`;
-      copyTextToClipboard(text, `Copied nudge for ${holdouts.length} holdout${holdouts.length > 1 ? 's' : ''}!`);
+      const rsvpUrl = getRsvpShareUrl();
+      const text = `Hey ${holdouts.join(', ')} — are you in for Pickleball on ${formatDisplayDate(date)} @ ${time} at ${locationName}?\nTap to RSVP: ${rsvpUrl}`;
+      copyTextToClipboard(text, `Copied nudge + RSVP link for ${holdouts.length} holdout${holdouts.length > 1 ? 's' : ''}!`);
     }
 
     document.getElementById('selectMaxCourts').addEventListener('change', () => {
