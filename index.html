@@ -26,7 +26,7 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     /* ============================================================
        THEME 1 (DEFAULT): COURT NIGHT PRO
@@ -666,10 +666,11 @@
 
     @media print {
       html, body { background: #ffffff !important; color: #111827 !important; padding: 0 !important; }
-      header, nav, .mobile-bottom-nav, #toast, #organizerDropdown, #themeDropdown, #manageModeBanner,
+      header, nav, .mobile-bottom-nav, #toast, #updateBanner, #organizerDropdown, #themeDropdown, #manageModeBanner,
       #bracketEditToolbar, #btnCopySummary, #btnNudgeHoldouts, #btnAddToCalendar,
       #btnHeroLocationEdit, #btnOpenAddPlayer, #btnAddPlayerFromForm, #btnQuickAddGuest,
-      #btnGenerateBracket, #btnGenerateRoundRobin, #btnOpenManualBracket,
+      #btnGenerateBracket, #btnGenerateRoundRobin, #btnGenerateKing, #btnOpenManualBracket,
+      #btnAddRound, #btnRebalanceRR, #btnOpenRecapCard,
       #btnToggleBracketEdit, #btnCopyBracket, #btnCopyRecap, #btnResetBracket,
       #btnSaveChampion, #btnClearHistory, #rollCallFilterBar, [data-modal-backdrop] {
         display: none !important;
@@ -928,6 +929,8 @@
 
       <!-- Optional Session Extras: Cap/Waitlist, Pod, Match Note, Hangout Spot -->
       <div id="sessionExtrasBar" class="hidden flex-wrap items-center gap-1.5 text-xs"></div>
+      <!-- Weather / Court Status Alert Banner (shown when Delayed or Canceled) -->
+      <div id="weatherStatusBanner" class="hidden items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold border"></div>
     </section>
 
     <!-- VIEW 1: Clubhouse & Roll Call -->
@@ -945,6 +948,7 @@
               + New Player
             </button>
           </div>
+          <div id="rsvpCourtCallout" class="hidden rounded-xl px-3 py-2 text-[11px] font-bold border surface-chip"></div>
 
           <div id="rememberedPlayerBar" class="hidden items-center justify-between gap-2 px-3.5 py-3 rounded-xl bg-[#C4F042]/10 border border-[#C4F042]/35 surface-chip">
             <div class="t-ink text-xs font-bold text-slate-100">
@@ -1262,6 +1266,15 @@
         <div id="defendingChampsMeta" class="t-gold text-xs font-bold text-[#FDE68A]/90 sm:text-right shrink-0"></div>
       </div>
 
+      <div class="flex items-center justify-between gap-2 flex-wrap" id="statsTimeframeBar">
+        <span class="t-muted text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">Timeframe</span>
+        <div class="inline-flex items-center gap-1.5">
+          <button type="button" data-stats-tf="all" class="stats-tf-btn lime-btn px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-transparent cursor-pointer min-h-[32px]">All-Time</button>
+          <button type="button" data-stats-tf="year" class="stats-tf-btn surface-chip px-3 py-1.5 rounded-full text-[11px] font-extrabold border cursor-pointer min-h-[32px]">2026</button>
+          <button type="button" data-stats-tf="30d" class="stats-tf-btn surface-chip px-3 py-1.5 rounded-full text-[11px] font-extrabold border cursor-pointer min-h-[32px]">Last 30d</button>
+        </div>
+      </div>
+
       <div class="grid grid-cols-3 gap-2 sm:gap-3">
         <div class="glass-panel rounded-2xl p-3 sm:p-4 min-w-0">
           <div class="t-muted text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Games Logged</div>
@@ -1473,6 +1486,20 @@
           <label for="inputLocationUrl" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Maps Link (optional)</label>
           <input id="inputLocationUrl" type="url" placeholder="Auto-generated from location name if blank" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm min-h-[44px]" />
         </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="inputCourtStatus" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Court / Weather Status</label>
+            <select id="inputCourtStatus" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold min-h-[44px]">
+              <option value="clear">☀️ Game On (Dry)</option>
+              <option value="delay">🌧️ Wet — Delayed</option>
+              <option value="canceled">⛈️ Rained Out / Canceled</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputRsvpCutoff" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">RSVP Cutoff (optional)</label>
+            <input id="inputRsvpCutoff" type="text" maxlength="40" placeholder="e.g. Sun 8:30 AM" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm min-h-[44px]" />
+          </div>
+        </div>
         <div>
           <label for="inputMatchNote" class="t-muted block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Matchday Note (optional)</label>
           <input id="inputMatchNote" type="text" maxlength="160" placeholder="e.g. Bring extra balls · Court 2 has lights" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm min-h-[44px]" />
@@ -1644,7 +1671,9 @@
 
       <div class="glass-recessed rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span id="skCallout" class="t-accent font-display text-2xl font-extrabold tracking-wide text-[#C4F042] tabular-nums">0 - 0 - 2</span>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="btnSkWakeLock" type="button" aria-pressed="false" title="Keep screen awake while scoring"
+            class="surface-chip px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[32px]">☀️ Awake</button>
           <button id="btnSkModeToggle" type="button" class="surface-chip px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[32px]">Side-Out</button>
           <button id="btnSkSwap" type="button" class="surface-chip px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[32px]">⇄ Swap</button>
         </div>
@@ -1769,6 +1798,32 @@
   </div>
 
   <!-- Toast Notification (with optional Undo action) -->
+  <!-- Modal: Reusable In-App Confirm Dialog -->
+  <div id="modalConfirm" data-modal-backdrop="modalConfirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="modal-panel modal-surface bg-[#141A21] rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-700/80 space-y-4">
+      <div class="space-y-1.5">
+        <h3 id="confirmModalTitle" class="t-ink font-display text-2xl font-extrabold uppercase text-white tracking-wide">Confirm Action</h3>
+        <p id="confirmModalMessage" class="t-muted text-sm text-slate-300 leading-relaxed"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnConfirmCancel" type="button"
+          class="surface-chip px-4 py-2.5 rounded-xl text-xs font-bold border cursor-pointer min-h-[40px]">Cancel</button>
+        <button id="btnConfirmAccept" type="button"
+          class="lime-btn px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer min-h-[40px]">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App PWA Update Banner -->
+  <div id="updateBanner" role="alert" style="bottom: calc(5.25rem + var(--safe-bottom));"
+    class="fixed right-3 left-3 sm:left-auto sm:right-6 sm:!bottom-6 z-[55] hidden max-w-sm bg-[#161F28] text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl border border-[#C4F042]/60 items-center justify-between gap-3">
+    <span class="truncate">✨ New version ready</span>
+    <button id="btnApplyAppUpdate" type="button"
+      class="lime-btn px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider shrink-0 cursor-pointer">
+      Tap to Update
+    </button>
+  </div>
+
   <div id="toast" role="status" aria-live="polite" style="bottom: calc(5.25rem + var(--safe-bottom));" class="fixed right-3 left-3 sm:left-auto sm:right-6 sm:!bottom-6 z-50 hidden max-w-sm bg-[#161F28] text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl border border-[#C4F042]/45 items-center justify-between gap-3"></div>
 
   <script>
@@ -1799,8 +1854,38 @@
     const SYNC_TIMEOUT_MS = 12000;
     const MODAL_IDS = [
       'modalManualBracket', 'modalEditWeek', 'modalNewWeek', 'modalAddPlayer', 'modalPin',
-      'modalAddToCal', 'modalScorekeeper', 'modalQrShare', 'modalPlayerStats', 'modalRecapCard', 'modalPods'
+      'modalAddToCal', 'modalScorekeeper', 'modalQrShare', 'modalPlayerStats', 'modalRecapCard', 'modalPods', 'modalConfirm'
     ];
+    let pendingConfirmResolver = null;
+    function askConfirm(message, opts = {}) {
+      if (pendingConfirmResolver) {
+        pendingConfirmResolver(false);
+        pendingConfirmResolver = null;
+      }
+      document.getElementById('confirmModalTitle').textContent = opts.title || 'Confirm Action';
+      document.getElementById('confirmModalMessage').textContent = message;
+      const acceptBtn = document.getElementById('btnConfirmAccept');
+      acceptBtn.textContent = opts.confirmLabel || 'Confirm';
+      acceptBtn.className = opts.danger
+        ? 'bg-red-500 hover:bg-red-400 text-white px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer min-h-[40px]'
+        : 'lime-btn px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer min-h-[40px]';
+      return new Promise((resolve) => {
+        pendingConfirmResolver = resolve;
+        openModal('modalConfirm');
+      });
+    }
+    document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+      const r = pendingConfirmResolver;
+      pendingConfirmResolver = null;
+      closeModal('modalConfirm');
+      if (r) r(false);
+    });
+    document.getElementById('btnConfirmAccept').addEventListener('click', () => {
+      const r = pendingConfirmResolver;
+      pendingConfirmResolver = null;
+      closeModal('modalConfirm');
+      if (r) r(true);
+    });
     const DEFAULT_RATING = 3.5;
 
     function apiGetUrl() {
@@ -1847,7 +1932,9 @@
         locationUrl: '',
         maxPlayers: 0,
         matchNote: '',
-        hangoutSpot: ''
+        hangoutSpot: '',
+        courtStatus: 'clear',
+        rsvpCutoff: ''
       },
       favoriteCourts: [
         { id: 'fc-springs', name: 'The Springs', url: '' }
@@ -1895,6 +1982,7 @@
     let serverRevision = null;
     let lastFocusedEl = null;
     let scoreSyncTimer = null;
+    let pendingScoreMatchRef = null;
     let toastTimer = null;
     let calBlobUrl = null;
 
@@ -1988,7 +2076,22 @@
       return merged;
     }
 
-    function computeAnalytics() {
+    let statsTimeframe = 'all';
+    function getFilteredHistoryByTimeframe(allHistory) {
+      if (statsTimeframe === 'all') return allHistory;
+      const now = new Date();
+      const thisYear = String(now.getFullYear());
+      const cutoff30 = new Date(now.getTime() - 30 * 86400000).toISOString().slice(0, 10);
+      return allHistory.filter(item => {
+        const d = String(item?.date || '');
+        if (!d) return false;
+        if (statsTimeframe === 'year') return d.startsWith(thisYear);
+        if (statsTimeframe === '30d') return d >= cutoff30;
+        return true;
+      });
+    }
+
+    function computeAnalytics(historyOverride) {
       const ratings = {};
       const form = {};
       const streaks = {};
@@ -2010,7 +2113,7 @@
       });
 
       let biggestUpset = null;
-      const history = getEffectiveMatchHistory();
+      const history = Array.isArray(historyOverride) ? historyOverride : getEffectiveMatchHistory();
       const K = 0.08;
 
       history.forEach(m => {
@@ -2089,8 +2192,8 @@
         updateSide(bIds, aIds, !aWon, sB, sA, -deltaA, m.teamANames, m.teamBNames);
       });
 
-      // Fallback light rating adjustment from legacy W-L when no matchHistory exists yet
-      if (history.length === 0) {
+      // Fallback light rating adjustment from legacy W-L when no matchHistory exists yet (all-time view only)
+      if (history.length === 0 && (!Array.isArray(historyOverride) || statsTimeframe === 'all')) {
         state.players.forEach(p => {
           const w = p.wins || 0, l = p.losses || 0, tot = w + l;
           if (tot > 0) {
@@ -2165,7 +2268,11 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            return parsed.filter(item => item && (item.type === 'saveState' || (item.type === 'updateRsvp' && item.playerId)));
+            return parsed.filter(item => item && (
+              item.type === 'saveState' ||
+              (item.type === 'updateRsvp' && item.playerId) ||
+              (item.type === 'updateMatch' && item.roundIdx !== undefined && item.matchIdx !== undefined)
+            ));
           }
         }
       } catch (e) {}
@@ -2331,8 +2438,19 @@
       if (menuState) menuState.textContent = soundMuted ? 'Muted' : 'On';
     }
 
+    let heritageFontLoaded = false;
+    function ensureHeritageFontLoaded() {
+      if (heritageFontLoaded) return;
+      heritageFontLoaded = true;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap';
+      document.head.appendChild(link);
+    }
+
     function applyTheme(themeId, persist) {
       const key = THEME_META[themeId] ? themeId : 'court-night';
+      if (key === 'heritage') ensureHeritageFontLoaded();
       const meta = THEME_META[key];
       document.documentElement.setAttribute('data-theme', key);
       const tc = document.querySelector('meta[name="theme-color"]');
@@ -2438,6 +2556,23 @@
             ts: Date.now()
           });
         }
+      } else if (action === 'updateMatch' && extraPayload && extraPayload.roundIdx !== undefined && extraPayload.matchIdx !== undefined) {
+        const hasFullSave = pendingSyncQueue.some(item => item.type === 'saveState');
+        if (hasFullSave) {
+          pendingSyncQueue = [{ type: 'saveState', seq, ts: Date.now() }];
+        } else {
+          pendingSyncQueue = pendingSyncQueue.filter(item => !(item.type === 'updateMatch' && item.roundIdx === extraPayload.roundIdx && item.matchIdx === extraPayload.matchIdx));
+          pendingSyncQueue.push({
+            type: 'updateMatch',
+            roundIdx: extraPayload.roundIdx,
+            matchIdx: extraPayload.matchIdx,
+            scoreA: extraPayload.scoreA,
+            scoreB: extraPayload.scoreB,
+            winnerId: extraPayload.winnerId || null,
+            seq,
+            ts: Date.now()
+          });
+        }
       } else {
         pendingSyncQueue = [{ type: 'saveState', seq, ts: Date.now() }];
       }
@@ -2530,13 +2665,23 @@
                 statusChangedAt: item.ts ? new Date(item.ts).toISOString() : new Date().toISOString(),
                 fallbackState: statePayload
               }, podField)
-            : Object.assign(
-                { action: 'saveState', state: statePayload },
-                podField,
-                serverRevision !== null ? { baseRevision: serverRevision } : {},
-                activeSessionPin ? { pin: activeSessionPin } : {},
-                sentPhoneUpdates ? { phoneUpdates: sentPhoneUpdates } : {}
-              );
+            : item.type === 'updateMatch'
+              ? Object.assign({
+                  action: 'updateMatch',
+                  roundIdx: item.roundIdx,
+                  matchIdx: item.matchIdx,
+                  scoreA: item.scoreA,
+                  scoreB: item.scoreB,
+                  winnerId: item.winnerId || null,
+                  fallbackState: statePayload
+                }, podField)
+              : Object.assign(
+                  { action: 'saveState', state: statePayload },
+                  podField,
+                  serverRevision !== null ? { baseRevision: serverRevision } : {},
+                  activeSessionPin ? { pin: activeSessionPin } : {},
+                  sentPhoneUpdates ? { phoneUpdates: sentPhoneUpdates } : {}
+                );
 
           const res = await fetchWithTimeout(API_URL, {
             method: 'POST',
@@ -2563,7 +2708,7 @@
           if (data && data.conflict) {
             hadError = true;
             setSyncStatus('Conflict', 'error');
-            if (!silent && data.state && confirm('Another device updated the server. Load the latest server version? (Unsaved local edits will be replaced.)')) {
+            if (!silent && data.state && await askConfirm('Another device updated the server. Load the latest server version? (Unsaved local edits will be replaced.)', { title: 'Sync Conflict', confirmLabel: 'Load Server', danger: true })) {
               if (data.revision !== undefined) serverRevision = data.revision;
               if (typeof data.hasOrganizerPin === 'boolean') hasOrganizerPin = data.hasOrganizerPin;
               pendingSyncQueue = [];
@@ -2579,6 +2724,13 @@
               showToast('Another device updated the server. Tap Sync to resolve.');
             }
             break;
+          }
+
+          if (data && !data.ok && item.type === 'updateMatch' && String(data.error || '').toLowerCase().includes('unknown action')) {
+            // Current Apps Script doesn't support updateMatch yet — fall back transparently to saveState
+            pendingSyncQueue[0] = { type: 'saveState', seq: sentSeq, ts: Date.now() };
+            savePendingSync();
+            continue;
           }
 
           if (!data || !data.ok) {
@@ -2604,7 +2756,7 @@
           }
 
           // Remove head item only if it wasn't superseded by a newer mutation while in flight
-          if (pendingSyncQueue.length > 0 && pendingSyncQueue[0].seq === sentSeq && pendingSyncQueue[0].type === item.type && pendingSyncQueue[0].playerId === item.playerId) {
+          if (pendingSyncQueue.length > 0 && pendingSyncQueue[0].seq === sentSeq && pendingSyncQueue[0].type === item.type && pendingSyncQueue[0].playerId === item.playerId && pendingSyncQueue[0].roundIdx === item.roundIdx && pendingSyncQueue[0].matchIdx === item.matchIdx) {
             pendingSyncQueue.shift();
           } else if (item.type === 'saveState' && pendingSyncQueue.length > 0 && pendingSyncQueue[0].type === 'saveState' && pendingSyncQueue[0].seq === sentSeq) {
             pendingSyncQueue.shift();
@@ -2656,7 +2808,17 @@
       if (!scoreSyncTimer) return;
       clearTimeout(scoreSyncTimer);
       scoreSyncTimer = null;
-      syncStateToServer('saveState');
+      const ref = pendingScoreMatchRef;
+      pendingScoreMatchRef = null;
+      if (ref && state.bracket?.rounds?.[ref.rIdx]?.matches?.[ref.mIdx]) {
+        const m = state.bracket.rounds[ref.rIdx].matches[ref.mIdx];
+        syncStateToServer('updateMatch', {
+          roundIdx: ref.rIdx, matchIdx: ref.mIdx,
+          scoreA: m.scoreA, scoreB: m.scoreB, winnerId: m.winnerId || null
+        });
+      } else {
+        syncStateToServer('saveState');
+      }
     }
 
     setInterval(() => {
@@ -3193,14 +3355,14 @@
       return true;
     }
 
-    function generateBracket() {
+    async function generateBracket() {
       const { confirmed, waitlist } = getConfirmedAndWaitlist();
       const goingPlayers = confirmed.slice(0, 20);
       if (goingPlayers.length < 3) {
         showToast('Need at least 3 Going players to build courts!');
         return;
       }
-      if (state.bracket?.rounds?.length && !confirm('Overwrite the current active bracket and all entered scores?')) {
+      if (state.bracket?.rounds?.length && !(await askConfirm('Overwrite the current active bracket and all entered scores?', { title: 'Replace Active Game', confirmLabel: 'Overwrite', danger: true }))) {
         return;
       }
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
@@ -3379,14 +3541,14 @@
       };
     }
 
-    function generateRoundRobin() {
+    async function generateRoundRobin() {
       const { confirmed } = getConfirmedAndWaitlist();
       const goingPlayers = confirmed.slice(0, 20);
       if (goingPlayers.length < 3) {
         showToast('Need at least 3 Going players for Round Robin!');
         return;
       }
-      if (state.bracket?.rounds?.length && !confirm('Overwrite the current active bracket and all entered scores?')) {
+      if (state.bracket?.rounds?.length && !(await askConfirm('Overwrite the current active bracket and all entered scores?', { title: 'Replace Active Game', confirmLabel: 'Overwrite', danger: true }))) {
         return;
       }
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
@@ -3426,14 +3588,14 @@
       showToast(`Built ${numRounds}-round Round Robin (${plan.label}, to ${targetScore})!`);
     }
 
-    function generateKingOfCourt() {
+    async function generateKingOfCourt() {
       const { confirmed } = getConfirmedAndWaitlist();
       const goingPlayers = confirmed.slice(0, 20);
       if (goingPlayers.length < 3) {
         showToast('Need at least 3 Going players for King of the Court!');
         return;
       }
-      if (state.bracket?.rounds?.length && !confirm('Overwrite the current active bracket and all entered scores?')) {
+      if (state.bracket?.rounds?.length && !(await askConfirm('Overwrite the current active bracket and all entered scores?', { title: 'Replace Active Game', confirmLabel: 'Overwrite', danger: true }))) {
         return;
       }
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
@@ -3651,7 +3813,7 @@
       showToast(`Added Round ${nextRoundIdx + 1} (${plan.label})`, true);
     }
 
-    function rebalanceRoundRobin() {
+    async function rebalanceRoundRobin() {
       if (!state.bracket || !state.bracket.isRoundRobin) return;
       const { confirmed } = getConfirmedAndWaitlist();
       const pool = confirmed.slice(0, 20);
@@ -3666,7 +3828,7 @@
         showToast('All rounds already have scores recorded.');
         return;
       }
-      if (!confirm(`Lock ${splitIdx} completed/active round${splitIdx === 1 ? '' : 's'} and rebalance the remaining ${rounds.length - splitIdx} round${rounds.length - splitIdx === 1 ? '' : 's'} for the ${pool.length} Going players?`)) {
+      if (!(await askConfirm(`Lock ${splitIdx} completed/active round${splitIdx === 1 ? '' : 's'} and rebalance the remaining ${rounds.length - splitIdx} round${rounds.length - splitIdx === 1 ? '' : 's'} for the ${pool.length} Going players?`, { title: 'Rebalance Rounds', confirmLabel: 'Rebalance' }))) {
         return;
       }
 
@@ -4093,6 +4255,7 @@
             <button type="button" data-crew-act="nudge" class="surface-chip py-2.5 px-3 rounded-xl text-xs font-bold border text-left cursor-pointer min-h-[40px]">📣 Nudge (${undecidedCount})</button>
             <button type="button" data-crew-act="sub" class="surface-chip py-2.5 px-3 rounded-xl text-xs font-bold border text-left cursor-pointer min-h-[40px]">🙋 Need a Sub</button>
             <button type="button" data-crew-act="qr" class="surface-chip py-2.5 px-3 rounded-xl text-xs font-bold border text-left cursor-pointer min-h-[40px]">📲 QR Join</button>
+            <button type="button" data-crew-act="weather" class="surface-chip col-span-2 py-2.5 px-3 rounded-xl text-xs font-bold border text-left cursor-pointer min-h-[40px]">${state.session.courtStatus === 'canceled' ? '⛈️ Copy Rain-Out Text' : state.session.courtStatus === 'delay' ? '🌧️ Copy Delay Text' : '☀️ Copy Weather / Status Update'}</button>
           </div>
         </section>`;
 
@@ -4216,6 +4379,53 @@
           extrasBar.innerHTML = '';
           extrasBar.classList.add('hidden');
           extrasBar.classList.remove('flex');
+        }
+      }
+
+      // Weather / Court Status alert banner on RSVP hero
+      const weatherBanner = document.getElementById('weatherStatusBanner');
+      if (weatherBanner) {
+        const cs = state.session.courtStatus || 'clear';
+        if (cs === 'delay') {
+          weatherBanner.className = 'flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold border bg-amber-500/15 border-amber-400/45 text-amber-300';
+          weatherBanner.innerHTML = `<span>🌧️ <strong>Courts Wet — Delayed</strong>${state.session.matchNote ? ` · ${escapeHtml(state.session.matchNote)}` : ' · Check group text for start time.'}</span>`;
+        } else if (cs === 'canceled') {
+          weatherBanner.className = 'flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold border bg-red-500/15 border-red-400/45 text-red-300';
+          weatherBanner.innerHTML = `<span>⛈️ <strong>Rained Out / Canceled</strong>${state.session.matchNote ? ` · ${escapeHtml(state.session.matchNote)}` : ' · See you next week!'}</span>`;
+        } else {
+          weatherBanner.className = 'hidden';
+          weatherBanner.innerHTML = '';
+        }
+      }
+
+      // Smart RSVP callout ("Need X more for full courts" + cutoff time)
+      const calloutEl = document.getElementById('rsvpCourtCallout');
+      if (calloutEl) {
+        const bits = [];
+        const n = confirmed.length;
+        const { maxCourts } = getSelectedFormatOptions();
+        const rem4 = n % 4;
+        if (cap > 0 && n >= cap) {
+          bits.push(`🔒 Full (${n}/${cap})${waitlist.length ? ` · ${waitlist.length} waitlisted` : ''}`);
+        } else if (n < 4) {
+          const need = 4 - n;
+          bits.push(`🎾 Need ${need} more for a full 2v2 court`);
+        } else if (rem4 !== 0 && (maxCourts === 0 || Math.ceil(n / 4) <= maxCourts)) {
+          const need = 4 - rem4;
+          const nextCourts = Math.ceil(n / 4);
+          bits.push(`⚡ ${need} more for ${nextCourts} full 2v2 court${nextCourts === 1 ? '' : 's'} (no sit-outs!)`);
+        } else if (n > 0 && rem4 === 0) {
+          const fullCourts = Math.min(n / 4, maxCourts > 0 ? maxCourts : n / 4);
+          bits.push(`✅ ${fullCourts} full 2v2 court${fullCourts === 1 ? '' : 's'} locked in`);
+        }
+        if (state.session.rsvpCutoff) {
+          bits.push(`Locks ${state.session.rsvpCutoff}`);
+        }
+        if (bits.length) {
+          calloutEl.textContent = bits.join(' · ');
+          calloutEl.classList.remove('hidden');
+        } else {
+          calloutEl.classList.add('hidden');
         }
       }
 
@@ -4868,13 +5078,78 @@
     }
 
     function renderLeaderboardView() {
-      const analytics = computeAnalytics();
+      const thisYearStr = String(new Date().getFullYear());
+      document.querySelectorAll('.stats-tf-btn').forEach(btn => {
+        const tf = btn.getAttribute('data-stats-tf');
+        if (tf === 'year') btn.textContent = thisYearStr;
+        const active = tf === statsTimeframe;
+        btn.className = active
+          ? 'stats-tf-btn lime-btn px-3 py-1.5 rounded-full text-[11px] font-extrabold border border-transparent cursor-pointer min-h-[32px]'
+          : 'stats-tf-btn surface-chip px-3 py-1.5 rounded-full text-[11px] font-extrabold border cursor-pointer min-h-[32px]';
+      });
+
+      const allHistory = getEffectiveMatchHistory();
+      const filteredHistory = getFilteredHistoryByTimeframe(allHistory);
+      const analytics = computeAnalytics(filteredHistory);
       const regularsBase = state.players.filter(p => !p.isGuest);
+
+      // Compute per-player timeframe stats when filtering by year/30d and match history exists
+      const tfPlayerStats = {};
+      if (statsTimeframe !== 'all') {
+        regularsBase.forEach(p => { tfPlayerStats[p.id] = { w: 0, l: 0, pf: 0, pa: 0, dates: new Set(), titles: 0 }; });
+        filteredHistory.forEach(m => {
+          const sA = Number(m.scoreA) || 0, sB = Number(m.scoreB) || 0;
+          const aWon = m.winnerSide === 'A' || (m.winnerSide !== 'B' && sA > sB);
+          (m.teamAIds || []).forEach(id => {
+            if (!tfPlayerStats[id]) return;
+            if (aWon) tfPlayerStats[id].w++; else tfPlayerStats[id].l++;
+            tfPlayerStats[id].pf += sA; tfPlayerStats[id].pa += sB;
+            if (m.date) tfPlayerStats[id].dates.add(m.date);
+          });
+          (m.teamBIds || []).forEach(id => {
+            if (!tfPlayerStats[id]) return;
+            if (!aWon) tfPlayerStats[id].w++; else tfPlayerStats[id].l++;
+            tfPlayerStats[id].pf += sB; tfPlayerStats[id].pa += sA;
+            if (m.date) tfPlayerStats[id].dates.add(m.date);
+          });
+        });
+      }
+      const allChampsWithIdx = (state.pastChampions || []).map((item, origIdx) => ({ item, origIdx }));
+      const filteredChamps = statsTimeframe === 'all'
+        ? allChampsWithIdx
+        : allChampsWithIdx.filter(({ item }) => {
+            const d = String(item?.date || '');
+            if (!d) return false;
+            if (statsTimeframe === 'year') return d.startsWith(thisYearStr);
+            const cutoff30 = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+            return d >= cutoff30;
+          });
+      if (statsTimeframe !== 'all') {
+        filteredChamps.forEach(({ item }) => {
+          (item.players || []).forEach(nm => {
+            const clean = String(nm || '').replace(/\s*\(Guest\)\s*$/i, '').trim().toLowerCase();
+            const pl = regularsBase.find(p => p.name.trim().toLowerCase() === clean);
+            if (pl && tfPlayerStats[pl.id]) tfPlayerStats[pl.id].titles++;
+          });
+        });
+      }
+      const statsOf = (p) => {
+        if (statsTimeframe === 'all') {
+          return {
+            w: p.wins || 0, l: p.losses || 0,
+            pf: p.pointsFor || 0, pa: p.pointsAgainst || 0,
+            games: p.gamesPlayed ?? p.weeksPlayed ?? 0,
+            titles: p.titlesWon || 0
+          };
+        }
+        const st = tfPlayerStats[p.id] || { w: 0, l: 0, pf: 0, pa: 0, dates: new Set(), titles: 0 };
+        return { w: st.w, l: st.l, pf: st.pf, pa: st.pa, games: st.dates.size, titles: st.titles };
+      };
 
       // Crew Insights cards
       const byRating = regularsBase.slice().sort((a, b) => (analytics.ratings[b.id] || DEFAULT_RATING) - (analytics.ratings[a.id] || DEFAULT_RATING));
       const topRated = byRating[0];
-      document.getElementById('insightTopRated').textContent = (topRated && ((topRated.wins || 0) + (topRated.losses || 0) > 0 || analytics.matchCount > 0))
+      document.getElementById('insightTopRated').textContent = (topRated && (statsOf(topRated).w + statsOf(topRated).l > 0 || analytics.matchCount > 0))
         ? `${topRated.name} (${(analytics.ratings[topRated.id] || DEFAULT_RATING).toFixed(2)})`
         : '—';
 
@@ -4893,38 +5168,39 @@
 
       const dir = leaderboardSort.dir === 'asc' ? 1 : -1;
       const regulars = regularsBase.slice().sort((a, b) => {
-        const totA = (a.wins || 0) + (a.losses || 0), totB = (b.wins || 0) + (b.losses || 0);
-        const pctA = totA > 0 ? (a.wins || 0) / totA : -1, pctB = totB > 0 ? (b.wins || 0) / totB : -1;
-        const diffA = (a.pointsFor || 0) - (a.pointsAgainst || 0), diffB = (b.pointsFor || 0) - (b.pointsAgainst || 0);
-        const gA = a.gamesPlayed ?? a.weeksPlayed ?? 0, gB = b.gamesPlayed ?? b.weeksPlayed ?? 0;
+        const sA = statsOf(a), sB = statsOf(b);
+        const totA = sA.w + sA.l, totB = sB.w + sB.l;
+        const pctA = totA > 0 ? sA.w / totA : -1, pctB = totB > 0 ? sB.w / totB : -1;
+        const diffA = sA.pf - sA.pa, diffB = sB.pf - sB.pa;
         const rA = analytics.ratings[a.id] || DEFAULT_RATING, rB = analytics.ratings[b.id] || DEFAULT_RATING;
 
         let cmp = 0;
         if (leaderboardSort.col === 'name') cmp = a.name.localeCompare(b.name);
         else if (leaderboardSort.col === 'rating') cmp = rA - rB;
-        else if (leaderboardSort.col === 'games') cmp = gA - gB;
+        else if (leaderboardSort.col === 'games') cmp = sA.games - sB.games;
         else if (leaderboardSort.col === 'winPct') cmp = pctA - pctB;
         else if (leaderboardSort.col === 'diff') cmp = diffA - diffB;
-        else cmp = (a.titlesWon || 0) - (b.titlesWon || 0);
+        else cmp = sA.titles - sB.titles;
 
         if (cmp !== 0) return cmp * dir;
-        if ((b.titlesWon || 0) !== (a.titlesWon || 0)) return (b.titlesWon || 0) - (a.titlesWon || 0);
+        if (sB.titles !== sA.titles) return sB.titles - sA.titles;
         if (rB !== rA) return rB - rA;
         if (pctB !== pctA) return pctB - pctA;
         return a.name.localeCompare(b.name);
       });
 
-      document.getElementById('statTotalGames').textContent = String(state.pastChampions?.length || 0);
+      document.getElementById('statTotalGames').textContent = String(filteredChamps.length);
       document.getElementById('statCrewSize').textContent = String(regulars.length);
-      const topWinner = regularsBase.slice().sort((a, b) => (b.titlesWon || 0) - (a.titlesWon || 0))[0];
-      document.getElementById('statTitleLeader').textContent = (topWinner && topWinner.titlesWon > 0)
-        ? `${topWinner.name} (${topWinner.titlesWon}🏆)`
+      const topWinner = regularsBase.slice().sort((a, b) => statsOf(b).titles - statsOf(a).titles)[0];
+      document.getElementById('statTitleLeader').textContent = (topWinner && statsOf(topWinner).titles > 0)
+        ? `${topWinner.name} (${statsOf(topWinner).titles}🏆)`
         : '—';
 
       document.getElementById('leaderboardBody').innerHTML = regulars.map((p, idx) => {
-        const w = p.wins || 0, l = p.losses || 0, tot = w + l;
+        const st = statsOf(p);
+        const w = st.w, l = st.l, tot = w + l;
         const winPct = tot > 0 ? `${Math.round((w / tot) * 100)}%` : '—';
-        const diff = (p.pointsFor || 0) - (p.pointsAgainst || 0);
+        const diff = st.pf - st.pa;
         const diffStr = tot > 0 ? (diff > 0 ? `+${diff}` : `${diff}`) : '—';
         const diffCls = tot === 0 ? 't-muted text-slate-500' : (diff > 0 ? 't-accent text-[#C4F042]' : (diff < 0 ? 'text-red-400' : 't-muted text-slate-400'));
         const rating = (analytics.ratings[p.id] || DEFAULT_RATING).toFixed(2);
@@ -4932,8 +5208,8 @@
         const streakBadge = streak >= 2
           ? `<span class="ml-1 text-[10px] font-black text-emerald-400">🔥${streak}</span>`
           : '';
-        const gamesPlayed = p.gamesPlayed ?? p.weeksPlayed ?? 0;
-        const hasRecord = p.titlesWon > 0 || w > 0;
+        const gamesPlayed = st.games;
+        const hasRecord = st.titles > 0 || w > 0;
         const rankColor = idx === 0 && hasRecord ? 't-gold text-[#F5C542]' : idx === 1 && hasRecord ? 't-ink text-slate-200' : idx === 2 && hasRecord ? 'text-amber-500' : 't-muted text-slate-500';
         const rankLabel = `<span class="font-display text-sm sm:text-base font-extrabold mr-1 sm:mr-2 shrink-0 ${rankColor}">#${idx + 1}</span>`;
         const mobileMeta = (gamesPlayed > 0 || tot > 0)
@@ -4956,19 +5232,21 @@
             <td class="t-ink py-2.5 sm:py-3 px-1 sm:px-2 text-center font-bold text-white whitespace-nowrap">${tot > 0 ? `${w}-${l}` : '—'}</td>
             <td class="hidden sm:table-cell t-muted py-3 px-2 text-center font-bold text-slate-300">${winPct}</td>
             <td class="py-2.5 sm:py-3 px-1 sm:px-2 text-center font-black whitespace-nowrap ${diffCls}">${diffStr}</td>
-            <td class="py-2.5 sm:py-3 pl-1 sm:pl-2 text-center font-black whitespace-nowrap ${p.titlesWon > 0 ? 't-gold text-[#F5C542]' : 't-muted text-slate-500'}">${p.titlesWon > 0 ? `<span class="sm:hidden">${p.titlesWon}</span><span class="hidden sm:inline">🏆 ${p.titlesWon}</span>` : '0'}</td>
+            <td class="py-2.5 sm:py-3 pl-1 sm:pl-2 text-center font-black whitespace-nowrap ${st.titles > 0 ? 't-gold text-[#F5C542]' : 't-muted text-slate-500'}">${st.titles > 0 ? `<span class="sm:hidden">${st.titles}</span><span class="hidden sm:inline">🏆 ${st.titles}</span>` : '0'}</td>
           </tr>`;
       }).join('');
 
       const container = document.getElementById('pastChampionsContainer');
       const clearBtn = document.getElementById('btnClearHistory');
-      if (!state.pastChampions?.length) {
-        clearBtn.classList.add('hidden');
-        container.innerHTML = '<p class="t-muted text-xs text-slate-400 italic">No past champions recorded yet. Crown a winner in the Brackets tab and save the game!</p>';
+      if (!filteredChamps.length) {
+        clearBtn.classList.toggle('hidden', !state.pastChampions?.length);
+        container.innerHTML = statsTimeframe === 'all'
+          ? '<p class="t-muted text-xs text-slate-400 italic">No past champions recorded yet. Crown a winner in the Brackets tab and save the game!</p>'
+          : '<p class="t-muted text-xs text-slate-400 italic">No champions recorded in this timeframe yet. Switch to All-Time to view full history.</p>';
         return;
       }
       clearBtn.classList.remove('hidden');
-      container.innerHTML = state.pastChampions.map((item, idx) => {
+      container.innerHTML = filteredChamps.map(({ item, origIdx }, idx) => {
         const safeVideo = getSafeHttpUrl(item.videoUrl);
         return `
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 sm:p-3.5 rounded-xl min-w-0 w-full overflow-hidden ${idx === 0 ? 'gold-card' : 'glass-recessed'}">
@@ -4982,7 +5260,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-1.5 sm:justify-end">
               ${safeVideo ? `<a href="${escapeHtml(safeVideo)}" target="_blank" rel="noopener noreferrer" class="status-badge-in text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border whitespace-nowrap">▶ Highlights</a>` : ''}
-              <button type="button" data-edit-champ-video="${idx}" class="surface-chip text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer hover:opacity-80 whitespace-nowrap">🎬 ${safeVideo ? 'Edit Clip' : 'Add Film'}</button>
+              <button type="button" data-edit-champ-video="${origIdx}" class="surface-chip text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer hover:opacity-80 whitespace-nowrap">🎬 ${safeVideo ? 'Edit Clip' : 'Add Film'}</button>
             </div>
           </div>
         </div>`;
@@ -5005,6 +5283,14 @@
       m.classList.add('hidden');
       m.classList.remove('flex');
       if (id === 'modalPin') pendingPinCallback = null;
+      if (id === 'modalConfirm' && pendingConfirmResolver) {
+        const r = pendingConfirmResolver;
+        pendingConfirmResolver = null;
+        r(false);
+      }
+      if (id === 'modalScorekeeper') {
+        releaseSkWakeLock();
+      }
       if (!isAnyModalOpen() && lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
         const el = lastFocusedEl;
         lastFocusedEl = null;
@@ -5040,6 +5326,8 @@
       document.getElementById('inputMaxPlayers').value = state.session.maxPlayers || 0;
       document.getElementById('inputMatchNote').value = state.session.matchNote || '';
       document.getElementById('inputHangoutSpot').value = state.session.hangoutSpot || '';
+      document.getElementById('inputCourtStatus').value = state.session.courtStatus || 'clear';
+      document.getElementById('inputRsvpCutoff').value = state.session.rsvpCutoff || '';
       renderFavoriteCourts();
       openModal('modalEditWeek');
     }
@@ -5216,6 +5504,7 @@
         else if (act === 'nudge') copyNudgeHoldouts();
         else if (act === 'sub') copyNeedSubMessage();
         else if (act === 'qr') openQrShareModal();
+        else if (act === 'weather') copyWeatherUpdateMessage();
         else if (act === 'pods') openPodsModal();
         else if (act === 'pin') document.getElementById('btnOpenPinSettings').click();
         else if (act === 'add-player') openAddPlayerModal('regular');
@@ -5367,8 +5656,15 @@
         if (state.bracket.isCrossover) seedCrossoverFinals();
         renderBracketView();
         saveLocalState();
+        pendingScoreMatchRef = { rIdx, mIdx };
         if (scoreSyncTimer) clearTimeout(scoreSyncTimer);
-        scoreSyncTimer = setTimeout(() => syncStateToServer('saveState'), 900);
+        scoreSyncTimer = setTimeout(() => {
+          pendingScoreMatchRef = null;
+          syncStateToServer('updateMatch', {
+            roundIdx: rIdx, matchIdx: mIdx,
+            scoreA: match.scoreA, scoreB: match.scoreB, winnerId: match.winnerId || null
+          });
+        }, 900);
         return;
       }
       const skBtn = e.target.closest('button[data-action="open-scorekeeper"]');
@@ -5384,26 +5680,46 @@
     document.getElementById('bracketContent').addEventListener('input', (e) => {
       const inp = e.target.closest('input[data-action="match-score"]');
       if (!inp || !state.bracket) return;
-      const match = state.bracket.rounds[Number(inp.getAttribute('data-round'))]?.matches[Number(inp.getAttribute('data-match'))];
+      const rIdx = Number(inp.getAttribute('data-round'));
+      const mIdx = Number(inp.getAttribute('data-match'));
+      const match = state.bracket.rounds[rIdx]?.matches[mIdx];
       if (!match) return;
       const clean = sanitizeScore(inp.value);
       if (inp.value !== clean) inp.value = clean;
       if (inp.getAttribute('data-slot') === 'A') match.scoreA = clean;
       else match.scoreB = clean;
       saveLocalState();
+      pendingScoreMatchRef = { rIdx, mIdx };
       if (scoreSyncTimer) clearTimeout(scoreSyncTimer);
-      scoreSyncTimer = setTimeout(() => syncStateToServer('saveState'), 900);
+      scoreSyncTimer = setTimeout(() => {
+        pendingScoreMatchRef = null;
+        syncStateToServer('updateMatch', {
+          roundIdx: rIdx, matchIdx: mIdx,
+          scoreA: match.scoreA, scoreB: match.scoreB, winnerId: match.winnerId || null
+        });
+      }, 900);
     });
 
     document.getElementById('bracketContent').addEventListener('change', (e) => {
       const scoreInp = e.target.closest('input[data-action="match-score"]');
       if (scoreInp && state.bracket) {
         if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
+        pendingScoreMatchRef = null;
+        const rIdx = Number(scoreInp.getAttribute('data-round'));
+        const mIdx = Number(scoreInp.getAttribute('data-match'));
+        const m = state.bracket.rounds[rIdx]?.matches[mIdx];
         warnIfAlreadySaved();
         playSound('score');
         if (state.bracket.isCrossover) seedCrossoverFinals();
         renderBracketView();
-        syncStateToServer('saveState');
+        if (m && !state.bracket.isCrossover) {
+          syncStateToServer('updateMatch', {
+            roundIdx: rIdx, matchIdx: mIdx,
+            scoreA: m.scoreA, scoreB: m.scoreB, winnerId: m.winnerId || null
+          });
+        } else {
+          syncStateToServer('saveState');
+        }
         return;
       }
 
@@ -5455,8 +5771,8 @@
     document.getElementById('btnOpenManualBracket').addEventListener('click', () => openManualBracketModal(false));
     document.getElementById('btnToggleBracketEdit').addEventListener('click', () => { bracketEditMode = !bracketEditMode; renderBracketView(); });
     document.getElementById('btnDoneBracketEdit').addEventListener('click', () => { bracketEditMode = false; renderBracketView(); });
-    document.getElementById('btnEditRound1Players').addEventListener('click', () => {
-      if (state.bracket?.isRoundRobin && !confirm('Editing players & courts will convert this Round Robin into a standard/crossover bracket and drop Round 1 sit-outs and rotating rounds. Continue?')) {
+    document.getElementById('btnEditRound1Players').addEventListener('click', async () => {
+      if (state.bracket?.isRoundRobin && !(await askConfirm('Editing players & courts will convert this Round Robin into a standard/crossover bracket and drop Round 1 sit-outs and rotating rounds. Continue?', { title: 'Convert Round Robin', confirmLabel: 'Continue' }))) {
         return;
       }
       openManualBracketModal(true);
@@ -5569,7 +5885,7 @@
       renderManualBracketModal();
     });
 
-    document.getElementById('btnBuildManualBracket').addEventListener('click', () => {
+    document.getElementById('btnBuildManualBracket').addEventListener('click', async () => {
       const validAssignments = manualCourts
         .map(c => ({
           sideA: c.sideA.map(id => state.players.find(p => p.id === id)).filter(Boolean),
@@ -5578,8 +5894,8 @@
         .filter(c => c.sideA.length > 0 && c.sideB.length > 0);
       if (!validAssignments.length) { showToast('Assign at least 1 player to both Left and Right sides on a court.'); return; }
       const hasUnbalanced = validAssignments.some(c => c.sideA.length !== c.sideB.length);
-      if (hasUnbalanced && !confirm('Heads up: one court is unbalanced (e.g., 1 vs 2). Build anyway?')) return;
-      if (state.bracket?.rounds?.length && !confirm('Overwrite the current active bracket and all entered scores?')) return;
+      if (hasUnbalanced && !(await askConfirm('Heads up: one court is unbalanced (e.g., 1 vs 2). Build anyway?', { title: 'Unbalanced Court', confirmLabel: 'Build Anyway' }))) return;
+      if (state.bracket?.rounds?.length && !(await askConfirm('Overwrite the current active bracket and all entered scores?', { title: 'Replace Active Game', confirmLabel: 'Overwrite', danger: true }))) return;
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
       createBracketFromCourtAssignments(validAssignments);
       closeModal('modalManualBracket');
@@ -5678,8 +5994,8 @@
     });
 
     document.getElementById('btnClearHistory').addEventListener('click', () => {
-      requireOrganizerAuth(() => {
-        if (!confirm('Clear all Past Champions history? This cannot be undone.')) return;
+      requireOrganizerAuth(async () => {
+        if (!(await askConfirm('Clear all Past Champions history? This cannot be undone.', { title: 'Clear History', confirmLabel: 'Clear All', danger: true }))) return;
         state.pastChampions = [];
         renderAll();
         syncStateToServer('saveState');
@@ -5857,6 +6173,8 @@
       }
       state.session.matchNote = document.getElementById('inputMatchNote').value.trim();
       state.session.hangoutSpot = document.getElementById('inputHangoutSpot').value.trim();
+      state.session.courtStatus = document.getElementById('inputCourtStatus').value || 'clear';
+      state.session.rsvpCutoff = document.getElementById('inputRsvpCutoff').value.trim();
       closeModal('modalEditWeek');
       renderAll();
       syncStateToServer('saveState');
@@ -6030,6 +6348,20 @@
       copyTextToClipboard(text, 'Sub request copied!');
     }
 
+    function copyWeatherUpdateMessage() {
+      const { date, time, locationName, courtStatus, matchNote } = state.session;
+      const dt = `${formatDisplayDate(date)} @ ${time}`;
+      let text;
+      if (courtStatus === 'canceled') {
+        text = `⛈️ RAIN-OUT: ${APP_BRAND.crewName} pickleball on ${dt} at ${locationName} is CANCELED.${matchNote ? ` ${matchNote}.` : ''} See you next week!`;
+      } else if (courtStatus === 'delay') {
+        text = `🌧️ WEATHER DELAY: Courts at ${locationName} are wet for ${dt}.${matchNote ? ` ${matchNote}.` : ' Stay tuned for updated start time!'} Status: ${getRsvpShareUrl()}`;
+      } else {
+        text = `☀️ Courts look dry — GAME ON for ${APP_BRAND.crewName} pickleball on ${dt} at ${locationName}! RSVP: ${getRsvpShareUrl()}`;
+      }
+      copyTextToClipboard(text, 'Weather / court status text copied!');
+    }
+
     function copyNudgeHoldouts() {
       const holdouts = state.players.filter(p => p.status === 'undecided').map(p => p.name);
       if (!holdouts.length) { showToast('Zero holdouts—everybody has already replied!'); return; }
@@ -6047,6 +6379,59 @@
     document.getElementById('btnGenerateKing').addEventListener('click', () => requireOrganizerAuth(generateKingOfCourt));
     document.getElementById('btnAddRound').addEventListener('click', appendNextRotatingRound);
     document.getElementById('btnRebalanceRR').addEventListener('click', rebalanceRoundRobin);
+
+    // --- Wake Lock API for Live Scorekeeper ---
+    let skWakeLock = null;
+    let skWakeLockWanted = true;
+    function updateSkWakeLockBtn() {
+      const btn = document.getElementById('btnSkWakeLock');
+      if (!btn) return;
+      const supported = 'wakeLock' in navigator;
+      btn.classList.toggle('hidden', !supported);
+      const active = Boolean(skWakeLock);
+      btn.setAttribute('aria-pressed', String(active));
+      btn.textContent = active ? '☀️ Awake On' : '☀️ Awake Off';
+      btn.className = active
+        ? 'lime-btn px-2.5 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider cursor-pointer min-h-[32px]'
+        : 'surface-chip px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[32px]';
+    }
+    async function requestSkWakeLock() {
+      if (!('wakeLock' in navigator) || !skWakeLockWanted) { updateSkWakeLockBtn(); return; }
+      try {
+        if (!skWakeLock) {
+          skWakeLock = await navigator.wakeLock.request('screen');
+          skWakeLock.addEventListener('release', () => { skWakeLock = null; updateSkWakeLockBtn(); });
+        }
+      } catch (e) { skWakeLock = null; }
+      updateSkWakeLockBtn();
+    }
+    function releaseSkWakeLock() {
+      if (skWakeLock) {
+        try { skWakeLock.release(); } catch (e) {}
+        skWakeLock = null;
+      }
+      updateSkWakeLockBtn();
+    }
+    document.getElementById('btnSkWakeLock').addEventListener('click', () => {
+      skWakeLockWanted = !skWakeLockWanted;
+      if (skWakeLockWanted) requestSkWakeLock();
+      else releaseSkWakeLock();
+    });
+    document.addEventListener('visibilitychange', () => {
+      const skOpen = !document.getElementById('modalScorekeeper')?.classList.contains('hidden');
+      if (document.visibilityState === 'visible' && skOpen && skWakeLockWanted) {
+        requestSkWakeLock();
+      }
+    });
+
+    // Stats Timeframe filter pills
+    document.getElementById('statsTimeframeBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-stats-tf]');
+      if (!btn) return;
+      statsTimeframe = btn.getAttribute('data-stats-tf') || 'all';
+      playSound('click');
+      renderLeaderboardView();
+    });
 
     // --- Live Tap-to-Scorekeeper ---
     function openScorekeeperModal(rIdx, mIdx) {
@@ -6075,6 +6460,7 @@
       };
       renderScorekeeper();
       openModal('modalScorekeeper');
+      requestSkWakeLock();
     }
 
     function pushSkHistory() {
@@ -6644,8 +7030,57 @@
   </script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      let pendingSwWorker = null;
+      let swRefreshing = false;
+
+      const showUpdateBanner = (worker) => {
+        pendingSwWorker = worker;
+        const banner = document.getElementById('updateBanner');
+        if (!banner) return;
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      };
+
+      const applyBtn = document.getElementById('btnApplyAppUpdate');
+      if (applyBtn) {
+        applyBtn.addEventListener('click', () => {
+          if (pendingSwWorker) {
+            applyBtn.disabled = true;
+            applyBtn.textContent = 'Updating...';
+            pendingSwWorker.postMessage({ type: 'SKIP_WAITING' });
+          } else {
+            window.location.reload();
+          }
+        });
+      }
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
+
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            showUpdateBanner(reg.waiting);
+          }
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdateBanner(newWorker);
+              }
+            });
+          });
+          // Re-check for a newer SW whenever the user brings the app back to the foreground
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+              reg.update().catch(() => {});
+            }
+          });
+        }).catch(() => {});
       });
     }
   </script>

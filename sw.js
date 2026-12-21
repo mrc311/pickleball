@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'dink-ralley-shell-v14';
-const CDN_CACHE = 'dink-ralley-cdn-v14';
+const SHELL_CACHE = 'dink-ralley-shell-v15';
+const CDN_CACHE = 'dink-ralley-cdn-v15';
 const KEEP_CACHES = new Set([SHELL_CACHE, CDN_CACHE]);
 
 const APP_SHELL = [
@@ -26,7 +26,12 @@ self.addEventListener('install', (event) => {
       Promise.allSettled(APP_SHELL.map((asset) => cache.add(asset)))
     )
   );
-  self.skipWaiting();
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
