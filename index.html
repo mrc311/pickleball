@@ -162,6 +162,134 @@
       color-scheme: light;
     }
 
+    /* ============================================================
+       THEME 4: COURT BLUE (SUN-READABLE PROTOTYPE THEME)
+       Crisp white, court blue, optic ball yellow, kitchen green
+    ============================================================ */
+    html[data-theme="court-day"] {
+      --font-display: 'Barlow Condensed', 'Inter', -apple-system, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --bg-void: #F3F5F8;
+      --bg-surface: #FFFFFF;
+      --bg-surface-2: #EEF1F5;
+      --bg-recessed: #EEF1F5;
+      --bg-header: rgba(42, 100, 182, 0.96);
+      --bg-mobile-nav: rgba(255, 255, 255, 0.98);
+      --bg-grad-1: rgba(42, 100, 182, 0.06);
+      --bg-grad-2: rgba(63, 143, 98, 0.06);
+      --bg-grad-3: rgba(226, 240, 74, 0.08);
+      --border-subtle: #E0E5EB;
+      --border-strong: #C9D2DD;
+      --text-primary: #121821;
+      --text-secondary: #4B5665;
+      --text-muted: #5D6877;
+      --accent: #2A64B6;
+      --accent-hover: #22559C;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgba(42, 100, 182, 0.12);
+      --accent-border: rgba(42, 100, 182, 0.36);
+      --ball: #E2F04A;
+      --ball-ink: #1D2400;
+      --gold: #C98A12;
+      --gold-ink: #855800;
+      --gold-bg: linear-gradient(135deg, #FEF9DC 0%, #FAF0B8 100%);
+      --gold-glow: 0 8px 22px -10px rgba(201, 138, 18, 0.28);
+      --gold-border: rgba(201, 138, 18, 0.55);
+      --silver-bg: linear-gradient(135deg, #F8FAFC 0%, #EEF1F5 100%);
+      --silver-border: #C9D2DD;
+      --going-card: linear-gradient(135deg, #EEF7F1 0%, #F7FCF9 100%);
+      --going-border: #9CCCAE;
+      --out-card: linear-gradient(135deg, #FDF0EF 0%, #FFF7F6 100%);
+      --out-border: #EBB5B3;
+      --nr-card: linear-gradient(135deg, #FDF7E6 0%, #FFFBF0 100%);
+      --nr-border: #E8CF8E;
+      --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 14px rgba(16, 24, 40, 0.06);
+      color-scheme: light;
+    }
+
+    html[data-theme="court-day"] .header-brand-text { color: #FFFFFF !important; }
+    html[data-theme="court-day"] .header-brand-sub { color: #E2F04A !important; }
+    html[data-theme="court-day"] header .nav-tab-btn { color: rgba(255, 255, 255, 0.78); }
+    html[data-theme="court-day"] header .nav-tab-btn[aria-selected="true"] { color: #E2F04A !important; }
+    html[data-theme="court-day"] header .nav-underline { background-color: #E2F04A !important; }
+    html[data-theme="court-day"] header .header-ctrl-btn {
+      background: rgba(255, 255, 255, 0.16) !important;
+      color: #FFFFFF !important;
+      border-color: rgba(255, 255, 255, 0.28) !important;
+    }
+    html[data-theme="court-day"] .mobile-bottom-nav .mobile-tab-btn { color: #5D6877; }
+    html[data-theme="court-day"] .mobile-bottom-nav .mobile-tab-btn[aria-current="page"] {
+      color: #2A64B6 !important;
+      background: rgba(42, 100, 182, 0.10) !important;
+    }
+    html[data-theme="court-day"] .lime-btn {
+      background: #E2F04A !important;
+      color: #1D2400 !important;
+      box-shadow: 0 4px 12px -4px rgba(29, 36, 0, 0.22);
+    }
+    html[data-theme="court-day"] .lime-btn:hover { background: #D7E63F !important; }
+    html[data-theme="court-day"] #btnForceSync[data-tone="ok"] {
+      background: rgba(255, 255, 255, 0.20) !important;
+      color: #FFFFFF !important;
+      border-color: rgba(255, 255, 255, 0.38) !important;
+    }
+    html[data-theme="court-day"] #btnForceSync[data-tone="pending"] {
+      background: #E2F04A !important;
+      color: #1D2400 !important;
+      border-color: #E2F04A !important;
+    }
+    html[data-theme="court-day"] #btnForceSync[data-tone="error"] {
+      background: #D64541 !important;
+      color: #FFFFFF !important;
+      border-color: #FFFFFF !important;
+    }
+    html[data-theme="court-day"] #toast {
+      background: #121821 !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Mobile bottom-sheet polish for modals */
+    @media (max-width: 639px) {
+      [data-modal-backdrop] {
+        align-items: flex-end !important;
+        padding: 0.75rem 0 0 0 !important;
+      }
+      [data-modal-backdrop] .modal-panel {
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        max-height: 92dvh !important;
+        padding-bottom: max(1.25rem, var(--safe-bottom)) !important;
+      }
+    }
+    .my-court-highlight {
+      border: 2px solid var(--accent) !important;
+      box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-card) !important;
+    }
+    html[data-theme="court-day"] .my-court-highlight {
+      border-color: #E2F04A !important;
+      box-shadow: 0 0 0 2px rgba(29, 36, 0, 0.14), var(--shadow-card) !important;
+    }
+    .my-row-highlight {
+      background: var(--accent-soft) !important;
+    }
+    html[data-theme="court-day"] .my-row-highlight {
+      background: rgba(226, 240, 74, 0.28) !important;
+    }
+    .avatar-dot {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+    .form-pill-w { background: rgba(63, 143, 98, 0.9); color: #fff; }
+    .form-pill-l { background: rgba(214, 69, 65, 0.9); color: #fff; }
+
     * { box-sizing: border-box; }
     html {
       background-color: var(--bg-void);
@@ -299,100 +427,121 @@
       background: rgba(30, 78, 140, 0.08) !important;
     }
 
-    /* High-contrast text overrides for light themes (Heritage & Minimal) */
+    /* High-contrast text overrides for light themes (Heritage, Minimal & Court Blue) */
     html[data-theme="heritage"] .t-ink,
-    html[data-theme="minimal"] .t-ink { color: var(--text-primary) !important; }
+    html[data-theme="minimal"] .t-ink,
+    html[data-theme="court-day"] .t-ink { color: var(--text-primary) !important; }
     html[data-theme="heritage"] .t-muted,
-    html[data-theme="minimal"] .t-muted { color: var(--text-secondary) !important; }
+    html[data-theme="minimal"] .t-muted,
+    html[data-theme="court-day"] .t-muted { color: var(--text-secondary) !important; }
     html[data-theme="heritage"] .t-accent,
-    html[data-theme="minimal"] .t-accent { color: var(--accent) !important; }
+    html[data-theme="minimal"] .t-accent,
+    html[data-theme="court-day"] .t-accent { color: var(--accent) !important; }
     html[data-theme="heritage"] .t-gold,
-    html[data-theme="minimal"] .t-gold { color: var(--gold-ink) !important; }
+    html[data-theme="minimal"] .t-gold,
+    html[data-theme="court-day"] .t-gold { color: var(--gold-ink) !important; }
 
     html[data-theme="heritage"] .modal-surface,
-    html[data-theme="minimal"] .modal-surface {
+    html[data-theme="minimal"] .modal-surface,
+    html[data-theme="court-day"] .modal-surface {
       background: var(--bg-surface) !important;
       border-color: var(--border-strong) !important;
       color: var(--text-primary) !important;
     }
     html[data-theme="heritage"] .surface-chip,
-    html[data-theme="minimal"] .surface-chip {
+    html[data-theme="minimal"] .surface-chip,
+    html[data-theme="court-day"] .surface-chip {
       background: var(--bg-surface-2) !important;
       color: var(--text-primary) !important;
       border-color: var(--border-subtle) !important;
     }
     html[data-theme="heritage"] .pill-bar,
-    html[data-theme="minimal"] .pill-bar {
+    html[data-theme="minimal"] .pill-bar,
+    html[data-theme="court-day"] .pill-bar {
       background: var(--bg-recessed) !important;
       border-color: var(--border-subtle) !important;
     }
     html[data-theme="heritage"] .pill-bar .roll-filter-btn[data-active="false"],
-    html[data-theme="minimal"] .pill-bar .roll-filter-btn[data-active="false"] {
+    html[data-theme="minimal"] .pill-bar .roll-filter-btn[data-active="false"],
+    html[data-theme="court-day"] .pill-bar .roll-filter-btn[data-active="false"] {
       color: var(--text-secondary) !important;
     }
     html[data-theme="heritage"] .rsvp-option:not([aria-pressed="true"]),
-    html[data-theme="minimal"] .rsvp-option:not([aria-pressed="true"]) {
+    html[data-theme="minimal"] .rsvp-option:not([aria-pressed="true"]),
+    html[data-theme="court-day"] .rsvp-option:not([aria-pressed="true"]) {
       background: var(--bg-recessed) !important;
       border-color: var(--border-subtle) !important;
     }
     html[data-theme="heritage"] .court-side-idle,
-    html[data-theme="minimal"] .court-side-idle {
+    html[data-theme="minimal"] .court-side-idle,
+    html[data-theme="court-day"] .court-side-idle {
       background: var(--bg-recessed) !important;
       border-color: var(--border-strong) !important;
     }
     html[data-theme="heritage"] .score-input-idle,
-    html[data-theme="minimal"] .score-input-idle {
+    html[data-theme="minimal"] .score-input-idle,
+    html[data-theme="court-day"] .score-input-idle {
       background: #FFFFFF !important;
       color: var(--text-primary) !important;
       border-color: var(--border-strong) !important;
     }
     html[data-theme="heritage"] .member-chip-idle,
-    html[data-theme="minimal"] .member-chip-idle {
+    html[data-theme="minimal"] .member-chip-idle,
+    html[data-theme="court-day"] .member-chip-idle {
       background: var(--bg-surface-2) !important;
       color: var(--text-primary) !important;
       border-color: var(--border-subtle) !important;
     }
     html[data-theme="heritage"] .divide-theme > :not([hidden]) ~ :not([hidden]),
-    html[data-theme="minimal"] .divide-theme > :not([hidden]) ~ :not([hidden]) {
+    html[data-theme="minimal"] .divide-theme > :not([hidden]) ~ :not([hidden]),
+    html[data-theme="court-day"] .divide-theme > :not([hidden]) ~ :not([hidden]) {
       border-color: var(--border-subtle) !important;
     }
     html[data-theme="heritage"] .dropdown-surface,
-    html[data-theme="minimal"] .dropdown-surface {
+    html[data-theme="minimal"] .dropdown-surface,
+    html[data-theme="court-day"] .dropdown-surface {
       background: var(--bg-surface) !important;
       border-color: var(--border-strong) !important;
     }
     html[data-theme="heritage"] .dropdown-surface button,
-    html[data-theme="minimal"] .dropdown-surface button {
+    html[data-theme="minimal"] .dropdown-surface button,
+    html[data-theme="court-day"] .dropdown-surface button {
       color: var(--text-primary) !important;
     }
     html[data-theme="heritage"] .dropdown-surface button:hover,
-    html[data-theme="minimal"] .dropdown-surface button:hover {
+    html[data-theme="minimal"] .dropdown-surface button:hover,
+    html[data-theme="court-day"] .dropdown-surface button:hover {
       background: var(--bg-surface-2) !important;
     }
     html[data-theme="heritage"] .hero-date-pill,
-    html[data-theme="minimal"] .hero-date-pill {
+    html[data-theme="minimal"] .hero-date-pill,
+    html[data-theme="court-day"] .hero-date-pill {
       background: var(--bg-recessed) !important;
       color: var(--text-primary) !important;
       border-color: var(--border-subtle) !important;
     }
     html[data-theme="heritage"] .hero-loc-link,
-    html[data-theme="minimal"] .hero-loc-link {
+    html[data-theme="minimal"] .hero-loc-link,
+    html[data-theme="court-day"] .hero-loc-link {
       color: var(--text-primary) !important;
     }
     html[data-theme="heritage"] .status-badge-in,
-    html[data-theme="minimal"] .status-badge-in {
+    html[data-theme="minimal"] .status-badge-in,
+    html[data-theme="court-day"] .status-badge-in {
       background: rgba(22, 101, 52, 0.14) !important;
       color: #166534 !important;
       border-color: rgba(22, 101, 52, 0.30) !important;
     }
     html[data-theme="heritage"] .status-badge-out,
-    html[data-theme="minimal"] .status-badge-out {
+    html[data-theme="minimal"] .status-badge-out,
+    html[data-theme="court-day"] .status-badge-out {
       background: rgba(185, 28, 28, 0.12) !important;
       color: #991B1B !important;
       border-color: rgba(185, 28, 28, 0.28) !important;
     }
     html[data-theme="heritage"] .status-badge-nr,
-    html[data-theme="minimal"] .status-badge-nr {
+    html[data-theme="minimal"] .status-badge-nr,
+    html[data-theme="court-day"] .status-badge-nr {
       background: rgba(161, 98, 7, 0.14) !important;
       color: #854D0E !important;
       border-color: rgba(161, 98, 7, 0.30) !important;
@@ -542,6 +691,11 @@
           Stats
           <span class="nav-underline hidden absolute bottom-0 left-2 right-2 h-[2.5px] bg-[#C4F042] rounded-full"></span>
         </button>
+        <button id="tabCrew" type="button" role="tab" aria-selected="false" aria-controls="viewCrew"
+          class="nav-tab-btn relative px-3 lg:px-4 py-2 rounded-lg font-display text-base lg:text-lg font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer whitespace-nowrap">
+          Crew
+          <span class="nav-underline hidden absolute bottom-0 left-2 right-2 h-[2.5px] bg-[#C4F042] rounded-full"></span>
+        </button>
       </nav>
 
       <!-- Right: Live Sync + Sound Toggle + Theme Switcher + Organizer Menu -->
@@ -585,6 +739,17 @@
                 </span>
               </span>
               <span class="theme-check t-accent text-[#C4F042] font-black">✓</span>
+            </button>
+            <button type="button" role="menuitem" data-select-theme="court-day"
+              class="theme-option w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-slate-100 hover:bg-[#212C38] flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-[#2A64B6] ring-2 ring-[#E2F04A] shrink-0"></span>
+                <span>
+                  <span class="block font-extrabold">Court Blue (Day)</span>
+                  <span class="block text-[10px] opacity-65">Sun-Readable · Blue · Ball Yellow</span>
+                </span>
+              </span>
+              <span class="theme-check hidden t-accent text-[#C4F042] font-black">✓</span>
             </button>
             <button type="button" role="menuitem" data-select-theme="heritage"
               class="theme-option w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-slate-100 hover:bg-[#212C38] flex items-center justify-between gap-2 cursor-pointer">
@@ -785,12 +950,13 @@
             </button>
           </div>
 
-          <div id="playerDropdownWrap" class="space-y-1.5">
+          <div id="playerDropdownWrap" class="space-y-2">
             <label for="playerSelect" class="t-muted block text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
-              1. Select Your Name
+              1. Who Are You?
             </label>
-            <select id="playerSelect" class="dark-input w-full rounded-xl px-3.5 py-3 text-sm font-bold cursor-pointer min-h-[48px]">
-              <option value="">Choose your name...</option>
+            <div id="playerPickPills" class="flex flex-wrap gap-1.5"></div>
+            <select id="playerSelect" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-bold cursor-pointer min-h-[44px]">
+              <option value="">Or choose from list...</option>
             </select>
           </div>
 
@@ -1050,6 +1216,16 @@
         </div>
       </div>
 
+      <div id="nextGameBanner" class="hidden rounded-2xl px-4 py-3.5 flex items-center gap-3 lime-btn">
+        <span class="text-2xl shrink-0" id="nextGameIcon">🎾</span>
+        <div class="min-w-0">
+          <div id="nextGameTitle" class="font-display text-xl font-extrabold uppercase tracking-wide leading-tight"></div>
+          <div id="nextGameDetail" class="text-xs font-bold opacity-90 truncate"></div>
+        </div>
+      </div>
+
+      <div id="roundTabsBar" class="hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Rounds"></div>
+
       <div id="championBanner" class="hidden gold-card rounded-2xl p-5 sm:p-6 flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="t-gold inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.16em] text-[#F5C542]">
@@ -1144,11 +1320,16 @@
         </div>
       </div>
     </section>
+
+    <!-- VIEW 4: Crew / Organizer Hub -->
+    <section id="viewCrew" class="hidden space-y-5 view-animate">
+      <div id="crewViewContent" class="space-y-4"></div>
+    </section>
   </div>
 
   <!-- Mobile-First Bottom Tab Bar (< 640px) -->
   <nav class="sm:hidden mobile-bottom-nav fixed bottom-0 left-0 right-0 z-40" aria-label="Mobile navigation">
-    <div class="grid grid-cols-3 gap-1 px-2 pt-1.5">
+    <div class="grid grid-cols-4 gap-1 px-2 pt-1.5">
       <button type="button" data-mobile-tab="clubhouse"
         class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-[10px] font-extrabold uppercase tracking-wider text-[#C4F042] bg-[#C4F042]/10 transition cursor-pointer min-h-[52px]">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1161,8 +1342,8 @@
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
         </svg>
-        <span>Brackets</span>
-        <span id="mobileBracketBadge" class="absolute top-1.5 right-[22%] text-[9px] font-black px-1.5 py-[1px] rounded-full bg-[#C4F042] text-[#0B0F14] leading-tight tabular-nums">0</span>
+        <span>Play</span>
+        <span id="mobileBracketBadge" class="absolute top-1.5 right-[18%] text-[9px] font-black px-1.5 py-[1px] rounded-full bg-[#C4F042] text-[#0B0F14] leading-tight tabular-nums">0</span>
       </button>
       <button type="button" data-mobile-tab="leaderboard"
         class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-[10px] font-extrabold uppercase tracking-wider text-slate-400 transition cursor-pointer min-h-[52px]">
@@ -1170,6 +1351,13 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
         <span>Stats</span>
+      </button>
+      <button type="button" data-mobile-tab="crew"
+        class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl text-[10px] font-extrabold uppercase tracking-wider text-slate-400 transition cursor-pointer min-h-[52px]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+        <span>Crew</span>
       </button>
     </div>
   </nav>
@@ -1563,8 +1751,8 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" role="status" aria-live="polite" style="bottom: calc(5.25rem + var(--safe-bottom));" class="fixed right-3 left-3 sm:left-auto sm:right-6 sm:!bottom-6 z-50 hidden max-w-sm bg-[#161F28] text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl border border-[#C4F042]/45"></div>
+  <!-- Toast Notification (with optional Undo action) -->
+  <div id="toast" role="status" aria-live="polite" style="bottom: calc(5.25rem + var(--safe-bottom));" class="fixed right-3 left-3 sm:left-auto sm:right-6 sm:!bottom-6 z-50 hidden max-w-sm bg-[#161F28] text-white text-xs font-bold px-4 py-3 rounded-xl shadow-2xl border border-[#C4F042]/45 items-center justify-between gap-3"></div>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbznh2fKoSAZhHRKPpZD98AVB2Uz6lJCAsL5kDVvy1hbrYC5f0LyNc-tZoXAzBeRVk3hZQ/exec';
@@ -1673,6 +1861,8 @@
     let leaderboardSort = { col: 'titles', dir: 'desc' };
     let matchHistoryCache = []; // full history from server MatchHistory tab (or local mirror)
     let skState = null; // live scorekeeper session
+    let activeRoundView = 'auto'; // number (round index) | 'all' | 'auto'
+    let undoSnapshot = null;
 
     // --- State Migration & Local Persistence ---
     function migrateMichaelToMike(s) {
@@ -2015,6 +2205,7 @@
     const SOUND_MUTE_KEY = 'pickle_dicks_sound_muted_v1';
     const THEME_META = {
       'court-night': { label: 'Night', subtitle: 'Court Night Pro', color: '#0B0F14', dot: '#C4F042' },
+      'court-day':   { label: 'Blue', subtitle: 'Court Blue (Day)', color: '#2A64B6', dot: '#E2F04A' },
       'heritage':    { label: 'Heritage', subtitle: 'Heritage Country Club', color: '#163828', dot: '#D4B46A' },
       'minimal':     { label: 'Minimal', subtitle: 'Modern Minimalist Club', color: '#FFFFFF', dot: '#1E4E8C' }
     };
@@ -2470,12 +2661,48 @@
       });
     }
 
-    function showToast(msg) {
+    function captureUndoSnapshot() {
+      undoSnapshot = JSON.stringify(state);
+    }
+
+    function applyUndoSnapshot() {
+      if (!undoSnapshot) return;
+      try {
+        const restored = JSON.parse(undoSnapshot);
+        undoSnapshot = null;
+        if (restored && restored.session && Array.isArray(restored.players)) {
+          state = migrateMichaelToMike(restored);
+          activeRoundView = 'auto';
+          renderAll();
+          syncStateToServer('saveState');
+          const el = document.getElementById('toast');
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+          showToast('Undone!');
+        }
+      } catch (e) {
+        undoSnapshot = null;
+      }
+    }
+
+    function showToast(msg, allowUndo) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      if (allowUndo && undoSnapshot) {
+        el.innerHTML = `<span class="flex-1 min-w-0">${escapeHtml(msg)}</span><button type="button" id="btnToastUndo" class="px-2.5 py-1 rounded-lg bg-[#E2F04A] text-[#1D2400] text-[11px] font-black uppercase tracking-wider shrink-0 cursor-pointer">Undo</button>`;
+        el.classList.add('flex');
+        const ub = document.getElementById('btnToastUndo');
+        if (ub) ub.addEventListener('click', applyUndoSnapshot);
+      } else {
+        el.textContent = msg;
+        el.classList.remove('flex');
+      }
       el.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.classList.add('hidden'); }, 2800);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        if (allowUndo) undoSnapshot = null;
+      }, allowUndo && undoSnapshot ? 8000 : 2800);
     }
 
     function formatDisplayDate(isoDate) {
@@ -2993,8 +3220,14 @@
       showToast(`Built ${plan.label}${wlNote}!`);
     }
 
-    function buildRoundRobinRound(pool, roundIdx, partnerHistory, sitCounts, singlesCounts, teams, teamCounterRef, roundLabel, seeding, maxCourts) {
+    function pairKey_(a, b) {
+      return a < b ? `${a}|${b}` : `${b}|${a}`;
+    }
+
+    function buildRoundRobinRound(pool, roundIdx, partnerHistory, sitCounts, singlesCounts, teams, teamCounterRef, roundLabel, seeding, maxCourts, oppHistory) {
       const sizes = computeCourtSizes(pool.length, maxCourts);
+      const foursCount = sizes.filter(s => s === 4).length;
+      const singlesCount = sizes.filter(s => s === 2).length;
       const activeCount = sizes.reduce((sum, s) => sum + s, 0);
       const sitCount = Math.max(0, pool.length - activeCount);
       const sortedForSit = shuffleArray(pool).sort((a, b) => (sitCounts[a.id] || 0) - (sitCounts[b.id] || 0));
@@ -3002,113 +3235,93 @@
       sittingOut.forEach(p => { sitCounts[p.id] = (sitCounts[p.id] || 0) + 1; });
 
       const sitIds = new Set(sittingOut.map(s => s.id));
-      let remainingActive = pool.filter(p => !sitIds.has(p.id));
-      const matches = [];
-      let courtIdx = 0;
+      const activePlayers = pool.filter(p => !sitIds.has(p.id));
+      const sCounts = singlesCounts || {};
+      const oHist = oppHistory || {};
+      const ratingMap = seeding === 'balanced' ? computeAnalytics().ratings : null;
+      const getRating = (id) => (ratingMap && ratingMap[id] !== undefined) ? ratingMap[id] : DEFAULT_RATING;
+      const hadPartner = (id1, id2) => Boolean(partnerHistory[id1] && partnerHistory[id1].has(id2));
 
-      // If there's a 1v1 court (e.g. 6 or 7 players on 2 courts), pick 2 players with fewest singles rounds so far
-      const hasSinglesCourt = sizes.some(s => s === 2);
-      const singlesCourts = sizes.filter(s => s === 2);
-      const singlesMatches = [];
-      if (hasSinglesCourt) {
-        const sCounts = singlesCounts || {};
-        const sortedForSingles = shuffleArray(remainingActive).sort((a, b) => (sCounts[a.id] || 0) - (sCounts[b.id] || 0));
-        singlesCourts.forEach(() => {
-          if (sortedForSingles.length < 2) return;
-          const p1 = sortedForSingles.shift();
-          const p2 = sortedForSingles.shift();
-          if (singlesCounts) {
-            singlesCounts[p1.id] = (singlesCounts[p1.id] || 0) + 1;
-            singlesCounts[p2.id] = (singlesCounts[p2.id] || 0) + 1;
-          }
-          const left = [{ id: p1.id, name: p1.isGuest ? `${p1.name} (Guest)` : p1.name }];
-          const right = [{ id: p2.id, name: p2.isGuest ? `${p2.name} (Guest)` : p2.name }];
-          const tAId = `rr-t${teamCounterRef.n++}`;
-          const tBId = `rr-t${teamCounterRef.n++}`;
-          teams.push({ id: tAId, name: formatTeamName(left, pool), members: left });
-          teams.push({ id: tBId, name: formatTeamName(right, pool), members: right });
-          singlesMatches.push({
-            teamAId: tAId, teamBId: tBId,
-            scoreA: '', scoreB: '', winnerId: null, isBye: false, isSingles: true
+      // 400-trial cost optimizer: minimizes repeat partners (x10), repeat singles (x6),
+      // repeat opponents (x2), and skill imbalance (x40 when balanced). Never allows 1v2!
+      let bestPlan = null;
+      let bestCost = Infinity;
+      for (let trial = 0; trial < 400; trial++) {
+        const shuffled = shuffleArray(activePlayers);
+        let cost = 0;
+        const candidateMatches = [];
+        let cursor = 0;
+
+        for (let c = 0; c < foursCount; c++) {
+          const p1 = shuffled[cursor++], p2 = shuffled[cursor++], p3 = shuffled[cursor++], p4 = shuffled[cursor++];
+          if (!p1 || !p2 || !p3 || !p4) break;
+          if (hadPartner(p1.id, p2.id)) cost += 10;
+          if (hadPartner(p3.id, p4.id)) cost += 10;
+          [[p1, p3], [p1, p4], [p2, p3], [p2, p4]].forEach(([x, y]) => {
+            cost += (oHist[pairKey_(x.id, y.id)] || 0) * 2;
           });
-        });
-        const singlesIds = new Set();
-        singlesMatches.forEach(sm => {
-          const tA = teams.find(t => t.id === sm.teamAId);
-          const tB = teams.find(t => t.id === sm.teamBId);
-          if (tA) tA.members.forEach(m => singlesIds.add(m.id));
-          if (tB) tB.members.forEach(m => singlesIds.add(m.id));
-        });
-        remainingActive = remainingActive.filter(p => !singlesIds.has(p.id));
-      }
-
-      // Pair remaining active players into 2v2 doubles courts (never 1v2)
-      const active = seeding === 'balanced'
-        ? orderPlayersBySeeding(remainingActive, 'balanced')
-        : shuffleArray(remainingActive);
-
-      const pairs = [];
-      const used = new Set();
-      for (let i = 0; i < active.length; i++) {
-        const p1 = active[i];
-        if (used.has(p1.id)) continue;
-        let partnerIdx = -1;
-        if (seeding === 'balanced') {
-          for (let j = active.length - 1; j > i; j--) {
-            if (!used.has(active[j].id) && !(partnerHistory[p1.id]?.has(active[j].id))) {
-              partnerIdx = j; break;
-            }
+          if (ratingMap) {
+            cost += Math.abs((getRating(p1.id) + getRating(p2.id)) - (getRating(p3.id) + getRating(p4.id))) * 40;
           }
-          if (partnerIdx === -1) {
-            for (let j = active.length - 1; j > i; j--) {
-              if (!used.has(active[j].id)) { partnerIdx = j; break; }
-            }
-          }
-        } else {
-          for (let j = i + 1; j < active.length; j++) {
-            if (!used.has(active[j].id) && !(partnerHistory[p1.id]?.has(active[j].id))) {
-              partnerIdx = j; break;
-            }
-          }
-          if (partnerIdx === -1) {
-            for (let j = i + 1; j < active.length; j++) {
-              if (!used.has(active[j].id)) { partnerIdx = j; break; }
-            }
-          }
+          candidateMatches.push({ isSingles: false, left: [p1, p2], right: [p3, p4] });
         }
-        if (partnerIdx !== -1) {
-          const p2 = active[partnerIdx];
-          used.add(p1.id); used.add(p2.id);
-          if (!partnerHistory[p1.id]) partnerHistory[p1.id] = new Set();
-          if (!partnerHistory[p2.id]) partnerHistory[p2.id] = new Set();
-          partnerHistory[p1.id].add(p2.id); partnerHistory[p2.id].add(p1.id);
-          pairs.push([p1, p2]);
+
+        for (let s = 0; s < singlesCount; s++) {
+          const x = shuffled[cursor++], y = shuffled[cursor++];
+          if (!x || !y) break;
+          cost += ((sCounts[x.id] || 0) + (sCounts[y.id] || 0)) * 6;
+          cost += (oHist[pairKey_(x.id, y.id)] || 0) * 2;
+          if (ratingMap) {
+            cost += Math.abs(getRating(x.id) - getRating(y.id)) * 40;
+          }
+          candidateMatches.push({ isSingles: true, left: [x], right: [y] });
+        }
+
+        if (cost < bestCost) {
+          bestCost = cost;
+          bestPlan = candidateMatches;
+          if (cost === 0) break;
         }
       }
 
-      for (let c = 0; c < pairs.length; c += 2) {
-        if (!pairs[c + 1]) break;
-        const leftPair = pairs[c].map(p => ({ id: p.id, name: p.isGuest ? `${p.name} (Guest)` : p.name }));
-        const rightPair = pairs[c + 1].map(p => ({ id: p.id, name: p.isGuest ? `${p.name} (Guest)` : p.name }));
+      const hasSinglesCourt = singlesCount > 0;
+      const matches = [];
+      (bestPlan || []).forEach((cm, courtIdx) => {
+        const leftMem = cm.left.map(p => ({ id: p.id, name: p.isGuest ? `${p.name} (Guest)` : p.name }));
+        const rightMem = cm.right.map(p => ({ id: p.id, name: p.isGuest ? `${p.name} (Guest)` : p.name }));
         const tAId = `rr-t${teamCounterRef.n++}`;
         const tBId = `rr-t${teamCounterRef.n++}`;
-        teams.push({ id: tAId, name: formatTeamName(leftPair, pool), members: leftPair });
-        teams.push({ id: tBId, name: formatTeamName(rightPair, pool), members: rightPair });
+        teams.push({ id: tAId, name: formatTeamName(leftMem, pool), members: leftMem });
+        teams.push({ id: tBId, name: formatTeamName(rightMem, pool), members: rightMem });
+
+        if (!cm.isSingles) {
+          const [p1, p2] = cm.left;
+          const [p3, p4] = cm.right;
+          if (!partnerHistory[p1.id]) partnerHistory[p1.id] = new Set();
+          if (!partnerHistory[p2.id]) partnerHistory[p2.id] = new Set();
+          if (!partnerHistory[p3.id]) partnerHistory[p3.id] = new Set();
+          if (!partnerHistory[p4.id]) partnerHistory[p4.id] = new Set();
+          partnerHistory[p1.id].add(p2.id); partnerHistory[p2.id].add(p1.id);
+          partnerHistory[p3.id].add(p4.id); partnerHistory[p4.id].add(p3.id);
+        } else if (singlesCounts) {
+          singlesCounts[cm.left[0].id] = (singlesCounts[cm.left[0].id] || 0) + 1;
+          singlesCounts[cm.right[0].id] = (singlesCounts[cm.right[0].id] || 0) + 1;
+        }
+
+        if (oppHistory) {
+          cm.left.forEach(x => cm.right.forEach(y => {
+            const pk = pairKey_(x.id, y.id);
+            oppHistory[pk] = (oppHistory[pk] || 0) + 1;
+          }));
+        }
+
         matches.push({
           id: `rr-r${roundIdx}-m${courtIdx}`,
-          courtLabel: hasSinglesCourt ? `Court ${courtIdx + 1} · 2v2` : `Court ${courtIdx + 1}`,
+          courtLabel: hasSinglesCourt ? `Court ${courtIdx + 1} · ${cm.isSingles ? '1v1' : '2v2'}` : `Court ${courtIdx + 1}`,
           teamAId: tAId, teamBId: tBId,
-          scoreA: '', scoreB: '', winnerId: null, isBye: false
+          scoreA: '', scoreB: '', winnerId: null, isBye: false,
+          isSingles: cm.isSingles
         });
-        courtIdx++;
-      }
-
-      singlesMatches.forEach(sm => {
-        matches.push(Object.assign(sm, {
-          id: `rr-r${roundIdx}-m${courtIdx}`,
-          courtLabel: `Court ${courtIdx + 1} · 1v1`
-        }));
-        courtIdx++;
       });
 
       return {
@@ -3138,11 +3351,13 @@
       const partnerHistory = {};
       const sitCounts = {};
       const singlesCounts = {};
+      const oppHistory = {};
       pool.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; singlesCounts[p.id] = 0; });
 
       for (let r = 0; r < numRounds; r++) {
-        rounds.push(buildRoundRobinRound(pool, r, partnerHistory, sitCounts, singlesCounts, teams, teamCounterRef, '', seeding, maxCourts));
+        rounds.push(buildRoundRobinRound(pool, r, partnerHistory, sitCounts, singlesCounts, teams, teamCounterRef, '', seeding, maxCourts, oppHistory));
       }
+      activeRoundView = 'auto';
 
       state.bracket = {
         createdAt: state.session.date,
@@ -3337,12 +3552,21 @@
       const partnerHistory = {};
       const sitCounts = {};
       const singlesCounts = {};
+      const oppHistory = {};
       pool.forEach(p => { partnerHistory[p.id] = new Set(); sitCounts[p.id] = 0; singlesCounts[p.id] = 0; });
 
-      // Rebuild partner, singles & sit-out history from all existing rounds so nobody gets double-sat
+      // Rebuild partner, singles, opponent & sit-out history from all existing rounds so nobody gets double-sat
       state.bracket.rounds.forEach(rd => {
         const playedIds = new Set();
         rd.matches.forEach(m => {
+          const tA = state.bracket.teams.find(tm => tm.id === m.teamAId);
+          const tB = state.bracket.teams.find(tm => tm.id === m.teamBId);
+          if (tA && tB) {
+            tA.members.forEach(x => tB.members.forEach(y => {
+              const pk = pairKey_(x.id, y.id);
+              oppHistory[pk] = (oppHistory[pk] || 0) + 1;
+            }));
+          }
           [m.teamAId, m.teamBId].forEach(tid => {
             const t = state.bracket.teams.find(tm => tm.id === tid);
             if (!t) return;
@@ -3363,18 +3587,20 @@
         });
       });
 
+      captureUndoSnapshot();
       const nextRoundIdx = state.bracket.rounds.length;
       const teamCounterRef = { n: state.bracket.teams.length + 100 };
-      const newRound = buildRoundRobinRound(pool, nextRoundIdx, partnerHistory, sitCounts, singlesCounts, state.bracket.teams, teamCounterRef, '', seeding, maxCourts);
+      const newRound = buildRoundRobinRound(pool, nextRoundIdx, partnerHistory, sitCounts, singlesCounts, state.bracket.teams, teamCounterRef, '', seeding, maxCourts, oppHistory);
       state.bracket.rounds.push(newRound);
       state.bracket.isRoundRobin = true;
       state.bracket.isCrossover = false;
       state.bracket.isKingOfCourt = false;
       state.bracket.maxCourts = maxCourts;
+      activeRoundView = nextRoundIdx;
       renderAll();
       syncStateToServer('saveState');
       const plan = describeCourtPlan(pool.length, maxCourts);
-      showToast(`Added Round ${nextRoundIdx + 1} (${plan.label}) — existing scores kept!`);
+      showToast(`Added Round ${nextRoundIdx + 1} (${plan.label})`, true);
     }
 
     function rebalanceRoundRobin() {
@@ -3429,6 +3655,7 @@
       }
 
       const { seeding, maxCourts } = getSelectedFormatOptions();
+      captureUndoSnapshot();
       const teamCounterRef = { n: state.bracket.teams.length + 100 };
       const keptRounds = rounds.slice(0, splitIdx);
       const totalRounds = rounds.length;
@@ -3440,10 +3667,11 @@
       state.bracket.rounds = keptRounds;
       state.bracket.isKingOfCourt = false;
       state.bracket.maxCourts = maxCourts;
+      activeRoundView = splitIdx;
       renderAll();
       syncStateToServer('saveState');
       const plan = describeCourtPlan(pool.length, maxCourts);
-      showToast(`Rebalanced ${totalRounds - splitIdx} round${totalRounds - splitIdx === 1 ? '' : 's'} (${plan.label})!`);
+      showToast(`Rebalanced ${totalRounds - splitIdx} round${totalRounds - splitIdx === 1 ? '' : 's'} (${plan.label})!`, true);
     }
 
     function computeRoundRobinStandings() {
@@ -3788,7 +4016,112 @@
       renderRollCall();
       renderBracketView();
       renderLeaderboardView();
+      renderCrewView();
       if (!skipLocalSave) saveLocalState();
+    }
+
+    function getInitials(name) {
+      return String(name || '')
+        .replace(/\(.*?\)/g, '')
+        .trim()
+        .split(/\s+/)
+        .map(w => w[0] || '')
+        .join('')
+        .slice(0, 2)
+        .toUpperCase() || '?';
+    }
+
+    function renderCrewView() {
+      const container = document.getElementById('crewViewContent');
+      if (!container) return;
+
+      if (hasOrganizerPin && !pinUnlocked) {
+        container.innerHTML = `
+          <section class="glass-panel rounded-2xl p-6 sm:p-8 text-center space-y-4 max-w-md mx-auto">
+            <div class="w-16 h-16 rounded-2xl glass-recessed flex items-center justify-center text-3xl mx-auto">🔒</div>
+            <div>
+              <h2 class="t-ink font-display text-3xl font-extrabold uppercase tracking-wide text-white">Organizer Tools</h2>
+              <p class="t-muted text-xs text-slate-400 mt-1">Enter your PIN to edit sessions, manage the roster, view phone numbers, or start a new week.</p>
+            </div>
+            <button type="button" data-crew-act="unlock" class="lime-btn w-full py-3 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer min-h-[46px]">
+              Unlock with PIN
+            </button>
+            <p class="t-muted text-[11px] text-slate-400">Players can still RSVP, score courts, and view stats without a PIN.</p>
+          </section>`;
+        return;
+      }
+
+      const { confirmed, waitlist } = getConfirmedAndWaitlist();
+      const undecidedCount = state.players.filter(p => p.status === 'undecided').length;
+      const outCount = state.players.filter(p => p.status === 'not_going').length;
+      const sortedPlayers = state.players.slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+
+      container.innerHTML = `
+        <div class="duo-grid duo-grid-split">
+          <div class="space-y-4">
+            <section class="glass-panel rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="t-ink font-display text-2xl font-extrabold uppercase tracking-wide text-white">Session</h2>
+                ${hasOrganizerPin ? `<button type="button" data-crew-act="lock" class="surface-chip px-3 py-1.5 rounded-lg text-[11px] font-extrabold border cursor-pointer">🔒 Lock</button>` : ''}
+              </div>
+              <div class="glass-recessed rounded-xl p-3.5 text-xs space-y-1">
+                <div class="t-ink font-extrabold text-sm">${escapeHtml(formatDisplayDate(state.session.date))} · ${escapeHtml(state.session.time)}</div>
+                <div class="t-muted">📍 ${escapeHtml(state.session.locationName)}${state.session.maxPlayers ? ` · Cap ${state.session.maxPlayers}` : ''}</div>
+                ${state.session.matchNote ? `<div class="t-muted">📝 ${escapeHtml(state.session.matchNote)}</div>` : ''}
+                ${state.session.hangoutSpot ? `<div class="t-muted">🍻 ${escapeHtml(state.session.hangoutSpot)}</div>` : ''}
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-crew-act="edit-week" class="lime-btn py-2.5 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer min-h-[42px]">📅 Edit Session</button>
+                <button type="button" data-crew-act="new-week" class="surface-chip py-2.5 rounded-xl text-xs font-extrabold border cursor-pointer min-h-[42px]">📆 New Week (+7d)</button>
+              </div>
+            </section>
+
+            <section class="glass-panel rounded-2xl p-5 space-y-3">
+              <h2 class="t-ink font-display text-2xl font-extrabold uppercase tracking-wide text-white">Messages &amp; Sharing</h2>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-crew-act="copy-roll" class="surface-chip py-2.5 px-3 rounded-xl text-xs font-bold border text-left cursor-pointer min-h-[42px]">📋 Roll Call (${confirmed.length})</button>
+                <button type="button" data-crew-act="nudge" class="surface-chip py-2.5 px-3 rounded-xl text-xs font-bold border text-left cursor-pointer min-h-[42px]">📣 Nudge (${undecidedCount})</button>
+                <button type="button" data-crew-act="sub" class="surface-chip py-2.5 px-3 rounded-xl text-xs font-bold border text-left cursor-pointer min-h-[42px]">🙋 Need a Sub</button>
+                <button type="button" data-crew-act="qr" class="surface-chip py-2.5 px-3 rounded-xl text-xs font-bold border text-left cursor-pointer min-h-[42px]">📲 QR Join</button>
+              </div>
+            </section>
+
+            <section class="glass-panel rounded-2xl p-5 space-y-2.5">
+              <h2 class="t-ink font-display text-2xl font-extrabold uppercase tracking-wide text-white">Settings</h2>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-crew-act="pods" class="surface-chip py-2.5 px-3 rounded-xl text-xs font-bold border text-left cursor-pointer min-h-[42px]">👥 Pod: ${escapeHtml(ACTIVE_POD === 'default' ? 'Main' : ACTIVE_POD)}</button>
+                <button type="button" data-crew-act="pin" class="surface-chip py-2.5 px-3 rounded-xl text-xs font-bold border text-left cursor-pointer min-h-[42px]">🔐 ${hasOrganizerPin ? 'Change PIN' : 'Set PIN'}</button>
+              </div>
+            </section>
+          </div>
+
+          <section class="glass-panel rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="t-ink font-display text-2xl font-extrabold uppercase tracking-wide text-white">Roster (${state.players.length})</h2>
+                <p class="t-muted text-[11px] text-slate-400">${confirmed.length} in${waitlist.length ? ` · ${waitlist.length} waitlist` : ''} · ${outCount} out · ${undecidedCount} no reply</p>
+              </div>
+              <button type="button" data-crew-act="add-player" class="lime-btn px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer min-h-[38px]">+ Add</button>
+            </div>
+            <div class="divide-y divide-slate-800/60 divide-theme">
+              ${sortedPlayers.map(p => `
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="avatar-dot ${p.status === 'going' ? 'status-badge-in' : p.status === 'not_going' ? 'status-badge-out' : 'status-badge-nr'}">${escapeHtml(getInitials(p.name))}</span>
+                    <div class="min-w-0">
+                      <div class="t-ink text-sm font-extrabold truncate">${escapeHtml(p.name)}${p.isGuest ? ' <span class="text-[10px] opacity-65 font-bold">(G)</span>' : ''}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-crew-status="going" data-id="${escapeHtml(p.id)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black min-h-[32px] cursor-pointer ${p.status === 'going' ? 'lime-btn' : 'surface-chip'}">In</button>
+                    <button type="button" data-crew-status="not_going" data-id="${escapeHtml(p.id)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black min-h-[32px] cursor-pointer ${p.status === 'not_going' ? 'bg-red-500 text-white' : 'surface-chip'}">Out</button>
+                    <button type="button" data-crew-status="undecided" data-id="${escapeHtml(p.id)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black min-h-[32px] cursor-pointer ${p.status === 'undecided' ? 'bg-amber-500 text-[#0B0F14]' : 'surface-chip'}">?</button>
+                    <button type="button" data-crew-edit="${escapeHtml(p.id)}" aria-label="Edit ${escapeHtml(p.name)}" class="surface-chip w-8 h-8 rounded-lg text-xs cursor-pointer">✎</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </section>
+        </div>`;
     }
 
     function renderHeaderAndHero() {
@@ -3901,7 +4234,8 @@
       const tabs = [
         { id: 'clubhouse', btn: 'tabClubhouse', view: 'viewClubhouse' },
         { id: 'bracket', btn: 'tabBracket', view: 'viewBracket' },
-        { id: 'leaderboard', btn: 'tabLeaderboard', view: 'viewLeaderboard' }
+        { id: 'leaderboard', btn: 'tabLeaderboard', view: 'viewLeaderboard' },
+        { id: 'crew', btn: 'tabCrew', view: 'viewCrew' }
       ];
       const goingCount = state.players.filter(p => p.status === 'going').length;
       document.getElementById('bracketTabBadge').textContent = `${goingCount} in`;
@@ -3947,8 +4281,17 @@
       const regulars = state.players.filter(p => !p.isGuest).slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
       const current = localPrefs.selectedPlayerId;
 
-      select.innerHTML = '<option value="">Choose your name...</option>' +
+      select.innerHTML = '<option value="">Or choose from list...</option>' +
         regulars.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+
+      const pillsEl = document.getElementById('playerPickPills');
+      if (pillsEl) {
+        pillsEl.innerHTML = regulars.map(p => `
+          <button type="button" data-pick-me="${escapeHtml(p.id)}"
+            class="surface-chip px-3 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer active:scale-95 min-h-[38px] ${p.id === current ? 'lime-btn' : ''}">
+            ${escapeHtml(p.name)}
+          </button>`).join('');
+      }
 
       const activePlayer = regulars.find(p => p.id === current);
       const bar = document.getElementById('rememberedPlayerBar');
@@ -4085,14 +4428,23 @@
           </div>
         </div>` : '';
 
+      const isMe = p.id === localPrefs.selectedPlayerId;
+      const avClass = wlPos
+        ? 'bg-amber-500/25 text-amber-300'
+        : p.status === 'going'
+        ? 'status-badge-in'
+        : p.status === 'not_going'
+        ? 'status-badge-out'
+        : 'status-badge-nr';
       return `
-        <div id="card-${escapeHtml(p.id)}" class="${group.cardClass} border rounded-xl p-3 transition shadow-sm">
+        <div id="card-${escapeHtml(p.id)}" class="${group.cardClass} ${isMe ? 'my-court-highlight' : ''} border rounded-xl p-3 transition shadow-sm">
           <div class="flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
-              ${getStatusBadgeSvg(p.status)}
+              <span class="avatar-dot ${avClass} border" aria-hidden="true">${escapeHtml(getInitials(p.name))}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="t-ink font-extrabold text-sm text-white truncate">${escapeHtml(p.name)}</span>
+                  ${isMe ? '<span class="lime-btn text-[9px] font-black uppercase px-1.5 py-0.5 rounded">YOU</span>' : ''}
                   ${statusChip}
                   ${p.isGuest ? '<span class="surface-chip text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Guest</span>' : ''}
                 </div>
@@ -4155,7 +4507,7 @@
           const diffCls = diff > 0 ? 't-accent text-[#C4F042]' : (diff < 0 ? 'text-red-400' : 't-muted text-slate-400');
           const rankBadge = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}`));
           return `
-            <tr class="hover:bg-black/[0.03]">
+            <tr class="hover:bg-black/[0.03] ${s.id === localPrefs.selectedPlayerId ? 'my-row-highlight' : ''}">
               <td class="py-2.5 pr-3 font-black">${rankBadge}</td>
               <td class="t-ink py-2.5 pr-3 font-extrabold text-white">${escapeHtml(s.name)}</td>
               <td class="t-ink py-2.5 px-2 text-center font-bold text-slate-200">${s.wins}-${s.losses}</td>
@@ -4187,8 +4539,12 @@
         champBanner.classList.remove('flex');
       }
 
+      const nextBanner = document.getElementById('nextGameBanner');
+      const roundTabsBar = document.getElementById('roundTabsBar');
       const content = document.getElementById('bracketContent');
       if (!hasBracket) {
+        if (nextBanner) nextBanner.classList.add('hidden');
+        if (roundTabsBar) { roundTabsBar.classList.add('hidden'); roundTabsBar.classList.remove('flex'); }
         content.innerHTML = `
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             <button type="button" data-quick-start="random"
@@ -4214,7 +4570,92 @@
       }
 
       const { teams, rounds } = state.bracket;
-      content.innerHTML = rounds.map((round, rIdx) => {
+      const isRoundDone = (rd) => rd.matches.filter(m => !m.isBye).every(m => Boolean(m.winnerId));
+
+      // Resolve activeRoundView ('auto' jumps to first incomplete round)
+      const firstOpenIdx = rounds.findIndex(rd => !isRoundDone(rd));
+      let displayMode = activeRoundView;
+      if (displayMode === 'auto') {
+        displayMode = firstOpenIdx !== -1 ? firstOpenIdx : rounds.length - 1;
+      } else if (typeof displayMode === 'number' && (displayMode < 0 || displayMode >= rounds.length)) {
+        displayMode = rounds.length - 1;
+      }
+
+      // Personalized "Your Next Game" banner
+      const meId = localPrefs.selectedPlayerId;
+      if (nextBanner) {
+        let showNext = false;
+        if (meId) {
+          const allParticipants = new Set();
+          teams.forEach(t => t.members.forEach(m => allParticipants.add(m.id)));
+          if (allParticipants.has(meId)) {
+            showNext = true;
+            if (firstOpenIdx === -1) {
+              document.getElementById('nextGameIcon').textContent = '🏆';
+              document.getElementById('nextGameTitle').textContent = 'All rounds finished!';
+              document.getElementById('nextGameDetail').textContent = state.bracket.championSaved ? 'Game saved to Season Stats.' : 'Tap Save Game & Update Stats below.';
+            } else {
+              const rd = rounds[firstOpenIdx];
+              const myMatch = rd.matches.find(m => {
+                if (m.isBye) return false;
+                const tA = teams.find(t => t.id === m.teamAId);
+                const tB = teams.find(t => t.id === m.teamBId);
+                return (tA && tA.members.some(mem => mem.id === meId)) || (tB && tB.members.some(mem => mem.id === meId));
+              });
+              const nextSitIdx = rounds.findIndex((x, i) => i > firstOpenIdx && Array.isArray(x.byes) && x.byes.some(b => String(b).replace(/\s*\(Guest\)\s*$/i, '').trim().toLowerCase() === (state.players.find(p => p.id === meId)?.name || '').trim().toLowerCase()));
+              if (!myMatch) {
+                document.getElementById('nextGameIcon').textContent = '⏱';
+                document.getElementById('nextGameTitle').textContent = `You sit out Round ${firstOpenIdx + 1}`;
+                document.getElementById('nextGameDetail').textContent = firstOpenIdx + 2 <= rounds.length ? `Back on court in Round ${firstOpenIdx + 2}` : 'Last round of the day';
+              } else {
+                const tA = teams.find(t => t.id === myMatch.teamAId);
+                const tB = teams.find(t => t.id === myMatch.teamBId);
+                const onA = tA && tA.members.some(mem => mem.id === meId);
+                const myTeam = onA ? tA : tB;
+                const oppTeam = onA ? tB : tA;
+                const partnerNames = (myTeam?.members || []).filter(mem => mem.id !== meId).map(mem => mem.name);
+                const oppNames = (oppTeam?.members || []).map(mem => mem.name);
+                document.getElementById('nextGameIcon').textContent = '🎾';
+                document.getElementById('nextGameTitle').textContent = `Round ${firstOpenIdx + 1} · ${myMatch.courtLabel}`;
+                document.getElementById('nextGameDetail').textContent = `${partnerNames.length ? `With ${partnerNames.join(' & ')} ` : 'Singles '}vs ${oppNames.length ? oppNames.join(' & ') : 'TBD'}${nextSitIdx > -1 ? ` · Sit out R${nextSitIdx + 1}` : ''}`;
+              }
+            }
+          }
+        }
+        nextBanner.classList.toggle('hidden', !showNext);
+      }
+
+      // Single-round pill tabs (+ All + Add)
+      if (roundTabsBar) {
+        if (rounds.length > 1 || state.bracket.isRoundRobin) {
+          roundTabsBar.classList.remove('hidden');
+          roundTabsBar.classList.add('flex');
+          const pills = rounds.map((rd, idx) => {
+            const done = isRoundDone(rd);
+            const active = displayMode === idx;
+            return `<button type="button" data-select-round="${idx}" aria-pressed="${active}"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer min-h-[38px] ${active ? 'lime-btn border-transparent' : 'surface-chip'}">
+              ${done ? '<span class="w-2 h-2 rounded-full bg-emerald-400"></span>' : ''}
+              <span>R${idx + 1}</span>
+            </button>`;
+          }).join('');
+          const allActive = displayMode === 'all';
+          const canAdd = state.bracket.isRoundRobin || !state.bracket.isCrossover;
+          roundTabsBar.innerHTML = pills +
+            `<button type="button" data-select-round="all" aria-pressed="${allActive}"
+              class="shrink-0 px-3.5 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer min-h-[38px] ${allActive ? 'lime-btn border-transparent' : 'surface-chip'}">All</button>` +
+            (canAdd ? `<button type="button" data-select-round="add" class="shrink-0 px-3 py-2 rounded-full text-xs font-extrabold border border-emerald-400/40 text-emerald-400 bg-emerald-500/10 cursor-pointer min-h-[38px]">+ Round</button>` : '');
+        } else {
+          roundTabsBar.classList.add('hidden');
+          roundTabsBar.classList.remove('flex');
+        }
+      }
+
+      const shownRounds = displayMode === 'all'
+        ? rounds.map((rd, rIdx) => ({ rd, rIdx }))
+        : [{ rd: rounds[displayMode], rIdx: displayMode }].filter(x => x.rd);
+
+      content.innerHTML = shownRounds.map(({ rd: round, rIdx }) => {
         const visibleMatches = round.matches.filter(m => !m.isBye);
         const byeText = round.byes?.length
           ? `<span class="status-badge-nr text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">Sitting Out: ${escapeHtml(round.byes.join(', '))}</span>`
@@ -4242,6 +4683,8 @@
       const isGold = match.medalTier === 'gold' || /gold/i.test(match.courtLabel || '');
       const isSilver = match.medalTier === 'silver' || /silver/i.test(match.courtLabel || '');
 
+      const meId = localPrefs.selectedPlayerId;
+      const isMyCourt = Boolean(meId && ((teamA && teamA.members.some(m => m.id === meId)) || (teamB && teamB.members.some(m => m.id === meId))));
       const cardShellClass = isGold ? 'gold-card' : isSilver ? 'silver-card' : 'glass-panel';
       const headerAccent = isGold ? 't-gold text-[#F5C542]' : isSilver ? 't-ink text-slate-200' : 't-ink text-white';
 
@@ -4273,18 +4716,25 @@
             <div class="flex items-center justify-between gap-2">
               <span class="text-[10px] font-black uppercase tracking-widest ${isWinner ? 't-accent text-emerald-400' : 't-muted text-slate-400'}">${sideLabel}</span>
               ${canSelect ? `
-                <input type="text" inputmode="numeric" maxlength="3" placeholder="0" aria-label="${escapeHtml(team.name)} score"
-                  data-action="match-score" data-round="${rIdx}" data-match="${mIdx}" data-slot="${slotKey}"
-                  value="${escapeHtml(scoreVal)}"
-                  class="w-16 h-10 text-center rounded-lg border-2 font-display text-2xl font-extrabold tabular-nums focus:outline-none ${isWinner ? 'lime-btn border-transparent' : 'score-input-idle bg-[#18212C] text-white border-slate-600'}" />
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" data-action="step-score" data-round="${rIdx}" data-match="${mIdx}" data-slot="${slotKey}" data-delta="-1" aria-label="Minus 1"
+                    class="surface-chip w-8 h-9 rounded-lg border font-black text-base flex items-center justify-center cursor-pointer active:scale-95">−</button>
+                  <input type="text" inputmode="numeric" maxlength="3" placeholder="0" aria-label="${escapeHtml(team.name)} score"
+                    data-action="match-score" data-round="${rIdx}" data-match="${mIdx}" data-slot="${slotKey}"
+                    value="${escapeHtml(scoreVal)}"
+                    class="w-12 h-9 text-center rounded-lg border-2 font-display text-xl font-extrabold tabular-nums focus:outline-none ${isWinner ? 'lime-btn border-transparent' : 'score-input-idle bg-[#18212C] text-white border-slate-600'}" />
+                  <button type="button" data-action="step-score" data-round="${rIdx}" data-match="${mIdx}" data-slot="${slotKey}" data-delta="1" aria-label="Plus 1"
+                    class="surface-chip w-8 h-9 rounded-lg border font-black text-base flex items-center justify-center cursor-pointer active:scale-95">+</button>
+                </div>
               ` : ''}
             </div>
 
             ${renderTeamSelect(slotKey, currentTeamId)}
 
             <div class="space-y-1.5 min-w-0">
-              <input type="text" data-action="rename-team" data-team-id="${escapeHtml(team.id)}" aria-label="Team name for ${escapeHtml(team.name)}" value="${escapeHtml(team.name)}"
-                class="t-ink w-full font-display text-xl font-extrabold tracking-wide bg-transparent border-b border-transparent focus:border-current focus:outline-none text-white truncate" />
+              ${bracketEditMode
+                ? `<input type="text" data-action="rename-team" data-team-id="${escapeHtml(team.id)}" aria-label="Team name for ${escapeHtml(team.name)}" value="${escapeHtml(team.name)}" class="t-ink w-full font-display text-xl font-extrabold tracking-wide bg-transparent border-b border-current focus:outline-none text-white truncate" />`
+                : `<button type="button" data-action="open-scorekeeper" data-round="${rIdx}" data-match="${mIdx}" class="t-ink w-full text-left font-display text-xl font-extrabold tracking-wide text-white truncate cursor-pointer hover:opacity-80" title="Tap for live scorekeeper">${escapeHtml(team.name)}</button>`}
               <div class="flex flex-wrap gap-1.5">
                 ${team.members.map(m => `
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isWinner ? 'lime-btn' : 'member-chip-idle bg-slate-800 text-slate-200 border border-slate-700'}">
@@ -4304,7 +4754,7 @@
 
       const targetPts = Number(state.bracket?.targetScore) || 11;
       return `
-        <div class="${cardShellClass} rounded-2xl p-3.5 sm:p-4 space-y-3 overflow-hidden">
+        <div class="${cardShellClass} ${isMyCourt ? 'my-court-highlight' : ''} rounded-2xl p-3.5 sm:p-4 space-y-3 overflow-hidden">
           <div class="flex items-center justify-between gap-2 px-0.5">
             <div class="flex items-center gap-2 min-w-0">
               <span class="font-display text-xl font-extrabold uppercase tracking-wider truncate ${headerAccent}">${escapeHtml(match.courtLabel)}</span>
@@ -4633,6 +5083,71 @@
     document.getElementById('tabClubhouse').addEventListener('click', () => { localPrefs.activeTab = 'clubhouse'; saveLocalPrefs(); renderTabs(); });
     document.getElementById('tabBracket').addEventListener('click', () => { localPrefs.activeTab = 'bracket'; saveLocalPrefs(); renderTabs(); });
     document.getElementById('tabLeaderboard').addEventListener('click', () => { localPrefs.activeTab = 'leaderboard'; saveLocalPrefs(); renderTabs(); });
+    document.getElementById('tabCrew').addEventListener('click', () => { localPrefs.activeTab = 'crew'; saveLocalPrefs(); renderTabs(); renderCrewView(); });
+
+    // One-tap pill name picker ("Who are you?")
+    document.getElementById('playerPickPills').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pick-me]');
+      if (!btn) return;
+      localPrefs.selectedPlayerId = btn.getAttribute('data-pick-me');
+      saveLocalPrefs();
+      switchingPlayer = false;
+      playSound('click');
+      renderAll(true);
+    });
+
+    // Single-round pill tabs (+ All + Add Round)
+    document.getElementById('roundTabsBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-select-round]');
+      if (!btn) return;
+      const v = btn.getAttribute('data-select-round');
+      if (v === 'add') {
+        appendNextRotatingRound();
+        return;
+      }
+      activeRoundView = v === 'all' ? 'all' : Number(v);
+      playSound('click');
+      renderBracketView();
+    });
+
+    // Crew / Organizer Tab delegated actions
+    document.getElementById('crewViewContent').addEventListener('click', (e) => {
+      const actBtn = e.target.closest('button[data-crew-act]');
+      if (actBtn) {
+        const act = actBtn.getAttribute('data-crew-act');
+        if (act === 'unlock') requireOrganizerAuth(() => renderCrewView());
+        else if (act === 'lock') document.getElementById('btnLockOrganizer').click();
+        else if (act === 'edit-week') requireOrganizerAuth(openEditWeekModal);
+        else if (act === 'new-week') document.getElementById('btnOpenNewWeek').click();
+        else if (act === 'copy-roll') document.getElementById('btnCopySummary').click();
+        else if (act === 'nudge') document.getElementById('btnNudgeHoldouts').click();
+        else if (act === 'sub') document.getElementById('btnNeedSub').click();
+        else if (act === 'qr') openQrShareModal();
+        else if (act === 'pods') openPodsModal();
+        else if (act === 'pin') document.getElementById('btnOpenPinSettings').click();
+        else if (act === 'add-player') openAddPlayerModal('regular');
+        return;
+      }
+      const stBtn = e.target.closest('button[data-crew-status]');
+      if (stBtn) {
+        const pid = stBtn.getAttribute('data-id');
+        const st = stBtn.getAttribute('data-crew-status');
+        requireOrganizerAuth(() => {
+          const p = state.players.find(pl => pl.id === pid);
+          if (!p) return;
+          p.status = st;
+          p.statusChangedAt = new Date().toISOString();
+          renderAll();
+          syncStateToServer('updateRsvp', { playerId: p.id, status: st });
+        });
+        return;
+      }
+      const edBtn = e.target.closest('button[data-crew-edit]');
+      if (edBtn) {
+        const pid = edBtn.getAttribute('data-crew-edit');
+        requireOrganizerAuth(() => openEditPlayerModal(pid));
+      }
+    });
 
     document.getElementById('btnSwitchPlayer').addEventListener('click', () => {
       switchingPlayer = true;
@@ -4705,14 +5220,13 @@
         requireOrganizerAuth(() => openEditPlayerModal(id));
       } else if (action === 'remove') {
         requireOrganizerAuth(() => {
+          captureUndoSnapshot();
           const guestCount = state.players.filter(p => p.hostId === id).length;
-          const guestNote = guestCount > 0 ? ` and their ${guestCount} guest${guestCount > 1 ? 's' : ''}` : '';
-          if (!confirm(`Remove ${player.name}${guestNote} from the roster? Their season stats entry will also be removed.`)) return;
           state.players = state.players.filter(p => p.id !== id && p.hostId !== id);
           if (localPrefs.selectedPlayerId === id) { localPrefs.selectedPlayerId = ''; saveLocalPrefs(); }
           renderAll();
           syncStateToServer('saveState');
-          showToast(`Removed ${player.name} from the roster.`);
+          showToast(`Removed ${player.name}${guestCount ? ` + ${guestCount} guest${guestCount > 1 ? 's' : ''}` : ''}.`, true);
         });
       }
     });
@@ -4724,6 +5238,38 @@
         if (mode === 'random') requireOrganizerAuth(generateBracket);
         else if (mode === 'rr') requireOrganizerAuth(generateRoundRobin);
         else if (mode === 'manual') openManualBracketModal(false);
+        return;
+      }
+      const stepBtn = e.target.closest('button[data-action="step-score"]');
+      if (stepBtn && state.bracket) {
+        const rIdx = Number(stepBtn.getAttribute('data-round'));
+        const mIdx = Number(stepBtn.getAttribute('data-match'));
+        const slot = stepBtn.getAttribute('data-slot');
+        const delta = Number(stepBtn.getAttribute('data-delta')) || 0;
+        const match = state.bracket.rounds[rIdx]?.matches[mIdx];
+        if (!match) return;
+        const cur = parseInt(slot === 'A' ? match.scoreA : match.scoreB, 10) || 0;
+        const next = Math.max(0, Math.min(99, cur + delta));
+        if (slot === 'A') match.scoreA = String(next);
+        else match.scoreB = String(next);
+        const sA = parseInt(match.scoreA, 10) || 0;
+        const sB = parseInt(match.scoreB, 10) || 0;
+        const target = Number(state.bracket.targetScore) || 11;
+        // Auto-finalize when a side reaches target (win by 2)
+        if (delta > 0 && Math.max(sA, sB) >= target && Math.abs(sA - sB) >= 2 && match.teamAId && match.teamBId) {
+          const winId = sA > sB ? match.teamAId : match.teamBId;
+          if (match.winnerId !== winId) {
+            selectMatchWinner(rIdx, mIdx, winId);
+            showToast(`Final! ${Math.max(sA, sB)}–${Math.min(sA, sB)} — winner advanced.`);
+            return;
+          }
+        }
+        playSound(delta > 0 ? 'score' : 'click');
+        if (state.bracket.isCrossover) seedCrossoverFinals();
+        renderBracketView();
+        saveLocalState();
+        if (scoreSyncTimer) clearTimeout(scoreSyncTimer);
+        scoreSyncTimer = setTimeout(() => syncStateToServer('saveState'), 900);
         return;
       }
       const skBtn = e.target.closest('button[data-action="open-scorekeeper"]');
@@ -4819,14 +5365,15 @@
 
     document.getElementById('btnResetBracket').addEventListener('click', () => {
       requireOrganizerAuth(() => {
-        if (state.bracket && !confirm('Clear the active bracket and all entered scores? Season Stats and Past Champions will be kept.')) return;
         if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
+        captureUndoSnapshot();
         state.bracket = null;
         bracketEditMode = false;
+        activeRoundView = 'auto';
         renderAll();
         syncStateToServer('saveState');
         playSound('reset');
-        showToast('Bracket cleared.');
+        showToast('Game discarded.', true);
       });
     });
 
@@ -5253,6 +5800,7 @@
     });
 
     document.getElementById('btnConfirmNewWeek').addEventListener('click', () => {
+      captureUndoSnapshot();
       const advanceDate = document.getElementById('chkAdvanceDate').checked;
       if (advanceDate) state.session.date = addDaysToIso(state.session.date, 7);
       const resetStatus = document.getElementById('chkResetStatus').checked;
@@ -5261,12 +5809,12 @@
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
       if (clearGuests) state.players = state.players.filter(p => !p.isGuest);
       state.players.forEach(p => { if (resetStatus && !p.isGuest) p.status = 'undecided'; });
-      if (clearBracket) state.bracket = null;
+      if (clearBracket) { state.bracket = null; activeRoundView = 'auto'; }
       closeModal('modalNewWeek');
       renderAll();
       syncStateToServer('saveState');
       playSound('reset');
-      showToast(advanceDate ? `Rolled over to ${formatDisplayDate(state.session.date)}!` : 'Reset for another game today!');
+      showToast(advanceDate ? `Started ${formatDisplayDate(state.session.date)}!` : 'Reset for another game today!', true);
     });
 
     document.getElementById('btnOpenAddPlayer').addEventListener('click', () => openAddPlayerModal('regular'));
@@ -5278,17 +5826,15 @@
     document.getElementById('btnDeletePlayerModal').addEventListener('click', () => {
       if (!editingPlayerId) return;
       requireOrganizerAuth(() => {
+        captureUndoSnapshot();
         const target = state.players.find(p => p.id === editingPlayerId);
-        const guestCount = state.players.filter(p => p.hostId === editingPlayerId).length;
-        const guestNote = guestCount > 0 ? ` and their ${guestCount} guest${guestCount > 1 ? 's' : ''}` : '';
-        if (!confirm(`Delete ${target ? target.name : 'this player'}${guestNote} from the roster? Their season stats entry will also be removed.`)) return;
         state.players = state.players.filter(p => p.id !== editingPlayerId && p.hostId !== editingPlayerId);
         if (localPrefs.selectedPlayerId === editingPlayerId) { localPrefs.selectedPlayerId = ''; saveLocalPrefs(); }
         editingPlayerId = null;
         closeModal('modalAddPlayer');
         renderAll();
         syncStateToServer('saveState');
-        if (target) showToast(`Deleted ${target.name} from the roster.`);
+        if (target) showToast(`Removed ${target.name}.`, true);
       });
     });
 
@@ -5556,6 +6102,7 @@
       if (!skState || !state.bracket) return;
       const match = state.bracket.rounds[skState.rIdx]?.matches[skState.mIdx];
       if (!match) return;
+      captureUndoSnapshot();
       match.scoreA = String(skState.scoreA);
       match.scoreB = String(skState.scoreB);
       const { rIdx, mIdx, scoreA, scoreB, teamAId, teamBId, target } = skState;
@@ -5563,12 +6110,12 @@
       skState = null;
       if (scoreA !== scoreB && Math.max(scoreA, scoreB) >= target && Math.abs(scoreA - scoreB) >= 2) {
         selectMatchWinner(rIdx, mIdx, scoreA > scoreB ? teamAId : teamBId);
-        showToast('Final score & winner saved!');
+        showToast(`Final ${Math.max(scoreA, scoreB)}–${Math.min(scoreA, scoreB)} saved!`, true);
       } else {
         if (state.bracket.isCrossover) seedCrossoverFinals();
         renderAll();
         syncStateToServer('saveState');
-        showToast('Score applied!');
+        showToast(`Score applied (${scoreA}–${scoreB}).`, true);
       }
     });
 
@@ -5657,7 +6204,7 @@
       const best = analytics.bestStreaks[p.id] || 0;
       const formArr = (analytics.form[p.id] || []).slice(-5);
 
-      const pName = (id) => (state.players.find(pl => pl.id === id)?.name) || 'Guest';
+      const pName = (id) => (state.players.find(pl => pl.id === id)?.name) || 'Former player';
       const pEntries = Object.entries(analytics.partnerStats[p.id] || {}).map(([id, st]) => ({ id, name: pName(id), w: st.w, l: st.l, tot: st.w + st.l, pct: st.w / (st.w + st.l) })).sort((a, b) => b.pct - a.pct || b.w - a.w);
       const bestPartner = pEntries[0];
 

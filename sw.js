@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'dink-ralley-shell-v7';
-const CDN_CACHE = 'dink-ralley-cdn-v7';
+const SHELL_CACHE = 'dink-ralley-shell-v8';
+const CDN_CACHE = 'dink-ralley-cdn-v8';
 const KEEP_CACHES = new Set([SHELL_CACHE, CDN_CACHE]);
 
 const APP_SHELL = [
