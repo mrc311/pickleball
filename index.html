@@ -4570,23 +4570,37 @@
         if (nextBanner) nextBanner.classList.add('hidden');
         if (roundTabsBar) { roundTabsBar.classList.add('hidden'); roundTabsBar.classList.remove('flex'); }
         content.innerHTML = `
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
             <button type="button" data-quick-start="random"
-              class="glass-panel text-left hover:opacity-95 rounded-2xl p-5 transition cursor-pointer space-y-2.5 active:scale-[0.99]">
-              <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-2xl">🎲</div>
-              <div class="t-ink font-display text-2xl font-extrabold uppercase tracking-wide text-white">Random Bracket</div>
+              class="glass-panel text-left hover:opacity-95 rounded-2xl p-3.5 sm:p-4 transition cursor-pointer space-y-1.5 active:scale-[0.99]">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-lg shrink-0">🎲</div>
+                <div class="t-ink font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white leading-tight">Random Bracket</div>
+              </div>
               <p class="t-muted text-xs text-slate-400 leading-relaxed">Auto-shuffles Going players onto courts. With 2 courts, runs a full 3-round crossover into Gold &amp; Silver Finals.</p>
             </button>
             <button type="button" data-quick-start="rr"
-              class="glass-panel text-left hover:opacity-95 rounded-2xl p-5 transition cursor-pointer space-y-2.5 active:scale-[0.99]">
-              <div class="w-11 h-11 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center text-2xl">🔄</div>
-              <div class="t-ink font-display text-2xl font-extrabold uppercase tracking-wide text-white">Round Robin</div>
+              class="glass-panel text-left hover:opacity-95 rounded-2xl p-3.5 sm:p-4 transition cursor-pointer space-y-1.5 active:scale-[0.99]">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center text-lg shrink-0">🔄</div>
+                <div class="t-ink font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white leading-tight">Round Robin</div>
+              </div>
               <p class="t-muted text-xs text-slate-400 leading-relaxed">Best for odd numbers (5, 6, 7, 9+). Generates 4 rotating-partner rounds with fair sit-outs and live standings.</p>
             </button>
+            <button type="button" data-quick-start="king"
+              class="glass-panel text-left hover:opacity-95 rounded-2xl p-3.5 sm:p-4 transition cursor-pointer space-y-1.5 active:scale-[0.99]">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center text-lg shrink-0">👑</div>
+                <div class="t-ink font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white leading-tight">King of Court</div>
+              </div>
+              <p class="t-muted text-xs text-slate-400 leading-relaxed">Winners move up toward Court 1, losers move down, and partners split each round. With singles courts (3, 6, 7+), switches to a rotating ladder so nobody ever plays 1v2.</p>
+            </button>
             <button type="button" data-quick-start="manual"
-              class="glass-panel text-left hover:opacity-95 rounded-2xl p-5 transition cursor-pointer space-y-2.5 active:scale-[0.99]">
-              <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-2xl">✏️</div>
-              <div class="t-ink font-display text-2xl font-extrabold uppercase tracking-wide text-white">Manual Bracket</div>
+              class="glass-panel text-left hover:opacity-95 rounded-2xl p-3.5 sm:p-4 transition cursor-pointer space-y-1.5 active:scale-[0.99]">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-lime-500/15 t-accent text-[#C4F042] flex items-center justify-center text-lg shrink-0">✏️</div>
+                <div class="t-ink font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white leading-tight">Manual Bracket</div>
+              </div>
               <p class="t-muted text-xs text-slate-400 leading-relaxed">Pick exact teams and court matchups yourself, or tap Auto-Fill to place remaining players.</p>
             </button>
           </div>`;
@@ -5273,6 +5287,7 @@
         const mode = qs.getAttribute('data-quick-start');
         if (mode === 'random') requireOrganizerAuth(generateBracket);
         else if (mode === 'rr') requireOrganizerAuth(generateRoundRobin);
+        else if (mode === 'king') requireOrganizerAuth(generateKingOfCourt);
         else if (mode === 'manual') openManualBracketModal(false);
         return;
       }
