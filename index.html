@@ -833,36 +833,36 @@
   <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 space-y-3.5">
 
     <!-- Scoreboard Matchday Hero Bar (RSVP tab only) -->
-    <section id="heroMatchday" class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-2.5 relative overflow-hidden">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 flex-wrap min-w-0">
-          <h1 class="t-ink font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white leading-none">
-            Weekly Matchday
-          </h1>
-          <span id="courtReadinessPill" class="t-accent inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#C4F042]/[0.12] text-[#C4F042] border border-[#C4F042]/30 text-[10px] font-extrabold uppercase tracking-wider">
-            <span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>
-            <span>Open RSVP</span>
-          </span>
-          <span id="heroStatsBadge" class="t-muted text-[11px] font-bold text-slate-400 tabular-nums">
-            0 going · 0 sitting out · 0 no response
-          </span>
-        </div>
-
-        <button id="btnAddToCalendar" type="button"
-          class="surface-chip t-accent inline-flex items-center justify-center gap-1 text-xs font-bold px-3 py-1.5 rounded-xl bg-[#1A232D] hover:bg-[#232F3C] text-[#C4F042] border border-[#C4F042]/30 transition cursor-pointer active:scale-[0.97] min-h-[36px] shrink-0">
-          📅 <span>Add to Cal</span>
-        </button>
+    <section id="heroMatchday" class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-2 relative overflow-hidden">
+      <div class="flex items-center gap-2 flex-wrap min-w-0">
+        <h1 class="t-ink font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white leading-none">
+          Weekly Matchday
+        </h1>
+        <span id="courtReadinessPill" class="t-accent inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#C4F042]/[0.12] text-[#C4F042] border border-[#C4F042]/30 text-[10px] font-extrabold uppercase tracking-wider">
+          <span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>
+          <span>Open RSVP</span>
+        </span>
+        <span id="heroStatsBadge" class="t-muted text-[11px] font-bold text-slate-400 tabular-nums">
+          0 going · 0 sitting out · 0 no response
+        </span>
       </div>
 
-      <!-- Session Date & Location Pills -->
+      <!-- Session Date + Add to Cal (one line) & Location Pill -->
       <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-        <button id="btnHeroDate" type="button"
-          class="hero-date-pill inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0E1319] hover:bg-[#19222C] text-slate-100 font-semibold text-xs sm:text-sm border border-slate-700/75 transition cursor-pointer text-left active:scale-[0.99] min-h-[40px]">
-          <svg class="t-accent w-4 h-4 shrink-0 text-[#C4F042]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span id="displayDateTime" class="truncate">Sun, Nov 22, 2026 · 10:00 AM · Eastern time</span>
-        </button>
+        <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
+          <button id="btnHeroDate" type="button"
+            class="hero-date-pill inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0E1319] hover:bg-[#19222C] text-slate-100 font-semibold text-xs sm:text-sm border border-slate-700/75 transition cursor-pointer text-left active:scale-[0.99] min-h-[40px] min-w-0 flex-1 sm:flex-initial">
+            <svg class="t-accent w-4 h-4 shrink-0 text-[#C4F042]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="displayDateTime" class="truncate">Sun, Nov 22, 2026 · 10:00 AM · Eastern time</span>
+          </button>
+
+          <button id="btnAddToCalendar" type="button"
+            class="surface-chip t-accent inline-flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl bg-[#1A232D] hover:bg-[#232F3C] text-[#C4F042] border border-[#C4F042]/30 transition cursor-pointer active:scale-[0.97] min-h-[40px] shrink-0 whitespace-nowrap">
+            📅 <span>Add to Cal</span>
+          </button>
+        </div>
 
         <div class="hero-date-pill inline-flex items-center rounded-xl bg-[#0E1319] border border-slate-700/75 overflow-hidden min-h-[40px]">
           <a id="displayLocationLink" href="https://maps.apple.com/?q=The+Springs" target="_blank" rel="noopener noreferrer"
@@ -1032,41 +1032,37 @@
     </main>
 
     <!-- VIEW 2: Game Day Bracket -->
-    <section id="viewBracket" class="hidden space-y-4 view-animate">
-      <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+    <section id="viewBracket" class="hidden space-y-3.5 view-animate">
+      <div class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="space-y-0.5">
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <h2 class="t-ink font-display text-2xl sm:text-3xl font-extrabold uppercase text-white tracking-wide leading-none">Dynamic Crossover Brackets</h2>
-              <span id="bracketEligibleBadge" class="surface-chip t-accent text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#C4F042]/[0.12] text-[#C4F042] border border-[#C4F042]/30 tabular-nums">
-                0 confirmed going
-              </span>
-            </div>
-            <p class="t-muted text-xs text-slate-400 mt-1">
-              Enter scores and tap the winning side on each court to advance automatically.
-            </p>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="t-ink font-display text-xl sm:text-2xl font-extrabold uppercase text-white tracking-wide leading-none">Dynamic Crossover Brackets</h2>
+            <span id="bracketEligibleBadge" class="surface-chip t-accent text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#C4F042]/[0.12] text-[#C4F042] border border-[#C4F042]/30 tabular-nums">
+              0 confirmed going
+            </span>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="grid grid-cols-4 sm:flex sm:flex-nowrap items-center gap-1.5 sm:gap-2">
           <button id="btnGenerateBracket" type="button"
-            class="lime-btn inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition cursor-pointer active:scale-[0.98] min-h-[42px]">
-            🎲 Bracket
+            class="lime-btn inline-flex items-center justify-center gap-1 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider transition cursor-pointer active:scale-[0.98] min-h-[40px] whitespace-nowrap">
+            <span>🎲</span><span>Bracket</span>
           </button>
           <button id="btnGenerateRoundRobin" type="button"
-            class="surface-chip inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-[#1E2A38] hover:opacity-90 text-white border border-slate-600/70 transition cursor-pointer active:scale-[0.98] min-h-[42px]">
-            🔄 Round Robin
+            class="surface-chip inline-flex items-center justify-center gap-1 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-wider bg-[#1E2A38] hover:opacity-90 text-white border border-slate-600/70 transition cursor-pointer active:scale-[0.98] min-h-[40px] whitespace-nowrap">
+            <span>🔄</span><span class="sm:hidden">RR</span><span class="hidden sm:inline">Round Robin</span>
           </button>
           <button id="btnGenerateKing" type="button"
-            class="surface-chip inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-[#1E2A38] hover:opacity-90 text-amber-300 border border-amber-400/35 transition cursor-pointer active:scale-[0.98] min-h-[42px]">
-            👑 King of Court
+            class="surface-chip inline-flex items-center justify-center gap-1 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-wider bg-[#1E2A38] hover:opacity-90 text-amber-300 border border-amber-400/35 transition cursor-pointer active:scale-[0.98] min-h-[40px] whitespace-nowrap">
+            <span>👑</span><span class="sm:hidden">King</span><span class="hidden sm:inline">King of Court</span>
           </button>
           <button id="btnOpenManualBracket" type="button"
-            class="surface-chip t-accent inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-[#C4F042]/[0.12] hover:opacity-90 text-[#C4F042] border border-[#C4F042]/35 transition cursor-pointer active:scale-[0.98] min-h-[42px]">
-            ✏️ Manual
+            class="surface-chip t-accent inline-flex items-center justify-center gap-1 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold uppercase tracking-wider bg-[#C4F042]/[0.12] hover:opacity-90 text-[#C4F042] border border-[#C4F042]/35 transition cursor-pointer active:scale-[0.98] min-h-[40px] whitespace-nowrap">
+            <span>✏️</span><span>Manual</span>
           </button>
+        </div>
 
-          <div class="flex flex-wrap items-center gap-2 sm:ml-auto w-full sm:w-auto pt-1 sm:pt-0">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button id="btnAddRound" type="button"
               class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-400/35 transition cursor-pointer min-h-[40px]">
               ➕ Add Round
@@ -1096,7 +1092,6 @@
               Clear
             </button>
           </div>
-        </div>
 
         <!-- Compact Format Options Strip -->
         <div class="glass-recessed rounded-xl p-3 flex flex-wrap items-center gap-3 text-xs">
