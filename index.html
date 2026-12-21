@@ -616,6 +616,9 @@
       grid-template-columns: 1fr;
       gap: 1.25rem;
     }
+    .duo-grid > * {
+      min-width: 0;
+    }
     @media (min-width: 768px) {
       .duo-grid-split {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1259,59 +1262,59 @@
         <div id="defendingChampsMeta" class="t-gold text-xs font-bold text-[#FDE68A]/90 sm:text-right shrink-0"></div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
-        <div class="glass-panel rounded-2xl p-3.5 sm:p-4">
+      <div class="grid grid-cols-3 gap-2 sm:gap-3">
+        <div class="glass-panel rounded-2xl p-3 sm:p-4 min-w-0">
           <div class="t-muted text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Games Logged</div>
-          <div id="statTotalGames" class="t-ink font-display text-3xl sm:text-4xl font-extrabold text-white mt-0.5 tabular-nums">0</div>
+          <div id="statTotalGames" class="t-ink font-display text-2xl sm:text-4xl font-extrabold text-white mt-0.5 tabular-nums">0</div>
         </div>
-        <div class="glass-panel rounded-2xl p-3.5 sm:p-4 border-[#F5C542]/40">
+        <div class="glass-panel rounded-2xl p-3 sm:p-4 border-[#F5C542]/40 min-w-0">
           <div class="t-gold text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#F5C542]">Title Leader</div>
-          <div id="statTitleLeader" class="t-ink font-display text-xl sm:text-2xl font-extrabold text-white mt-1.5 truncate">—</div>
+          <div id="statTitleLeader" class="t-ink font-display text-base sm:text-2xl font-extrabold text-white mt-1.5 truncate">—</div>
         </div>
-        <div class="glass-panel rounded-2xl p-3.5 sm:p-4">
+        <div class="glass-panel rounded-2xl p-3 sm:p-4 min-w-0">
           <div class="t-muted text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Active Crew</div>
-          <div id="statCrewSize" class="t-accent font-display text-3xl sm:text-4xl font-extrabold text-[#C4F042] mt-0.5 tabular-nums">0</div>
+          <div id="statCrewSize" class="t-accent font-display text-2xl sm:text-4xl font-extrabold text-[#C4F042] mt-0.5 tabular-nums">0</div>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3" id="crewInsightsGrid">
-        <div class="glass-panel rounded-2xl p-3.5">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3" id="crewInsightsGrid">
+        <div class="glass-panel rounded-2xl p-3 sm:p-3.5 min-w-0">
           <div class="t-muted text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Top Rated</div>
-          <div id="insightTopRated" class="t-accent font-display text-xl font-extrabold text-[#C4F042] mt-0.5 truncate">—</div>
+          <div id="insightTopRated" class="t-accent font-display text-base sm:text-xl font-extrabold text-[#C4F042] mt-0.5 truncate">—</div>
         </div>
-        <div class="glass-panel rounded-2xl p-3.5">
+        <div class="glass-panel rounded-2xl p-3 sm:p-3.5 min-w-0">
           <div class="t-muted text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Hot Streak</div>
-          <div id="insightHotStreak" class="t-ink font-display text-xl font-extrabold text-white mt-0.5 truncate">—</div>
+          <div id="insightHotStreak" class="t-ink font-display text-base sm:text-xl font-extrabold text-white mt-0.5 truncate">—</div>
         </div>
-        <div class="glass-panel rounded-2xl p-3.5">
+        <div class="glass-panel rounded-2xl p-3 sm:p-3.5 min-w-0">
           <div class="t-muted text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Best Duo</div>
-          <div id="insightBestDuo" class="t-ink font-display text-xl font-extrabold text-white mt-0.5 truncate">—</div>
+          <div id="insightBestDuo" class="t-ink font-display text-base sm:text-xl font-extrabold text-white mt-0.5 truncate">—</div>
         </div>
-        <div class="glass-panel rounded-2xl p-3.5">
+        <div class="glass-panel rounded-2xl p-3 sm:p-3.5 min-w-0">
           <div class="t-muted text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Biggest Upset</div>
-          <div id="insightBiggestUpset" class="t-gold font-display text-xl font-extrabold text-[#F5C542] mt-0.5 truncate">—</div>
+          <div id="insightBiggestUpset" class="t-gold font-display text-base sm:text-xl font-extrabold text-[#F5C542] mt-0.5 truncate">—</div>
         </div>
       </div>
 
       <div class="duo-grid duo-grid-split duo-grid-stats">
-        <div class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="glass-panel rounded-2xl p-3.5 sm:p-6 space-y-3 sm:space-y-4 min-w-0 overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="t-ink font-display text-2xl font-extrabold uppercase text-white tracking-wide leading-none">Season Stats Leaderboard</h2>
-              <p class="t-muted text-xs text-slate-400 mt-1">Tap any player for streaks, form, best partner, and head-to-head insights.</p>
+            <div class="min-w-0">
+              <h2 class="t-ink font-display text-xl sm:text-2xl font-extrabold uppercase text-white tracking-wide leading-none">Season Stats Leaderboard</h2>
+              <p class="t-muted text-[11px] sm:text-xs text-slate-400 mt-1">Tap any player for streaks, form, best partner, and head-to-head insights.</p>
             </div>
           </div>
-          <div class="overflow-x-auto ios-scroll -mx-1 px-1">
-            <table class="w-full text-left text-xs min-w-[440px]">
+          <div class="w-full overflow-x-auto ios-scroll">
+            <table class="w-full text-left text-[11px] sm:text-xs">
               <thead>
-                <tr class="border-b border-slate-700/40 t-muted text-slate-400 uppercase tracking-wider">
-                  <th class="py-2 pr-3 font-black cursor-pointer hover:opacity-80" data-sort-col="name">Player</th>
-                  <th class="py-2 px-2 font-black text-center cursor-pointer hover:opacity-80" data-sort-col="rating">Rating</th>
-                  <th class="py-2 px-2 font-black text-center cursor-pointer hover:opacity-80" data-sort-col="games">Games</th>
-                  <th class="py-2 px-2 font-black text-center">W-L</th>
-                  <th class="py-2 px-2 font-black text-center cursor-pointer hover:opacity-80" data-sort-col="winPct">Win %</th>
-                  <th class="py-2 px-2 font-black text-center cursor-pointer hover:opacity-80" data-sort-col="diff">+/-</th>
-                  <th class="py-2 pl-2 font-black text-center cursor-pointer hover:opacity-80" data-sort-col="titles">Titles</th>
+                <tr class="border-b border-slate-700/40 t-muted text-slate-400 uppercase tracking-wider text-[10px] sm:text-xs">
+                  <th class="py-2 pr-1.5 sm:pr-3 font-black cursor-pointer hover:opacity-80 whitespace-nowrap" data-sort-col="name">Player</th>
+                  <th class="py-2 px-1 sm:px-2 font-black text-center cursor-pointer hover:opacity-80 whitespace-nowrap" data-sort-col="rating"><span class="sm:hidden">Rtg</span><span class="hidden sm:inline">Rating</span></th>
+                  <th class="hidden sm:table-cell py-2 px-2 font-black text-center cursor-pointer hover:opacity-80 whitespace-nowrap" data-sort-col="games">Games</th>
+                  <th class="py-2 px-1 sm:px-2 font-black text-center whitespace-nowrap">W-L</th>
+                  <th class="hidden sm:table-cell py-2 px-2 font-black text-center cursor-pointer hover:opacity-80 whitespace-nowrap" data-sort-col="winPct">Win %</th>
+                  <th class="py-2 px-1 sm:px-2 font-black text-center cursor-pointer hover:opacity-80 whitespace-nowrap" data-sort-col="diff">+/-</th>
+                  <th class="py-2 pl-1 sm:pl-2 font-black text-center cursor-pointer hover:opacity-80 whitespace-nowrap" data-sort-col="titles" aria-label="Titles"><span class="sm:hidden">🏆</span><span class="hidden sm:inline">Titles</span></th>
                 </tr>
               </thead>
               <tbody id="leaderboardBody" class="divide-y divide-slate-800/70 divide-theme tabular-nums"></tbody>
@@ -1319,18 +1322,18 @@
           </div>
         </div>
 
-        <div class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="t-ink font-display text-2xl font-extrabold uppercase text-white tracking-wide leading-none">Past Champions</h3>
-              <p class="t-muted text-xs text-slate-400 mt-1">Clubhouse hall of fame</p>
+        <div class="glass-panel rounded-2xl p-3.5 sm:p-6 space-y-3 sm:space-y-4 min-w-0 overflow-hidden">
+          <div class="flex items-start sm:items-center justify-between gap-2 min-w-0">
+            <div class="min-w-0">
+              <h3 class="t-ink font-display text-xl sm:text-2xl font-extrabold uppercase text-white tracking-wide leading-none">Past Champions</h3>
+              <p class="t-muted text-[11px] sm:text-xs text-slate-400 mt-1">Clubhouse hall of fame</p>
             </div>
             <button id="btnClearHistory" type="button"
-              class="hidden text-xs font-bold text-red-400 hover:underline cursor-pointer">
+              class="hidden text-xs font-bold text-red-400 hover:underline cursor-pointer shrink-0">
               Clear History
             </button>
           </div>
-          <div id="pastChampionsContainer" class="space-y-2.5"></div>
+          <div id="pastChampionsContainer" class="space-y-2.5 min-w-0"></div>
         </div>
       </div>
     </section>
@@ -4872,19 +4875,31 @@
         const streakBadge = streak >= 2
           ? `<span class="ml-1 text-[10px] font-black text-emerald-400">🔥${streak}</span>`
           : '';
+        const gamesPlayed = p.gamesPlayed ?? p.weeksPlayed ?? 0;
         const hasRecord = p.titlesWon > 0 || w > 0;
         const rankColor = idx === 0 && hasRecord ? 't-gold text-[#F5C542]' : idx === 1 && hasRecord ? 't-ink text-slate-200' : idx === 2 && hasRecord ? 'text-amber-500' : 't-muted text-slate-500';
-        const rankLabel = `<span class="font-display text-base font-extrabold mr-2 ${rankColor}">#${idx + 1}</span>`;
+        const rankLabel = `<span class="font-display text-sm sm:text-base font-extrabold mr-1 sm:mr-2 shrink-0 ${rankColor}">#${idx + 1}</span>`;
+        const mobileMeta = (gamesPlayed > 0 || tot > 0)
+          ? `<div class="sm:hidden t-muted text-[9.5px] font-bold text-slate-400 leading-tight mt-0.5 truncate">${gamesPlayed}G${tot > 0 ? ` · ${winPct}` : ''}</div>`
+          : '';
 
         return `
           <tr class="hover:bg-white/[0.04] transition cursor-pointer" data-open-player-stats="${escapeHtml(p.id)}" title="Tap for ${escapeHtml(p.name)}'s insights">
-            <td class="t-ink py-3 pr-3 font-extrabold text-white whitespace-nowrap">${rankLabel}${escapeHtml(p.name)}${streakBadge}</td>
-            <td class="t-accent py-3 px-2 text-center font-black text-[#C4F042]">${rating}</td>
-            <td class="t-muted py-3 px-2 text-center font-bold text-slate-300">${p.gamesPlayed ?? p.weeksPlayed ?? 0}</td>
-            <td class="t-ink py-3 px-2 text-center font-bold text-white whitespace-nowrap">${tot > 0 ? `${w}-${l}` : '—'}</td>
-            <td class="t-muted py-3 px-2 text-center font-bold text-slate-300">${winPct}</td>
-            <td class="py-3 px-2 text-center font-black ${diffCls}">${diffStr}</td>
-            <td class="py-3 pl-2 text-center font-black ${p.titlesWon > 0 ? 't-gold text-[#F5C542]' : 't-muted text-slate-500'}">${p.titlesWon > 0 ? `🏆 ${p.titlesWon}` : '0'}</td>
+            <td class="t-ink py-2.5 sm:py-3 pr-1.5 sm:pr-3 font-extrabold text-white">
+              <div class="flex items-center min-w-0 max-w-[136px] sm:max-w-none">
+                ${rankLabel}
+                <div class="min-w-0">
+                  <div class="truncate">${escapeHtml(p.name)}${streakBadge}</div>
+                  ${mobileMeta}
+                </div>
+              </div>
+            </td>
+            <td class="t-accent py-2.5 sm:py-3 px-1 sm:px-2 text-center font-black text-[#C4F042] whitespace-nowrap">${rating}</td>
+            <td class="hidden sm:table-cell t-muted py-3 px-2 text-center font-bold text-slate-300">${gamesPlayed}</td>
+            <td class="t-ink py-2.5 sm:py-3 px-1 sm:px-2 text-center font-bold text-white whitespace-nowrap">${tot > 0 ? `${w}-${l}` : '—'}</td>
+            <td class="hidden sm:table-cell t-muted py-3 px-2 text-center font-bold text-slate-300">${winPct}</td>
+            <td class="py-2.5 sm:py-3 px-1 sm:px-2 text-center font-black whitespace-nowrap ${diffCls}">${diffStr}</td>
+            <td class="py-2.5 sm:py-3 pl-1 sm:pl-2 text-center font-black whitespace-nowrap ${p.titlesWon > 0 ? 't-gold text-[#F5C542]' : 't-muted text-slate-500'}">${p.titlesWon > 0 ? `<span class="sm:hidden">${p.titlesWon}</span><span class="hidden sm:inline">🏆 ${p.titlesWon}</span>` : '0'}</td>
           </tr>`;
       }).join('');
 
@@ -4899,18 +4914,18 @@
       container.innerHTML = state.pastChampions.map((item, idx) => {
         const safeVideo = getSafeHttpUrl(item.videoUrl);
         return `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl ${idx === 0 ? 'gold-card' : 'glass-recessed'}">
-          <div class="min-w-0">
-            <div class="t-ink font-display text-lg font-extrabold tracking-wide text-white leading-tight">🏆 ${escapeHtml(item.teamName)}${item.finalScore ? ` <span class="t-gold text-[#F5C542]">(${escapeHtml(item.finalScore)})</span>` : ''}</div>
-            <div class="t-muted text-[11px] text-slate-300 mt-0.5">${escapeHtml(Array.isArray(item.players) ? item.players.join(', ') : '')}</div>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 sm:p-3.5 rounded-xl min-w-0 w-full overflow-hidden ${idx === 0 ? 'gold-card' : 'glass-recessed'}">
+          <div class="min-w-0 flex-1">
+            <div class="t-ink font-display text-base sm:text-lg font-extrabold tracking-wide text-white leading-tight break-words">🏆 ${escapeHtml(item.teamName)}${item.finalScore ? ` <span class="t-gold text-[#F5C542] whitespace-nowrap">(${escapeHtml(item.finalScore)})</span>` : ''}</div>
+            <div class="t-muted text-[11px] text-slate-300 mt-0.5 break-words">${escapeHtml(Array.isArray(item.players) ? item.players.join(', ') : '')}</div>
           </div>
-          <div class="flex flex-col items-end gap-1">
-            <div class="t-muted text-[11px] font-bold text-slate-400">
+          <div class="flex flex-wrap items-center justify-between sm:flex-col sm:items-end gap-1.5 min-w-0 sm:shrink-0">
+            <div class="t-muted text-[11px] font-bold text-slate-400 break-words sm:text-right">
               ${escapeHtml(formatDisplayDate(item.date))} · ${escapeHtml(item.location)}
             </div>
-            <div class="flex items-center gap-1.5">
-              ${safeVideo ? `<a href="${escapeHtml(safeVideo)}" target="_blank" rel="noopener noreferrer" class="status-badge-in text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border">▶ Highlights</a>` : ''}
-              <button type="button" data-edit-champ-video="${idx}" class="surface-chip text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer hover:opacity-80">🎬 ${safeVideo ? 'Edit Clip' : 'Add Film'}</button>
+            <div class="flex flex-wrap items-center gap-1.5 sm:justify-end">
+              ${safeVideo ? `<a href="${escapeHtml(safeVideo)}" target="_blank" rel="noopener noreferrer" class="status-badge-in text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border whitespace-nowrap">▶ Highlights</a>` : ''}
+              <button type="button" data-edit-champ-video="${idx}" class="surface-chip text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer hover:opacity-80 whitespace-nowrap">🎬 ${safeVideo ? 'Edit Clip' : 'Add Film'}</button>
             </div>
           </div>
         </div>`;
