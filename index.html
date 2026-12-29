@@ -480,6 +480,229 @@
       --shadow-card: 0 1px 3px rgba(30, 45, 42, 0.06), 0 6px 16px rgba(30, 45, 42, 0.05);
       color-scheme: light;
     }
+
+    /* ============================================================
+       THEME 11: LIQUID GLASS (Translucent Spatial Aurora UI)
+    ============================================================ */
+    html[data-theme="liquid-glass"] {
+      --font-display: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Inter', sans-serif;
+      --font-body: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      --bg-void: #0E172A;
+      --bg-surface: rgba(255, 255, 255, 0.13);
+      --bg-surface-2: rgba(255, 255, 255, 0.16);
+      --bg-recessed: rgba(255, 255, 255, 0.08);
+      --bg-header: rgba(15, 23, 42, 0.42);
+      --bg-mobile-nav: rgba(15, 23, 42, 0.56);
+      --bg-grad-1: rgba(56, 189, 248, 0.48);
+      --bg-grad-2: rgba(168, 85, 247, 0.42);
+      --bg-grad-3: rgba(52, 211, 153, 0.36);
+      --border-subtle: rgba(255, 255, 255, 0.28);
+      --border-strong: rgba(255, 255, 255, 0.44);
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(241, 245, 249, 0.80);
+      --text-muted: rgba(226, 232, 240, 0.65);
+      --accent: #7DD3FC;
+      --accent-hover: #BAE6FD;
+      --accent-ink: #082F49;
+      --accent-soft: rgba(125, 211, 252, 0.20);
+      --accent-border: rgba(186, 230, 253, 0.55);
+      --gold: #FDE68A;
+      --gold-ink: #FEF3C7;
+      --gold-bg: linear-gradient(135deg, rgba(253, 230, 138, 0.22) 0%, rgba(255, 255, 255, 0.10) 100%);
+      --gold-glow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 32px -12px rgba(251, 191, 36, 0.35);
+      --gold-border: rgba(253, 230, 138, 0.52);
+      --silver-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%);
+      --silver-border: rgba(255, 255, 255, 0.38);
+      --going-card: linear-gradient(135deg, rgba(52, 211, 153, 0.24) 0%, rgba(255, 255, 255, 0.09) 100%);
+      --going-border: rgba(110, 231, 183, 0.48);
+      --out-card: linear-gradient(135deg, rgba(248, 113, 113, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%);
+      --out-border: rgba(252, 165, 165, 0.42);
+      --nr-card: linear-gradient(135deg, rgba(251, 191, 36, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%);
+      --nr-border: rgba(253, 230, 138, 0.42);
+      --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 14px 36px -14px rgba(0, 0, 0, 0.42);
+      color-scheme: dark;
+    }
+
+    html[data-theme="liquid-glass"] body {
+      background:
+        radial-gradient(circle at 14% 10%, rgba(56, 189, 248, 0.52) 0%, transparent 45%),
+        radial-gradient(circle at 86% 22%, rgba(168, 85, 247, 0.46) 0%, transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(52, 211, 153, 0.42) 0%, transparent 48%),
+        linear-gradient(160deg, #0B1224 0%, #172554 48%, #1E1B4B 100%) !important;
+    }
+    html[data-theme="liquid-glass"] .glass-panel,
+    html[data-theme="liquid-glass"] .glass-recessed,
+    html[data-theme="liquid-glass"] .gold-card,
+    html[data-theme="liquid-glass"] .silver-card,
+    html[data-theme="liquid-glass"] .card-going,
+    html[data-theme="liquid-glass"] .card-out,
+    html[data-theme="liquid-glass"] .card-nr,
+    html[data-theme="liquid-glass"] .modal-surface,
+    html[data-theme="liquid-glass"] .dropdown-surface {
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+    }
+    html[data-theme="liquid-glass"] .glass-panel {
+      border-radius: 1.5rem !important;
+    }
+    html[data-theme="liquid-glass"] .glass-header {
+      border-bottom-color: rgba(255, 255, 255, 0.24) !important;
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+    }
+    html[data-theme="liquid-glass"] .header-brand-sub { color: #7DD3FC !important; }
+    html[data-theme="liquid-glass"] header .nav-tab-btn[aria-selected="true"] { color: #FFFFFF !important; }
+    html[data-theme="liquid-glass"] header .nav-underline { background-color: #7DD3FC !important; }
+    html[data-theme="liquid-glass"] .lime-btn {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(224, 242, 254, 0.88)) !important;
+      color: #0B1224 !important;
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px -8px rgba(56, 189, 248, 0.55) !important;
+      border-radius: 9999px !important;
+    }
+    html[data-theme="liquid-glass"] .mobile-bottom-nav {
+      left: 0.75rem !important;
+      right: 0.75rem !important;
+      bottom: max(0.6rem, env(safe-area-inset-bottom, 0px)) !important;
+      border-radius: 9999px !important;
+      border: 1px solid rgba(255, 255, 255, 0.36) !important;
+      padding: 0.3rem !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.40), 0 16px 36px -10px rgba(0, 0, 0, 0.55) !important;
+      backdrop-filter: blur(26px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
+    }
+    html[data-theme="liquid-glass"] .mobile-bottom-nav::after { display: none !important; }
+    html[data-theme="liquid-glass"] .mobile-bottom-nav > div {
+      padding: 0.15rem !important;
+    }
+    html[data-theme="liquid-glass"] .mobile-bottom-nav .mobile-tab-btn {
+      border-radius: 9999px !important;
+      color: rgba(255, 255, 255, 0.76);
+    }
+    html[data-theme="liquid-glass"] .mobile-bottom-nav .mobile-tab-btn[aria-current="page"] {
+      background: rgba(255, 255, 255, 0.92) !important;
+      color: #0F172A !important;
+    }
+    html[data-theme="liquid-glass"] #toast,
+    html[data-theme="liquid-glass"] #updateBanner {
+      background: rgba(15, 23, 42, 0.78) !important;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-color: rgba(255, 255, 255, 0.38) !important;
+    }
+
+    /* ============================================================
+       THEME 12: ARCADE COURT JAM (8-Bit Retro · CRT Cabinet)
+    ============================================================ */
+    @keyframes blinkArcade {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.30; }
+    }
+    html[data-theme="arcade"] {
+      --font-display: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+      --font-body: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+      --bg-void: #0D0628;
+      --bg-surface: #160B3E;
+      --bg-surface-2: #1F1054;
+      --bg-recessed: #0A0420;
+      --bg-header: rgba(7, 3, 26, 0.97);
+      --bg-mobile-nav: rgba(7, 3, 26, 0.98);
+      --bg-grad-1: rgba(255, 46, 151, 0.14);
+      --bg-grad-2: rgba(0, 245, 212, 0.12);
+      --bg-grad-3: rgba(254, 228, 64, 0.08);
+      --border-subtle: rgba(0, 245, 212, 0.45);
+      --border-strong: #FF2E97;
+      --text-primary: #FFFFFF;
+      --text-secondary: #A5F3FC;
+      --text-muted: #7DD3C8;
+      --accent: #00F5D4;
+      --accent-hover: #5CFCE6;
+      --accent-ink: #07031A;
+      --accent-soft: rgba(0, 245, 212, 0.16);
+      --accent-border: #00F5D4;
+      --gold: #FEE440;
+      --gold-ink: #FEE440;
+      --gold-bg: linear-gradient(135deg, #2B1A08 0%, #160B3E 100%);
+      --gold-glow: 0 0 0 2px #FEE440, 0 4px 0 #000000;
+      --gold-border: #FEE440;
+      --silver-bg: linear-gradient(135deg, #231157 0%, #110830 100%);
+      --silver-border: #00F5D4;
+      --going-card: #11262D;
+      --going-border: #00F5D4;
+      --out-card: #2A0B2B;
+      --out-border: #FF2E97;
+      --nr-card: #261E0A;
+      --nr-border: #FEE440;
+      --shadow-card: 0 4px 0 0 #000000;
+      color-scheme: dark;
+    }
+
+    html[data-theme="arcade"] body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+    html[data-theme="arcade"] .glass-panel,
+    html[data-theme="arcade"] .glass-recessed,
+    html[data-theme="arcade"] .gold-card,
+    html[data-theme="arcade"] .silver-card,
+    html[data-theme="arcade"] .card-going,
+    html[data-theme="arcade"] .card-out,
+    html[data-theme="arcade"] .card-nr,
+    html[data-theme="arcade"] .modal-surface {
+      border-width: 2px !important;
+      border-radius: 6px !important;
+    }
+    html[data-theme="arcade"] .glass-header {
+      border-bottom: 3px solid #00F5D4 !important;
+    }
+    html[data-theme="arcade"] .header-brand-text { color: #00F5D4 !important; }
+    html[data-theme="arcade"] .header-brand-sub { color: #FEE440 !important; }
+    html[data-theme="arcade"] header .nav-tab-btn[aria-selected="true"] { color: #FEE440 !important; }
+    html[data-theme="arcade"] header .nav-underline { background-color: #FF2E97 !important; height: 3px !important; }
+    html[data-theme="arcade"] .lime-btn {
+      background: #00F5D4 !important;
+      color: #07031A !important;
+      border: 2px solid #07031A !important;
+      border-radius: 4px !important;
+      box-shadow: 0 3px 0 0 #000000 !important;
+    }
+    html[data-theme="arcade"] .lime-btn:active {
+      transform: translateY(2px) !important;
+      box-shadow: 0 1px 0 0 #000000 !important;
+    }
+    html[data-theme="arcade"] .surface-chip {
+      border-radius: 4px !important;
+      box-shadow: 0 2px 0 0 #000000;
+    }
+    html[data-theme="arcade"] #syncDot {
+      animation: blinkArcade 1.1s steps(1) infinite;
+    }
+    html[data-theme="arcade"] .mobile-bottom-nav {
+      border-top: 3px solid #FF2E97 !important;
+    }
+    html[data-theme="arcade"] .mobile-bottom-nav .mobile-tab-btn {
+      border-radius: 4px !important;
+      color: #00F5D4;
+    }
+    html[data-theme="arcade"] .mobile-bottom-nav .mobile-tab-btn[aria-current="page"] {
+      background: #FF2E97 !important;
+      color: #07031A !important;
+    }
+    html[data-theme="arcade"] #toast,
+    html[data-theme="arcade"] #updateBanner {
+      border: 2px solid #FEE440 !important;
+      border-radius: 6px !important;
+      box-shadow: 0 4px 0 0 #000000 !important;
+    }
     html[data-theme="court-day"] #btnForceSync[data-tone="ok"] {
       background: rgba(255, 255, 255, 0.20) !important;
       color: #FFFFFF !important;
@@ -1207,7 +1430,7 @@
           </button>
 
           <div id="themeDropdown" role="menu" aria-label="Theme selector" class="hidden dropdown-surface absolute right-0 mt-2 w-64 max-h-[75dvh] overflow-y-auto ios-scroll rounded-2xl bg-[#161E27] shadow-2xl border border-slate-700/80 p-1.5 z-50 modal-panel space-y-1">
-            <div class="px-3 pt-1.5 pb-1 text-[10px] font-black uppercase tracking-widest t-muted text-slate-400">Visual Theme (10)</div>
+            <div class="px-3 pt-1.5 pb-1 text-[10px] font-black uppercase tracking-widest t-muted text-slate-400">Visual Theme (12)</div>
             <button type="button" role="menuitem" data-select-theme="court-night"
               class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-[#212C38] flex items-center justify-between gap-2 cursor-pointer">
               <span class="flex items-center gap-2.5">
@@ -1314,6 +1537,28 @@
                 <span>
                   <span class="block font-extrabold">Desert Palm</span>
                   <span class="block text-[10px] opacity-65">Dune · Cactus Teal · Brass</span>
+                </span>
+              </span>
+              <span class="theme-check hidden t-accent text-[#C4F042] font-black">✓</span>
+            </button>
+            <button type="button" role="menuitem" data-select-theme="liquid-glass"
+              class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-[#212C38] flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-gradient-to-br from-[#38BDF8] via-[#A855F7] to-[#34D399] ring-2 ring-white/80 shrink-0"></span>
+                <span>
+                  <span class="block font-extrabold">Liquid Glass</span>
+                  <span class="block text-[10px] opacity-65">Aurora · Frosted Blur · Pill Dock</span>
+                </span>
+              </span>
+              <span class="theme-check hidden t-accent text-[#C4F042] font-black">✓</span>
+            </button>
+            <button type="button" role="menuitem" data-select-theme="arcade"
+              class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-[#212C38] flex items-center justify-between gap-2 cursor-pointer">
+              <span class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full bg-[#0D0628] ring-2 ring-[#FF2E97] shrink-0"></span>
+                <span>
+                  <span class="block font-extrabold">Arcade Court Jam</span>
+                  <span class="block text-[10px] opacity-65">CRT · Neon · 3D Pixel Buttons</span>
                 </span>
               </span>
               <span class="theme-check hidden t-accent text-[#C4F042] font-black">✓</span>
@@ -2911,7 +3156,9 @@
       'high-vis':    { label: 'Hi-Vis', subtitle: 'High-Vis Outdoor', color: '#111111', dot: '#FFE500' },
       'wimbledon':   { label: 'Centre', subtitle: 'Centre Court', color: '#115740', dot: '#E6CF7E' },
       'carbon-volt': { label: 'Carbon', subtitle: 'Carbon Volt', color: '#000000', dot: '#A3FF12' },
-      'desert-palm': { label: 'Palm', subtitle: 'Desert Palm', color: '#234B46', dot: '#C48A2C' }
+      'desert-palm': { label: 'Palm', subtitle: 'Desert Palm', color: '#234B46', dot: '#C48A2C' },
+      'liquid-glass': { label: 'Glass', subtitle: 'Liquid Glass', color: '#172554', dot: '#7DD3FC' },
+      'arcade':       { label: 'Arcade', subtitle: 'Arcade Court Jam', color: '#0D0628', dot: '#FF2E97' }
     };
     let rollCallFilter = 'all';
     let audioCtx = null;
@@ -7634,7 +7881,9 @@
         'high-vis':    { bg1: '#111111', bg2: '#000000', ink: '#FFFFFF', muted: '#D4D4D4', accent: '#FFE500', card: 'rgba(255,229,0,0.09)', gold: '#FFE500' },
         'wimbledon':   { bg1: '#115740', bg2: '#0A3527', ink: '#FFFFFF', muted: '#CAD9CF', accent: '#E6CF7E', card: 'rgba(255,255,255,0.09)', gold: '#E6CF7E' },
         'carbon-volt': { bg1: '#111214', bg2: '#000000', ink: '#F8FAFC', muted: '#9CA3AF', accent: '#A3FF12', card: 'rgba(163,255,18,0.07)', gold: '#38BDF8' },
-        'desert-palm': { bg1: '#234B46', bg2: '#142B28', ink: '#FAF7F0', muted: '#D6CCBA', accent: '#E6C27A', card: 'rgba(250,247,240,0.09)', gold: '#E6C27A' }
+        'desert-palm':  { bg1: '#234B46', bg2: '#142B28', ink: '#FAF7F0', muted: '#D6CCBA', accent: '#E6C27A', card: 'rgba(250,247,240,0.09)', gold: '#E6C27A' },
+        'liquid-glass': { bg1: '#172554', bg2: '#0B1224', ink: '#FFFFFF', muted: '#BAE6FD', accent: '#7DD3FC', card: 'rgba(255,255,255,0.12)', gold: '#FDE68A' },
+        'arcade':       { bg1: '#160B3E', bg2: '#07031A', ink: '#FFFFFF', muted: '#A5F3FC', accent: '#00F5D4', card: 'rgba(255,46,151,0.12)', gold: '#FEE440' }
       };
       const pal = RECAP_PALS[theme] || { bg1: '#151C24', bg2: '#0B0F14', ink: '#F8FAFC', muted: '#94A3B8', accent: '#C4F042', card: 'rgba(255,255,255,0.05)', gold: '#F5C542' };
 
