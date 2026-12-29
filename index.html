@@ -1177,6 +1177,10 @@
               <option value="21">21 pts</option>
             </select>
           </label>
+          <button id="btnToggleCheckedInOnly" type="button" aria-pressed="false"
+            class="hidden surface-chip px-2.5 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer min-h-[28px] whitespace-nowrap">
+            Here Only
+          </button>
           <span id="courtPlanPreview" class="sm:ml-auto status-badge-in text-[11px] font-extrabold px-2.5 py-1 rounded-full border tabular-nums">No 1v2 · Max play</span>
         </div>
       </div>
@@ -1545,6 +1549,10 @@
           <input id="chkClearBracket" type="checkbox" checked class="w-4 h-4 accent-[#C4F042]" />
           Clear current bracket (keeps Season Stats)
         </label>
+        <label class="t-ink flex items-center gap-2.5 text-sm font-medium text-slate-100 cursor-pointer">
+          <input id="chkClearWeatherNote" type="checkbox" checked class="w-4 h-4 accent-[#C4F042]" />
+          Reset weather status &amp; matchday note
+        </label>
       </div>
       <div class="flex items-center justify-end gap-2 pt-1">
         <button type="button" data-close-modal="modalNewWeek"
@@ -1660,22 +1668,42 @@
 
   <!-- Modal: Live Tap-to-Scorekeeper -->
   <div id="modalScorekeeper" data-modal-backdrop="modalScorekeeper" role="dialog" aria-modal="true" aria-labelledby="scorekeeperTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
-    <div class="modal-panel modal-surface bg-[#141A21] rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-700/80 space-y-4">
+    <div id="skPanel" class="modal-panel modal-surface bg-[#141A21] rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl border border-slate-700/80 space-y-3.5 transition-all">
       <div class="flex items-center justify-between gap-2">
-        <div>
+        <div class="min-w-0">
           <h3 id="scorekeeperTitle" class="t-ink font-display text-2xl font-extrabold uppercase text-white tracking-wide">Live Scorekeeper</h3>
           <p id="scorekeeperSubtitle" class="t-muted text-xs text-slate-400">Play to 11 · Win by 2</p>
         </div>
-        <button type="button" data-close-modal="modalScorekeeper" aria-label="Close modal" class="surface-chip w-9 h-9 rounded-xl bg-slate-800 hover:opacity-80 text-slate-300 font-bold text-xl flex items-center justify-center cursor-pointer">&times;</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnSkBigToggle" type="button" aria-pressed="false" title="Expand for courtside viewing"
+            class="surface-chip px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[34px]">⤢ Big</button>
+          <button type="button" data-close-modal="modalScorekeeper" aria-label="Close modal" class="surface-chip w-9 h-9 rounded-xl bg-slate-800 hover:opacity-80 text-slate-300 font-bold text-xl flex items-center justify-center cursor-pointer">&times;</button>
+        </div>
       </div>
 
-      <div class="glass-recessed rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="glass-recessed rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span id="skCallout" class="t-accent font-display text-2xl font-extrabold tracking-wide text-[#C4F042] tabular-nums">0 - 0 - 2</span>
-        <div class="flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnSkVoiceToggle" type="button" aria-pressed="false" title="Announce score aloud"
+            class="surface-chip px-2 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer min-h-[32px]">🔇</button>
           <button id="btnSkWakeLock" type="button" aria-pressed="false" title="Keep screen awake while scoring"
-            class="surface-chip px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[32px]">☀️ Awake</button>
-          <button id="btnSkModeToggle" type="button" class="surface-chip px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[32px]">Side-Out</button>
-          <button id="btnSkSwap" type="button" class="surface-chip px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[32px]">⇄ Swap</button>
+            class="surface-chip px-2 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[32px]">☀️ Awake</button>
+          <button id="btnSkModeToggle" type="button" class="surface-chip px-2 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[32px]">Side-Out</button>
+          <button id="btnSkSwap" type="button" class="surface-chip px-2 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[32px]">⇄</button>
+        </div>
+      </div>
+
+      <!-- Optional Soft-Cap Round Timer -->
+      <div class="glass-recessed rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="t-muted text-[10px] font-black uppercase tracking-wider">Timer</span>
+          <span id="skTimerDisplay" class="t-ink font-display text-xl font-extrabold tabular-nums">Off</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" data-sk-timer="12" class="sk-timer-preset surface-chip px-2 py-1 rounded-lg text-[10px] font-extrabold cursor-pointer min-h-[28px]">12m</button>
+          <button type="button" data-sk-timer="15" class="sk-timer-preset surface-chip px-2 py-1 rounded-lg text-[10px] font-extrabold cursor-pointer min-h-[28px]">15m</button>
+          <button type="button" data-sk-timer="0" class="sk-timer-preset surface-chip px-2 py-1 rounded-lg text-[10px] font-extrabold cursor-pointer min-h-[28px]">Off</button>
+          <button id="btnSkTimerStartPause" type="button" class="hidden lime-btn px-2.5 py-1 rounded-lg text-[10px] font-black uppercase cursor-pointer min-h-[28px]">Start</button>
         </div>
       </div>
 
@@ -2059,6 +2087,20 @@
       const waitlistMap = {};
       waitlist.forEach((p, idx) => { waitlistMap[p.id] = idx + 1; });
       return { cap, confirmed, waitlist, waitlistMap };
+    }
+
+    let useCheckedInOnly = false;
+    function getActiveCourtPlayers() {
+      const { confirmed, waitlist } = getConfirmedAndWaitlist();
+      const checkedIn = confirmed.filter(p => p.checkedIn);
+      const usingCheckedIn = useCheckedInOnly && checkedIn.length > 0;
+      return {
+        pool: usingCheckedIn ? checkedIn : confirmed,
+        confirmed,
+        waitlist,
+        checkedInCount: checkedIn.length,
+        usingCheckedIn
+      };
     }
 
     // --- Crew Elo Rating, Streaks, Form, Partner & H2H Analytics ---
@@ -2915,6 +2957,41 @@
       }, allowUndo && undoSnapshot ? 8000 : 2800);
     }
 
+    function showToastAction(msg, actionLabel, onClick) {
+      const el = document.getElementById('toast');
+      el.innerHTML = `<span class="flex-1 min-w-0">${escapeHtml(msg)}</span><button type="button" id="btnToastAction" class="px-2.5 py-1 rounded-lg bg-[#E2F04A] text-[#1D2400] text-[11px] font-black uppercase tracking-wider shrink-0 cursor-pointer">${escapeHtml(actionLabel)}</button>`;
+      el.classList.add('flex');
+      const ab = document.getElementById('btnToastAction');
+      if (ab) ab.addEventListener('click', () => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        onClick();
+      });
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 9000);
+    }
+
+    function notifyWaitlistPromotion(promotedPlayer) {
+      if (!promotedPlayer) return;
+      const { date, time, locationName } = state.session;
+      const msgBody = `Hey ${promotedPlayer.name}! A spot just opened up for ${APP_BRAND.crewName} pickleball on ${formatDisplayDate(date)} @ ${time} at ${locationName} — you're off the waitlist and IN! ${getRsvpShareUrl(promotedPlayer.id)}`;
+      const canViewPhones = !hasOrganizerPin || pinUnlocked;
+      const cleanPhone = canViewPhones ? String(getPlayerPhone(promotedPlayer.id) || '').replace(/[^\d+]/g, '') : '';
+      showToastAction(
+        `Spot opened! ${promotedPlayer.name} moved off the waitlist!`,
+        cleanPhone ? `Text ${promotedPlayer.name}` : 'Copy Text',
+        () => {
+          if (cleanPhone) window.location.href = `sms:${cleanPhone}?body=${encodeURIComponent(msgBody)}`;
+          else copyTextToClipboard(msgBody, `Copied invite for ${promotedPlayer.name}!`);
+        }
+      );
+    }
+
     function formatDisplayDate(isoDate) {
       if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || 'TBD';
       const [y, m, d] = isoDate.split('-').map(Number);
@@ -3356,7 +3433,7 @@
     }
 
     async function generateBracket() {
-      const { confirmed, waitlist } = getConfirmedAndWaitlist();
+      const { pool: confirmed, waitlist } = getActiveCourtPlayers();
       const goingPlayers = confirmed.slice(0, 20);
       if (goingPlayers.length < 3) {
         showToast('Need at least 3 Going players to build courts!');
@@ -3542,7 +3619,7 @@
     }
 
     async function generateRoundRobin() {
-      const { confirmed } = getConfirmedAndWaitlist();
+      const { pool: confirmed } = getActiveCourtPlayers();
       const goingPlayers = confirmed.slice(0, 20);
       if (goingPlayers.length < 3) {
         showToast('Need at least 3 Going players for Round Robin!');
@@ -3589,7 +3666,7 @@
     }
 
     async function generateKingOfCourt() {
-      const { confirmed } = getConfirmedAndWaitlist();
+      const { pool: confirmed } = getActiveCourtPlayers();
       const goingPlayers = confirmed.slice(0, 20);
       if (goingPlayers.length < 3) {
         showToast('Need at least 3 Going players for King of the Court!');
@@ -3815,7 +3892,7 @@
 
     async function rebalanceRoundRobin() {
       if (!state.bracket || !state.bracket.isRoundRobin) return;
-      const { confirmed } = getConfirmedAndWaitlist();
+      const { pool: confirmed } = getActiveCourtPlayers();
       const pool = confirmed.slice(0, 20);
       if (pool.length < 3) {
         showToast('Need at least 3 Going players to rebalance remaining rounds!');
@@ -4025,10 +4102,13 @@
       const match = rounds[roundIdx]?.matches[matchIdx];
       if (!match || match.isBye || (match.teamAId !== teamId && match.teamBId !== teamId)) return;
 
+      captureUndoSnapshot();
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
       const changedWinner = match.winnerId !== teamId;
       match.winnerId = teamId;
       if (changedWinner) warnIfAlreadySaved();
+      const winTeam = state.bracket.teams.find(t => t.id === teamId);
+      const winLabel = winTeam ? winTeam.name : 'Winner';
 
       if (state.bracket.isRoundRobin) {
         if (state.bracket.isKingOfCourt) {
@@ -4038,6 +4118,7 @@
         if (getChampionTeam()) playSound('champion'); else playSound('win');
         renderAll();
         syncStateToServer('saveState');
+        if (changedWinner) showToast(`Winner: ${winLabel}`, true);
         return;
       }
 
@@ -4052,6 +4133,7 @@
       if (getChampionTeam()) playSound('champion'); else playSound('win');
       renderAll();
       syncStateToServer('saveState');
+      if (changedWinner) showToast(`Winner: ${winLabel}`, true);
     }
 
     function getSilverTeam() {
@@ -4448,9 +4530,25 @@
       });
 
       const { maxCourts } = getSelectedFormatOptions();
-      const plan = describeCourtPlan(Math.min(20, confirmed.length), maxCourts);
+      const courtInfo = getActiveCourtPlayers();
+      const activeCount = Math.min(20, courtInfo.pool.length);
+      const plan = describeCourtPlan(activeCount, maxCourts);
+      const checkedBtn = document.getElementById('btnToggleCheckedInOnly');
+      if (checkedBtn) {
+        if (courtInfo.checkedInCount > 0) {
+          checkedBtn.classList.remove('hidden');
+          checkedBtn.setAttribute('aria-pressed', String(courtInfo.usingCheckedIn));
+          checkedBtn.textContent = courtInfo.usingCheckedIn ? `✓ Here Only (${courtInfo.checkedInCount})` : `Here Only (${courtInfo.checkedInCount})`;
+          checkedBtn.className = courtInfo.usingCheckedIn
+            ? 'lime-btn px-2.5 py-1 rounded-full text-[11px] font-black border border-transparent cursor-pointer min-h-[28px] whitespace-nowrap'
+            : 'surface-chip px-2.5 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer min-h-[28px] whitespace-nowrap';
+        } else {
+          checkedBtn.classList.add('hidden');
+          useCheckedInOnly = false;
+        }
+      }
       const previewEl = document.getElementById('courtPlanPreview');
-      if (previewEl) previewEl.textContent = `${confirmed.length} in → ${plan.label}`;
+      if (previewEl) previewEl.textContent = `${courtInfo.usingCheckedIn ? `${activeCount} here` : `${confirmed.length} in`} → ${plan.label}`;
 
       const readinessEl = document.getElementById('courtReadinessPill');
       if (confirmed.length >= 3 && plan.sizes.length) {
@@ -4713,6 +4811,13 @@
         : p.status === 'not_going'
         ? 'status-badge-out'
         : 'status-badge-nr';
+      const checkInBtn = (p.status === 'going' && !wlPos) ? `
+        <button type="button" data-action="toggle-checkin" data-id="${escapeHtml(p.id)}" aria-pressed="${Boolean(p.checkedIn)}"
+          title="${p.checkedIn ? 'Checked in at courts (tap to undo)' : 'Tap when arrived at courts'}"
+          class="px-2 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider cursor-pointer min-h-[30px] shrink-0 transition ${p.checkedIn ? 'lime-btn' : 'surface-chip opacity-80 hover:opacity-100'}">
+          ${p.checkedIn ? '✓ Here' : 'Here'}
+        </button>` : '';
+
       return `
         <div id="card-${escapeHtml(p.id)}" class="${group.cardClass} ${isMe ? 'my-court-highlight' : ''} border rounded-xl p-3 transition shadow-sm">
           <div class="flex items-center justify-between gap-2.5">
@@ -4728,7 +4833,7 @@
                 ${guestLabel ? `<p class="t-muted text-[11px] font-medium text-slate-400 truncate mt-0.5">${escapeHtml(guestLabel)}</p>` : ''}
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">${phoneBtn}</div>
+            <div class="flex items-center gap-1.5 shrink-0">${checkInBtn}${phoneBtn}</div>
           </div>
           ${manageControls}
         </div>`;
@@ -5261,6 +5366,7 @@
             <div class="flex flex-wrap items-center gap-1.5 sm:justify-end">
               ${safeVideo ? `<a href="${escapeHtml(safeVideo)}" target="_blank" rel="noopener noreferrer" class="status-badge-in text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border whitespace-nowrap">▶ Highlights</a>` : ''}
               <button type="button" data-edit-champ-video="${origIdx}" class="surface-chip text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer hover:opacity-80 whitespace-nowrap">🎬 ${safeVideo ? 'Edit Clip' : 'Add Film'}</button>
+              <button type="button" data-delete-champ="${origIdx}" title="Delete this entry" aria-label="Delete ${escapeHtml(item.teamName)}" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-400/30 cursor-pointer whitespace-nowrap">🗑️</button>
             </div>
           </div>
         </div>`;
@@ -5290,6 +5396,8 @@
       }
       if (id === 'modalScorekeeper') {
         releaseSkWakeLock();
+        stopSkTimer();
+        setSkBigMode(false);
       }
       if (!isAnyModalOpen() && lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
         const el = lastFocusedEl;
@@ -5560,6 +5668,7 @@
         const wasConfirmed = beforeWL.confirmed.some(p => p.id === player.id);
         const wasGoing = player.status === 'going';
         player.status = newStatus;
+        if (newStatus !== 'going') player.checkedIn = false;
         player.statusChangedAt = new Date().toISOString();
         const afterWL = getConfirmedAndWaitlist();
         if (newStatus === 'going') { playSound('rsvp_going'); if (!wasGoing) fireConfetti(false); }
@@ -5572,7 +5681,7 @@
         if (wlPos) {
           showToast(`${player.name} added to Waitlist #${wlPos}.`);
         } else if (wasConfirmed && newStatus !== 'going' && beforeWL.waitlist.length > 0 && afterWL.confirmed.some(p => p.id === beforeWL.waitlist[0].id)) {
-          showToast(`Spot opened! ${beforeWL.waitlist[0].name} moved off the waitlist!`);
+          notifyWaitlistPromotion(beforeWL.waitlist[0]);
         } else {
           showToast(`Saved: ${player.name} is ${newStatus === 'going' ? 'IN' : newStatus === 'not_going' ? 'OUT' : 'No Response'}.`);
         }
@@ -5596,12 +5705,26 @@
           const msg = `Hey ${player.name} — are you in for Pickleball on ${formatDisplayDate(date)} @ ${time} at ${locationName}?\nTap to RSVP: ${rsvpUrl}`;
           window.location.href = `sms:${cleanPhone}?body=${encodeURIComponent(msg)}`;
         }
+      } else if (action === 'toggle-checkin') {
+        player.checkedIn = !player.checkedIn;
+        playSound('click');
+        renderAll();
+        syncStateToServer('saveState');
+        showToast(player.checkedIn ? `✓ ${player.name} checked in!` : `${player.name} unchecked.`);
       } else if (action === 'set-status') {
         requireOrganizerAuth(() => {
-          player.status = btn.getAttribute('data-status');
+          const beforeWL = getConfirmedAndWaitlist();
+          const wasConfirmed = beforeWL.confirmed.some(p => p.id === player.id);
+          const nextSt = btn.getAttribute('data-status');
+          player.status = nextSt;
+          if (nextSt !== 'going') player.checkedIn = false;
           player.statusChangedAt = new Date().toISOString();
+          const afterWL = getConfirmedAndWaitlist();
           renderAll();
           syncStateToServer('updateRsvp', { playerId: player.id, status: player.status });
+          if (wasConfirmed && nextSt !== 'going' && beforeWL.waitlist.length > 0 && afterWL.confirmed.some(p => p.id === beforeWL.waitlist[0].id)) {
+            notifyWaitlistPromotion(beforeWL.waitlist[0]);
+          }
         });
       } else if (action === 'edit') {
         requireOrganizerAuth(() => openEditPlayerModal(id));
@@ -6223,10 +6346,18 @@
       const resetStatus = document.getElementById('chkResetStatus').checked;
       const clearGuests = document.getElementById('chkClearGuests').checked;
       const clearBracket = document.getElementById('chkClearBracket').checked;
+      const clearWeatherNote = document.getElementById('chkClearWeatherNote')?.checked !== false;
       if (scoreSyncTimer) { clearTimeout(scoreSyncTimer); scoreSyncTimer = null; }
       if (clearGuests) state.players = state.players.filter(p => !p.isGuest);
-      state.players.forEach(p => { if (resetStatus && !p.isGuest) p.status = 'undecided'; });
+      state.players.forEach(p => {
+        if (resetStatus && !p.isGuest) p.status = 'undecided';
+        p.checkedIn = false;
+      });
       if (clearBracket) { state.bracket = null; activeRoundView = 'auto'; }
+      if (clearWeatherNote) {
+        state.session.courtStatus = 'clear';
+        state.session.matchNote = '';
+      }
       closeModal('modalNewWeek');
       renderAll();
       syncStateToServer('saveState');
@@ -6319,22 +6450,29 @@
     });
 
     function copyRollCallSummary() {
-      const { date, time, timezone, locationName, matchNote, hangoutSpot } = state.session;
+      const { date, time, timezone, locationName, matchNote, hangoutSpot, courtStatus, rsvpCutoff } = state.session;
       const { confirmed, waitlist } = getConfirmedAndWaitlist();
       const going = confirmed.map(p => p.isGuest ? `${p.name} (Guest)` : p.name);
       const wl = waitlist.map(p => p.isGuest ? `${p.name} (Guest)` : p.name);
       const out = state.players.filter(p => p.status === 'not_going').map(p => p.name);
       const maybe = state.players.filter(p => p.status === 'undecided').map(p => p.name);
+      const statusLine = courtStatus === 'canceled'
+        ? 'STATUS: ⛈️ RAINED OUT / CANCELED'
+        : courtStatus === 'delay'
+        ? 'STATUS: 🌧️ WET — DELAYED'
+        : '';
       const lines = [
         `${APP_BRAND.crewName.toUpperCase()} — ${formatDisplayDate(date)} @ ${time} (${timezone})`,
+        ...(statusLine ? [statusLine] : []),
         `Location: ${locationName}`,
+        ...(rsvpCutoff ? [`RSVP locks: ${rsvpCutoff}`] : []),
         ...(matchNote ? [`Note: ${matchNote}`] : []),
         ...(hangoutSpot ? [`After: ${hangoutSpot}`] : []),
         `Going (${going.length}): ${going.join(', ') || 'None yet'}`,
         ...(wl.length ? [`Waitlist (${wl.length}): ${wl.join(', ')}`] : []),
         `Out (${out.length}): ${out.join(', ') || 'None'}`,
         `No Response (${maybe.length}): ${maybe.join(', ') || 'None'}`,
-        `RSVP: ${getShareableSiteUrl()}`
+        `RSVP: ${getRsvpShareUrl()}`
       ];
       copyTextToClipboard(lines.join('\n'), 'Group roll call copied!');
     }
@@ -6344,7 +6482,7 @@
       const { cap, confirmed } = getConfirmedAndWaitlist();
       const target = cap > 0 ? cap : Math.max(4, Math.ceil(confirmed.length / 4) * 4);
       const need = Math.max(1, target - confirmed.length);
-      const text = `🙋 Sub needed! Looking for ${need} player${need > 1 ? 's' : ''} for ${APP_BRAND.crewName} pickleball on ${formatDisplayDate(date)} @ ${time} at ${locationName}. Claim your spot: ${getShareableSiteUrl()}`;
+      const text = `🙋 Sub needed! Looking for ${need} player${need > 1 ? 's' : ''} for ${APP_BRAND.crewName} pickleball on ${formatDisplayDate(date)} @ ${time} at ${locationName}. Claim your spot: ${getRsvpShareUrl()}`;
       copyTextToClipboard(text, 'Sub request copied!');
     }
 
@@ -6370,6 +6508,12 @@
       const text = `Hey ${holdouts.join(', ')} — are you in for Pickleball on ${formatDisplayDate(date)} @ ${time} at ${locationName}?\nTap to RSVP: ${rsvpUrl}`;
       copyTextToClipboard(text, `Copied nudge + RSVP link for ${holdouts.length} holdout${holdouts.length > 1 ? 's' : ''}!`);
     }
+
+    document.getElementById('btnToggleCheckedInOnly').addEventListener('click', () => {
+      useCheckedInOnly = !useCheckedInOnly;
+      playSound('click');
+      renderHeaderAndHero();
+    });
 
     document.getElementById('selectMaxCourts').addEventListener('change', () => {
       renderHeaderAndHero();
@@ -6433,6 +6577,141 @@
       renderLeaderboardView();
     });
 
+    // --- Live Scorekeeper: Big Mode, Voice Callout & Soft-Cap Round Timer ---
+    let skBigMode = false;
+    let skVoiceEnabled = false;
+    let skTimerSecs = 0;
+    let skTimerRemaining = 0;
+    let skTimerInterval = null;
+    let skTimerRunning = false;
+
+    function setSkBigMode(on) {
+      skBigMode = Boolean(on);
+      const modal = document.getElementById('modalScorekeeper');
+      const panel = document.getElementById('skPanel');
+      const sA = document.getElementById('skScoreA');
+      const sB = document.getElementById('skScoreB');
+      const pA = document.getElementById('btnSkPlusA');
+      const pB = document.getElementById('btnSkPlusB');
+      const btn = document.getElementById('btnSkBigToggle');
+      if (!panel) return;
+      if (modal) modal.classList.toggle('!p-0', skBigMode);
+      panel.classList.toggle('max-w-lg', !skBigMode);
+      panel.classList.toggle('max-w-none', skBigMode);
+      panel.classList.toggle('rounded-2xl', !skBigMode);
+      panel.classList.toggle('rounded-none', skBigMode);
+      panel.classList.toggle('min-h-[100dvh]', skBigMode);
+      panel.classList.toggle('flex', skBigMode);
+      panel.classList.toggle('flex-col', skBigMode);
+      panel.classList.toggle('justify-center', skBigMode);
+      if (sA) { sA.classList.toggle('text-6xl', !skBigMode); sA.classList.toggle('text-8xl', skBigMode); sA.classList.toggle('sm:text-9xl', skBigMode); }
+      if (sB) { sB.classList.toggle('text-6xl', !skBigMode); sB.classList.toggle('text-8xl', skBigMode); sB.classList.toggle('sm:text-9xl', skBigMode); }
+      if (pA) { pA.classList.toggle('h-11', !skBigMode); pA.classList.toggle('h-16', skBigMode); pA.classList.toggle('text-lg', skBigMode); }
+      if (pB) { pB.classList.toggle('h-11', !skBigMode); pB.classList.toggle('h-16', skBigMode); pB.classList.toggle('text-lg', skBigMode); }
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(skBigMode));
+        btn.textContent = skBigMode ? '⤡ Exit' : '⤢ Big';
+        btn.className = skBigMode
+          ? 'lime-btn px-2.5 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider cursor-pointer min-h-[34px]'
+          : 'surface-chip px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wider cursor-pointer min-h-[34px]';
+      }
+    }
+
+    function speakSkScore() {
+      if (!skVoiceEnabled || !skState || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const scoreOf = k => k === 'A' ? skState.scoreA : skState.scoreB;
+        const srv = scoreOf(skState.serving);
+        const rcv = scoreOf(skState.serving === 'A' ? 'B' : 'A');
+        const phrase = skState.rallyMode ? `${srv} ${rcv}` : `${srv} ${rcv} ${skState.serverNum}`;
+        const u = new SpeechSynthesisUtterance(phrase);
+        u.rate = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function renderSkTimer() {
+      const disp = document.getElementById('skTimerDisplay');
+      const spBtn = document.getElementById('btnSkTimerStartPause');
+      if (!disp || !spBtn) return;
+      if (skTimerSecs <= 0) {
+        disp.textContent = 'Off';
+        disp.className = 't-muted font-display text-xl font-extrabold tabular-nums';
+        spBtn.classList.add('hidden');
+      } else {
+        const m = Math.floor(skTimerRemaining / 60);
+        const s = skTimerRemaining % 60;
+        disp.textContent = `${m}:${String(s).padStart(2, '0')}`;
+        disp.className = skTimerRemaining === 0
+          ? 'text-red-400 font-display text-xl font-extrabold tabular-nums animate-pulse'
+          : (skTimerRemaining <= 60 ? 'text-amber-400 font-display text-xl font-extrabold tabular-nums' : 't-accent font-display text-xl font-extrabold text-[#C4F042] tabular-nums');
+        spBtn.classList.remove('hidden');
+        spBtn.textContent = skTimerRunning ? 'Pause' : (skTimerRemaining === 0 ? 'Reset' : 'Start');
+      }
+      document.querySelectorAll('.sk-timer-preset').forEach(b => {
+        const mins = Number(b.getAttribute('data-sk-timer'));
+        const active = (mins === 0 && skTimerSecs === 0) || (mins > 0 && skTimerSecs === mins * 60);
+        b.className = active
+          ? 'sk-timer-preset lime-btn px-2 py-1 rounded-lg text-[10px] font-black cursor-pointer min-h-[28px]'
+          : 'sk-timer-preset surface-chip px-2 py-1 rounded-lg text-[10px] font-extrabold cursor-pointer min-h-[28px]';
+      });
+    }
+
+    function stopSkTimer() {
+      if (skTimerInterval) { clearInterval(skTimerInterval); skTimerInterval = null; }
+      skTimerRunning = false;
+      renderSkTimer();
+    }
+
+    function startSkTimer() {
+      if (skTimerSecs <= 0) return;
+      if (skTimerRemaining <= 0) skTimerRemaining = skTimerSecs;
+      if (skTimerInterval) clearInterval(skTimerInterval);
+      skTimerRunning = true;
+      renderSkTimer();
+      skTimerInterval = setInterval(() => {
+        skTimerRemaining = Math.max(0, skTimerRemaining - 1);
+        renderSkTimer();
+        if (skTimerRemaining === 0) {
+          stopSkTimer();
+          playSound('champion');
+          showToast('⏰ Round timer finished — finish the point!');
+          if (skVoiceEnabled && 'speechSynthesis' in window) {
+            try { window.speechSynthesis.speak(new SpeechSynthesisUtterance('Time! Finish the point.')); } catch (e) {}
+          }
+        }
+      }, 1000);
+    }
+
+    document.getElementById('btnSkBigToggle').addEventListener('click', () => {
+      setSkBigMode(!skBigMode);
+      playSound('click');
+    });
+    document.getElementById('btnSkVoiceToggle').addEventListener('click', (e) => {
+      skVoiceEnabled = !skVoiceEnabled;
+      const btn = e.currentTarget;
+      btn.setAttribute('aria-pressed', String(skVoiceEnabled));
+      btn.textContent = skVoiceEnabled ? '🔊' : '🔇';
+      btn.className = skVoiceEnabled
+        ? 'lime-btn px-2 py-1.5 rounded-lg text-[11px] font-black cursor-pointer min-h-[32px]'
+        : 'surface-chip px-2 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer min-h-[32px]';
+      if (skVoiceEnabled) speakSkScore();
+    });
+    document.querySelectorAll('.sk-timer-preset').forEach(b => {
+      b.addEventListener('click', () => {
+        const mins = Number(b.getAttribute('data-sk-timer'));
+        stopSkTimer();
+        skTimerSecs = mins * 60;
+        skTimerRemaining = skTimerSecs;
+        renderSkTimer();
+      });
+    });
+    document.getElementById('btnSkTimerStartPause').addEventListener('click', () => {
+      if (skTimerRunning) stopSkTimer();
+      else startSkTimer();
+    });
+
     // --- Live Tap-to-Scorekeeper ---
     function openScorekeeperModal(rIdx, mIdx) {
       if (!state.bracket) return;
@@ -6459,6 +6738,7 @@
         history: []
       };
       renderScorekeeper();
+      renderSkTimer();
       openModal('modalScorekeeper');
       requestSkWakeLock();
     }
@@ -6558,6 +6838,7 @@
         playSound('click');
       }
       renderScorekeeper();
+      speakSkScore();
     }
 
     document.getElementById('btnSkPlusA').addEventListener('click', () => skAddPoint(true, 1));
@@ -6570,6 +6851,7 @@
       advanceSkServer();
       playSound('click');
       renderScorekeeper();
+      speakSkScore();
     });
     document.getElementById('btnSkSwap').addEventListener('click', () => {
       if (!skState) return;
@@ -6689,11 +6971,47 @@
     function openPlayerStatsModal(playerId) {
       const p = state.players.find(pl => pl.id === playerId);
       if (!p) return;
-      const analytics = computeAnalytics();
+      const thisYearStr = String(new Date().getFullYear());
+      const tfLabel = statsTimeframe === 'year' ? thisYearStr : (statsTimeframe === '30d' ? 'Last 30d' : 'All-Time');
+      const allHistory = getEffectiveMatchHistory();
+      const scopedHistory = getFilteredHistoryByTimeframe(allHistory);
+      const analytics = computeAnalytics(scopedHistory);
       const rating = (analytics.ratings[p.id] || DEFAULT_RATING).toFixed(2);
-      const w = p.wins || 0, l = p.losses || 0, tot = w + l;
+
+      let w = p.wins || 0, l = p.losses || 0;
+      let diff = (p.pointsFor || 0) - (p.pointsAgainst || 0);
+      let games = p.gamesPlayed ?? p.weeksPlayed ?? 0;
+      let titles = p.titlesWon || 0;
+      if (statsTimeframe !== 'all') {
+        w = 0; l = 0; diff = 0; titles = 0;
+        const dates = new Set();
+        scopedHistory.forEach(m => {
+          const sA = Number(m.scoreA) || 0, sB = Number(m.scoreB) || 0;
+          const aWon = m.winnerSide === 'A' || (m.winnerSide !== 'B' && sA > sB);
+          if ((m.teamAIds || []).includes(p.id)) {
+            if (aWon) w++; else l++;
+            diff += sA - sB;
+            if (m.date) dates.add(m.date);
+          } else if ((m.teamBIds || []).includes(p.id)) {
+            if (!aWon) w++; else l++;
+            diff += sB - sA;
+            if (m.date) dates.add(m.date);
+          }
+        });
+        games = dates.size;
+        const cutoff30 = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+        const cleanMe = p.name.trim().toLowerCase();
+        (state.pastChampions || []).forEach(ch => {
+          const d = String(ch?.date || '');
+          const inRange = statsTimeframe === 'year' ? d.startsWith(thisYearStr) : (d >= cutoff30);
+          if (!inRange) return;
+          if ((ch.players || []).some(nm => String(nm || '').replace(/\s*\(Guest\)\s*$/i, '').trim().toLowerCase() === cleanMe)) {
+            titles++;
+          }
+        });
+      }
+      const tot = w + l;
       const pct = tot > 0 ? `${Math.round((w / tot) * 100)}%` : '—';
-      const diff = (p.pointsFor || 0) - (p.pointsAgainst || 0);
       const streak = analytics.streaks[p.id] || 0;
       const best = analytics.bestStreaks[p.id] || 0;
       const formArr = (analytics.form[p.id] || []).slice(-5);
@@ -6706,7 +7024,7 @@
       const recent = (analytics.recentMatches[p.id] || []).slice(0, 6);
 
       document.getElementById('playerStatsTitle').textContent = p.name;
-      document.getElementById('playerStatsSubtitle').textContent = `Dink Rating ${rating} · ${p.titlesWon || 0} Title${p.titlesWon === 1 ? '' : 's'} · ${p.gamesPlayed ?? p.weeksPlayed ?? 0} Sessions`;
+      document.getElementById('playerStatsSubtitle').textContent = `${tfLabel} · Dink Rating ${rating} · ${titles} Title${titles === 1 ? '' : 's'} · ${games} Session${games === 1 ? '' : 's'}`;
 
       document.getElementById('playerStatsContent').innerHTML = `
         <div class="grid grid-cols-4 gap-2 text-center">
@@ -6744,8 +7062,23 @@
       openPlayerStatsModal(row.getAttribute('data-open-player-stats'));
     });
 
-    // --- Past Champions Film / Highlight Link ---
+    // --- Past Champions Film / Highlight Link & Single-Entry Delete ---
     document.getElementById('pastChampionsContainer').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('button[data-delete-champ]');
+      if (delBtn) {
+        const idx = Number(delBtn.getAttribute('data-delete-champ'));
+        const item = state.pastChampions[idx];
+        if (!item) return;
+        requireOrganizerAuth(async () => {
+          if (!(await askConfirm(`Remove "${item.teamName}" (${formatDisplayDate(item.date)}) from Past Champions?`, { title: 'Remove Champion', confirmLabel: 'Remove', danger: true }))) return;
+          captureUndoSnapshot();
+          state.pastChampions.splice(idx, 1);
+          renderAll();
+          syncStateToServer('saveState');
+          showToast(`Removed ${item.teamName}.`, true);
+        });
+        return;
+      }
       const btn = e.target.closest('button[data-edit-champ-video]');
       if (!btn) return;
       const idx = Number(btn.getAttribute('data-edit-champ-video'));
