@@ -5296,10 +5296,25 @@
 
       document.getElementById('statTotalGames').textContent = String(filteredChamps.length);
       document.getElementById('statCrewSize').textContent = String(regulars.length);
-      const topWinner = regularsBase.slice().sort((a, b) => statsOf(b).titles - statsOf(a).titles)[0];
-      document.getElementById('statTitleLeader').textContent = (topWinner && statsOf(topWinner).titles > 0)
-        ? `${topWinner.name} (${statsOf(topWinner).titles}🏆)`
-        : '—';
+      const maxTitles = regularsBase.reduce((m, p) => Math.max(m, statsOf(p).titles), 0);
+      const titleLeaders = maxTitles > 0
+        ? regularsBase.filter(p => statsOf(p).titles === maxTitles).sort((a, b) => a.name.localeCompare(b.name))
+        : [];
+      const titleLeaderEl = document.getElementById('statTitleLeader');
+      if (titleLeaders.length === 1) {
+        titleLeaderEl.textContent = `${titleLeaders[0].name} (${maxTitles}🏆)`;
+        titleLeaderEl.title = `${titleLeaders[0].name} (${maxTitles})`;
+      } else if (titleLeaders.length === 2) {
+        const names = `${titleLeaders[0].name} & ${titleLeaders[1].name}`;
+        titleLeaderEl.textContent = `${names} (${maxTitles}🏆)`;
+        titleLeaderEl.title = `Tied: ${names} (${maxTitles})`;
+      } else if (titleLeaders.length >= 3) {
+        titleLeaderEl.textContent = `${titleLeaders.length}-way tie (${maxTitles}🏆)`;
+        titleLeaderEl.title = `Tied: ${titleLeaders.map(p => p.name).join(', ')} (${maxTitles})`;
+      } else {
+        titleLeaderEl.textContent = '—';
+        titleLeaderEl.title = '';
+      }
 
       document.getElementById('leaderboardBody').innerHTML = regulars.map((p, idx) => {
         const st = statsOf(p);
