@@ -8,8 +8,8 @@
   "display": "standalone",
   "display_override": ["standalone", "fullscreen"],
   "orientation": "any",
-  "background_color": "#0B0F14",
-  "theme_color": "#0B0F14",
+  "background_color": "#F2F6F3",
+  "theme_color": "#115740",
   "categories": ["sports", "social", "utilities"],
   "icons": [
     {

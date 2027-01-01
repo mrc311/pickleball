@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="court-night">
+<html lang="en" data-theme="wimbledon">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -17,7 +17,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Dink Ralley" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0B0F14" />
+  <meta name="theme-color" content="#115740" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
@@ -1625,7 +1625,7 @@
         </button>
         <button id="tabCrew" type="button" role="tab" aria-selected="false" aria-controls="viewCrew"
           class="nav-tab-btn relative px-3 lg:px-4 py-2 rounded-lg font-display text-base lg:text-lg font-bold uppercase tracking-wider text-slate-400 hover:text-white transition cursor-pointer whitespace-nowrap">
-          Crew
+          Admin
           <span class="nav-underline hidden absolute bottom-0 left-2 right-2 h-[2.5px] bg-[#C4F042] rounded-full"></span>
         </button>
       </nav>
@@ -1670,7 +1670,7 @@
                   <span class="block text-[10px] opacity-65">Slate · Optic Lime · Gold</span>
                 </span>
               </span>
-              <span class="theme-check t-accent text-[#C4F042] font-black">✓</span>
+              <span class="theme-check hidden t-accent text-[#C4F042] font-black">✓</span>
             </button>
             <button type="button" role="menuitem" data-select-theme="court-day"
               class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-[#212C38] flex items-center justify-between gap-2 cursor-pointer">
@@ -1747,7 +1747,7 @@
                   <span class="block text-[10px] opacity-65">Emerald · Purple · Gold</span>
                 </span>
               </span>
-              <span class="theme-check hidden t-accent text-[#C4F042] font-black">✓</span>
+              <span class="theme-check t-accent text-[#C4F042] font-black">✓</span>
             </button>
             <button type="button" role="menuitem" data-select-theme="carbon-volt"
               class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-[#212C38] flex items-center justify-between gap-2 cursor-pointer">
@@ -1982,6 +1982,20 @@
           <div id="sessionExtrasBar" class="hidden flex-wrap items-center gap-1.5 text-xs"></div>
           <div id="weatherStatusBanner" class="hidden items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold border"></div>
         </div>
+      </div>
+
+      <!-- Compact Gold-Trimmed Defending Champs Strip on RSVP Dashboard -->
+      <div id="rsvpDefendingChampsStrip" class="hidden gold-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#FDE047] via-[#F5C542] to-[#B45309] text-[#0B0F14] flex items-center justify-center text-base shrink-0">
+            🏆
+          </div>
+          <div class="min-w-0">
+            <div class="t-gold text-[9.5px] font-black uppercase tracking-[0.14em] text-[#F5C542] leading-tight">Defending Champs</div>
+            <div id="rsvpDefendingChampsNames" class="t-ink font-display text-lg sm:text-xl font-extrabold tracking-wide text-white leading-tight truncate"></div>
+          </div>
+        </div>
+        <div id="rsvpDefendingChampsMeta" class="t-gold text-[11px] font-bold text-[#FDE68A]/90 text-right shrink-0 whitespace-nowrap"></div>
       </div>
     </section>
 
@@ -2477,7 +2491,7 @@
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
         </svg>
-        <span>Crew</span>
+        <span>Admin</span>
       </button>
     </div>
   </nav>
@@ -3585,7 +3599,7 @@
     }
 
     function applyTheme(themeId, persist) {
-      const key = THEME_META[themeId] ? themeId : 'court-night';
+      const key = THEME_META[themeId] ? themeId : 'wimbledon';
       if (key === 'heritage') ensureHeritageFontLoaded();
       const meta = THEME_META[key];
       document.documentElement.setAttribute('data-theme', key);
@@ -3609,10 +3623,10 @@
 
     // Initialize saved theme immediately
     try {
-      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'court-night';
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'wimbledon';
       applyTheme(savedTheme, false);
     } catch (e) {
-      applyTheme('court-night', false);
+      applyTheme('wimbledon', false);
     }
     updateSoundUI();
 
@@ -5804,16 +5818,33 @@
       }
 
       const champStrip = document.getElementById('defendingChampsStrip');
+      const rsvpChampStrip = document.getElementById('rsvpDefendingChampsStrip');
       const latestChamp = state.pastChampions?.[0] || null;
       if (latestChamp) {
-        champStrip.classList.remove('hidden');
-        champStrip.classList.add('flex');
         const champPlayers = Array.isArray(latestChamp.players) ? latestChamp.players : [];
-        document.getElementById('defendingChampsNames').textContent = `${latestChamp.teamName || champPlayers.join(' & ')}`;
-        document.getElementById('defendingChampsMeta').textContent = `${formatDisplayDate(latestChamp.date)}${latestChamp.finalScore ? ` · ${latestChamp.finalScore}` : ''}`;
+        const champTitle = `${latestChamp.teamName || champPlayers.join(' & ')}`;
+        const champMeta = `${formatDisplayDate(latestChamp.date)}${latestChamp.finalScore ? ` · ${latestChamp.finalScore}` : ''}`;
+        if (champStrip) {
+          champStrip.classList.remove('hidden');
+          champStrip.classList.add('flex');
+          document.getElementById('defendingChampsNames').textContent = champTitle;
+          document.getElementById('defendingChampsMeta').textContent = champMeta;
+        }
+        if (rsvpChampStrip) {
+          rsvpChampStrip.classList.remove('hidden');
+          rsvpChampStrip.classList.add('flex');
+          document.getElementById('rsvpDefendingChampsNames').textContent = champTitle;
+          document.getElementById('rsvpDefendingChampsMeta').textContent = champMeta;
+        }
       } else {
-        champStrip.classList.add('hidden');
-        champStrip.classList.remove('flex');
+        if (champStrip) {
+          champStrip.classList.add('hidden');
+          champStrip.classList.remove('flex');
+        }
+        if (rsvpChampStrip) {
+          rsvpChampStrip.classList.add('hidden');
+          rsvpChampStrip.classList.remove('flex');
+        }
       }
 
       const pinIcon = document.getElementById('pinLockIcon');
