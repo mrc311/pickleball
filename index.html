@@ -765,6 +765,236 @@
     .form-pill-w { background: rgba(63, 143, 98, 0.9); color: #fff; }
     .form-pill-l { background: rgba(214, 69, 65, 0.9); color: #fff; }
 
+    /* ============================================================
+       FAMILY FIT CREW — UNIFIED DASHBOARD DESIGN SYSTEM
+       Concentric Rings · Gradient Hero · Crew Avatar Strip · 2x2 Stats
+    ============================================================ */
+    :root {
+      --ff-lime: #84CC16;
+      --ff-cyan: #22D3EE;
+      --ff-orange: #FB923C;
+      --ff-track: rgba(148, 163, 184, 0.22);
+      --ff-border-grad: linear-gradient(135deg, rgba(132, 204, 22, 0.52), rgba(34, 211, 238, 0.42), rgba(251, 146, 60, 0.52));
+    }
+    html[data-theme="court-day"],
+    html[data-theme="heritage"],
+    html[data-theme="minimal"],
+    html[data-theme="sunset-clay"],
+    html[data-theme="high-vis"],
+    html[data-theme="wimbledon"],
+    html[data-theme="desert-palm"] {
+      --ff-track: rgba(15, 23, 42, 0.12);
+      --ff-border-grad: linear-gradient(135deg, var(--accent), var(--gold));
+    }
+    .dash-greeting-wrap { padding: 0 2px; }
+    .dash-greeting {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+    .dash-subgreeting {
+      margin: 3px 0 0 0;
+      font-size: 0.80rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .dash-subgreeting strong {
+      color: var(--text-primary);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .dash-hero-border {
+      position: relative;
+      border-radius: 19px;
+      padding: 1px;
+      background: var(--ff-border-grad);
+      box-shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.55), 0 0 28px -14px rgba(132, 204, 22, 0.18), 0 0 24px -14px rgba(34, 211, 238, 0.16);
+    }
+    .dash-hero-card {
+      background: var(--bg-surface);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    @media (min-width: 640px) {
+      .dash-hero-card { padding: 16px 18px; }
+    }
+    .dash-hero-top {
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .dash-hero-top { grid-template-columns: 132px minmax(0, 1fr); gap: 18px; }
+    }
+    .dash-rings-wrap {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+    @media (min-width: 640px) {
+      .dash-rings-wrap { width: 132px; height: 132px; }
+    }
+    .dash-rings-svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+    .dash-ring-track { fill: none; stroke: var(--ff-track); }
+    .dash-ring-prog { fill: none; stroke-linecap: round; transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+    .dash-rings-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .dash-rings-pct {
+      font-size: 1.05rem; font-weight: 900; color: var(--text-primary);
+      letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums;
+    }
+    .dash-rings-label {
+      font-size: 0.56rem; font-weight: 800; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-secondary); margin-top: 2px;
+    }
+    .dash-legend-col { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .dash-legend-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.78rem; }
+    .dash-legend-left { display: inline-flex; align-items: center; gap: 7px; min-width: 0; color: var(--text-primary); font-weight: 700; }
+    .dash-legend-dot {
+      width: 22px; height: 22px; border-radius: 7px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .dash-legend-dot.lime { background: rgba(132, 204, 22, 0.16); color: var(--ff-lime); }
+    .dash-legend-dot.cyan { background: rgba(34, 211, 238, 0.16); color: var(--ff-cyan); }
+    .dash-legend-dot.orange { background: rgba(251, 146, 60, 0.16); color: var(--ff-orange); }
+    .dash-legend-val { font-size: 0.76rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .dash-legend-val.lime { color: var(--ff-lime); }
+    .dash-legend-val.cyan { color: var(--ff-cyan); }
+    .dash-legend-val.orange { color: var(--ff-orange); }
+    html[data-theme="court-day"] .dash-legend-val.lime,
+    html[data-theme="heritage"] .dash-legend-val.lime,
+    html[data-theme="minimal"] .dash-legend-val.lime,
+    html[data-theme="sunset-clay"] .dash-legend-val.lime,
+    html[data-theme="high-vis"] .dash-legend-val.lime,
+    html[data-theme="wimbledon"] .dash-legend-val.lime,
+    html[data-theme="desert-palm"] .dash-legend-val.lime { color: #15803D; }
+    html[data-theme="court-day"] .dash-legend-val.cyan,
+    html[data-theme="heritage"] .dash-legend-val.cyan,
+    html[data-theme="minimal"] .dash-legend-val.cyan,
+    html[data-theme="sunset-clay"] .dash-legend-val.cyan,
+    html[data-theme="high-vis"] .dash-legend-val.cyan,
+    html[data-theme="wimbledon"] .dash-legend-val.cyan,
+    html[data-theme="desert-palm"] .dash-legend-val.cyan { color: #0369A1; }
+    html[data-theme="court-day"] .dash-legend-val.orange,
+    html[data-theme="heritage"] .dash-legend-val.orange,
+    html[data-theme="minimal"] .dash-legend-val.orange,
+    html[data-theme="sunset-clay"] .dash-legend-val.orange,
+    html[data-theme="high-vis"] .dash-legend-val.orange,
+    html[data-theme="wimbledon"] .dash-legend-val.orange,
+    html[data-theme="desert-palm"] .dash-legend-val.orange { color: #C2410C; }
+    .dash-legend-summary {
+      padding-top: 6px; border-top: 1px solid var(--border-subtle);
+      font-size: 0.72rem; color: var(--text-secondary); font-variant-numeric: tabular-nums;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dash-encourage-banner {
+      display: flex; align-items: flex-start; gap: 9px;
+      margin-top: 12px; padding: 9px 11px; border-radius: 12px;
+      background: var(--bg-recessed); border: 1px solid var(--border-subtle);
+      font-size: 0.76rem; line-height: 1.38; color: var(--text-primary);
+    }
+    .dash-encourage-icon {
+      width: 22px; height: 22px; border-radius: 7px;
+      background: rgba(251, 146, 60, 0.16); color: var(--ff-orange);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .dash-crew-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle);
+    }
+    .dash-crew-avatars {
+      display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
+      overflow-x: auto; scrollbar-width: none; padding-bottom: 1px;
+    }
+    .dash-crew-avatars::-webkit-scrollbar { display: none; }
+    .dash-member-chip {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      flex-shrink: 0; background: transparent; border: none; padding: 0; cursor: pointer;
+    }
+    .dash-avatar-ring {
+      width: 36px; height: 36px; border-radius: 9999px; padding: 2px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--ff-track);
+    }
+    .dash-avatar-ring.ring-in { background: linear-gradient(135deg, #84CC16, #22C55E); }
+    .dash-avatar-ring.ring-here { background: linear-gradient(135deg, #84CC16, #22D3EE); box-shadow: 0 0 10px rgba(34, 211, 238, 0.35); }
+    .dash-avatar-ring.ring-wl { background: linear-gradient(135deg, #22D3EE, #38BDF8); }
+    .dash-avatar-ring.ring-nr { background: linear-gradient(135deg, #FBBF24, #FB923C); }
+    .dash-avatar-inner {
+      width: 100%; height: 100%; border-radius: 9999px;
+      border: 2px solid var(--bg-surface);
+      background: var(--bg-surface-2); color: var(--text-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.66rem; font-weight: 800;
+    }
+    .dash-member-name {
+      font-size: 0.63rem; font-weight: 700; color: var(--text-secondary);
+      max-width: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dash-crew-divider { width: 1px; height: 38px; background: var(--border-subtle); flex-shrink: 0; }
+    .dash-play-btn {
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+      border-radius: 12px; padding: 7px 10px; min-width: 68px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer; color: var(--accent); flex-shrink: 0;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .dash-play-btn:active { transform: scale(0.95); }
+    .dash-play-btn span { font-size: 0.64rem; font-weight: 800; line-height: 1.1; color: var(--text-primary); }
+    .dash-stats-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    }
+    .dash-stat-card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: 16px; padding: 12px 13px;
+      display: flex; flex-direction: column; gap: 6px; min-width: 0;
+      box-shadow: var(--shadow-card);
+    }
+    .dash-stat-top {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.72rem; font-weight: 700; color: var(--text-secondary);
+    }
+    .dash-stat-ico {
+      width: 22px; height: 22px; border-radius: 7px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .dash-stat-ico.lime { background: rgba(132, 204, 22, 0.15); color: var(--ff-lime); }
+    .dash-stat-ico.cyan { background: rgba(34, 211, 238, 0.15); color: var(--ff-cyan); }
+    .dash-stat-ico.orange { background: rgba(251, 146, 60, 0.15); color: var(--ff-orange); }
+    .dash-stat-ico.gold { background: rgba(245, 197, 66, 0.16); color: var(--gold); }
+    .dash-stat-val {
+      font-size: 1.25rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15;
+      color: var(--text-primary); font-variant-numeric: tabular-nums;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dash-stat-val .denom { font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); }
+    .dash-stat-bar-track {
+      width: 100%; height: 5px; border-radius: 9999px; background: var(--ff-track); overflow: hidden;
+    }
+    .dash-stat-bar-fill {
+      height: 100%; border-radius: 9999px;
+      background: linear-gradient(90deg, var(--ff-lime) 0%, var(--ff-cyan) 100%);
+      transition: width 0.5s ease;
+    }
+    .dash-stat-bar-fill.cyan { background: var(--ff-cyan); }
+    .dash-stat-bar-fill.orange { background: var(--ff-orange); }
+    .dash-stat-bar-fill.gold { background: var(--gold); }
+    .dash-stat-delta {
+      font-size: 0.70rem; font-weight: 600; color: var(--text-secondary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
     * { box-sizing: border-box; }
     html {
       background-color: var(--bg-void);
@@ -1622,61 +1852,137 @@
   <!-- Main Workspace Shell -->
   <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 space-y-3.5">
 
-    <!-- Scoreboard Matchday Hero Bar (RSVP tab only) -->
-    <section id="heroMatchday" class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-2 relative overflow-hidden">
-      <div class="flex items-center gap-2 flex-wrap min-w-0">
-        <h1 class="t-ink font-display text-xl sm:text-2xl font-extrabold uppercase tracking-wide text-white leading-none">
-          Weekly Matchday
-        </h1>
-        <span id="courtReadinessPill" class="t-accent inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#C4F042]/[0.12] text-[#C4F042] border border-[#C4F042]/30 text-[10px] font-extrabold uppercase tracking-wider">
+    <!-- Unified Family-Fit-Style Matchday Dashboard Hero (RSVP tab only) -->
+    <section id="heroMatchday" class="space-y-2.5">
+      <div class="dash-greeting-wrap flex items-end justify-between gap-2 flex-wrap">
+        <div class="min-w-0">
+          <h1 id="dashGreeting" class="dash-greeting font-display uppercase tracking-wide">Weekly Matchday</h1>
+          <p id="dashSubgreeting" class="dash-subgreeting">Overall readiness: <strong>0%</strong> toward full courts</p>
+        </div>
+        <span id="courtReadinessPill" class="t-accent inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#C4F042]/[0.12] text-[#C4F042] border border-[#C4F042]/30 text-[10px] font-extrabold uppercase tracking-wider shrink-0">
           <span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>
           <span>Open RSVP</span>
         </span>
-        <span id="heroStatsBadge" class="t-muted text-[11px] font-bold text-slate-400 tabular-nums">
-          0 going · 0 sitting out · 0 no response
-        </span>
       </div>
 
-      <!-- Session Date + Add to Cal (one line) & Location Pill -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-        <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
-          <button id="btnHeroDate" type="button"
-            class="hero-date-pill inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0E1319] hover:bg-[#19222C] text-slate-100 font-semibold text-xs sm:text-sm border border-slate-700/75 transition cursor-pointer text-left active:scale-[0.99] min-h-[40px] min-w-0 flex-1 sm:flex-initial">
-            <svg class="t-accent w-4 h-4 shrink-0 text-[#C4F042]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span id="displayDateTime" class="truncate">Sun, Nov 22, 2026 · 10:00 AM · Eastern time</span>
-          </button>
+      <div class="dash-hero-border">
+        <div class="dash-hero-card space-y-3">
+          <!-- Concentric Rings + Legend -->
+          <div class="dash-hero-top">
+            <div class="dash-rings-wrap" aria-label="Matchday readiness progress rings">
+              <svg class="dash-rings-svg" viewBox="0 0 140 140" role="img" aria-label="Progress rings for Courts, Replied, and Checked In">
+                <defs>
+                  <linearGradient id="drRingLime" x1="0" y1="0" x2="140" y2="140" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#84CC16" />
+                    <stop offset="100%" stop-color="#22C55E" />
+                  </linearGradient>
+                  <linearGradient id="drRingCyan" x1="0" y1="0" x2="140" y2="140" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#22D3EE" />
+                    <stop offset="100%" stop-color="#06B6D4" />
+                  </linearGradient>
+                  <linearGradient id="drRingOrange" x1="0" y1="0" x2="140" y2="140" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FB923C" />
+                    <stop offset="100%" stop-color="#F97316" />
+                  </linearGradient>
+                </defs>
+                <circle class="dash-ring-track" cx="70" cy="70" r="57" stroke-width="10" />
+                <circle class="dash-ring-prog" id="dashRingCourts" cx="70" cy="70" r="57" stroke="url(#drRingLime)" stroke-width="10" stroke-dasharray="358.14" stroke-dashoffset="358.14" />
+                <circle class="dash-ring-track" cx="70" cy="70" r="43" stroke-width="10" />
+                <circle class="dash-ring-prog" id="dashRingReplied" cx="70" cy="70" r="43" stroke="url(#drRingCyan)" stroke-width="10" stroke-dasharray="270.18" stroke-dashoffset="270.18" />
+                <circle class="dash-ring-track" cx="70" cy="70" r="29" stroke-width="10" />
+                <circle class="dash-ring-prog" id="dashRingInner" cx="70" cy="70" r="29" stroke="url(#drRingOrange)" stroke-width="10" stroke-dasharray="182.21" stroke-dashoffset="182.21" />
+              </svg>
+              <div class="dash-rings-center">
+                <span id="dashRingsPct" class="dash-rings-pct">0%</span>
+                <span class="dash-rings-label">Ready</span>
+              </div>
+            </div>
 
-          <button id="btnAddToCalendar" type="button"
-            class="surface-chip t-accent inline-flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl bg-[#1A232D] hover:bg-[#232F3C] text-[#C4F042] border border-[#C4F042]/30 transition cursor-pointer active:scale-[0.97] min-h-[40px] shrink-0 whitespace-nowrap">
-            📅 <span>Add to Cal</span>
-          </button>
-        </div>
+            <div class="dash-legend-col">
+              <div class="dash-legend-item">
+                <span class="dash-legend-left">
+                  <span class="dash-legend-dot lime" aria-hidden="true">🎾</span>
+                  Courts
+                </span>
+                <span id="dashLegCourts" class="dash-legend-val lime">0%</span>
+              </div>
+              <div class="dash-legend-item">
+                <span class="dash-legend-left">
+                  <span class="dash-legend-dot cyan" aria-hidden="true">✓</span>
+                  Replied
+                </span>
+                <span id="dashLegReplied" class="dash-legend-val cyan">0%</span>
+              </div>
+              <div class="dash-legend-item">
+                <span class="dash-legend-left">
+                  <span class="dash-legend-dot orange" aria-hidden="true">⚡</span>
+                  <span id="dashLegInnerLabel">Checked In</span>
+                </span>
+                <span id="dashLegInner" class="dash-legend-val orange">0%</span>
+              </div>
+              <div id="heroStatsBadge" class="dash-legend-summary">
+                0 going · 0 sitting out · 0 no response
+              </div>
+            </div>
+          </div>
 
-        <div class="hero-date-pill inline-flex items-center rounded-xl bg-[#0E1319] border border-slate-700/75 overflow-hidden min-h-[40px]">
-          <a id="displayLocationLink" href="https://maps.apple.com/?q=The+Springs" target="_blank" rel="noopener noreferrer"
-            class="hero-loc-link inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-bold text-white hover:opacity-80 transition flex-1 min-w-0">
-            <svg class="t-accent w-4 h-4 shrink-0 text-[#C4F042]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            <span id="displayLocationName" class="truncate">The Springs</span>
-            <span class="t-accent text-[#C4F042] text-xs font-black shrink-0">↗</span>
-          </a>
-          <button id="btnHeroLocationEdit" type="button" title="Edit location" aria-label="Edit location"
-            class="t-accent px-3 py-2 border-l border-slate-700/40 hover:opacity-75 text-[#C4F042] transition cursor-pointer min-h-[40px]">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-            </svg>
-          </button>
+          <!-- Smart Encouragement Banner -->
+          <div id="dashEncourageBanner" class="dash-encourage-banner" style="margin-top:0">
+            <span class="dash-encourage-icon" aria-hidden="true">⚡</span>
+            <span id="dashEncourageText">Tap your name below to RSVP for the week!</span>
+          </div>
+
+          <!-- Horizontal Crew Avatar Status Strip + Quick Open Play -->
+          <div class="dash-crew-row" style="margin-top:0">
+            <div id="dashCrewAvatars" class="dash-crew-avatars" aria-label="Crew status overview"></div>
+            <div class="dash-crew-divider" aria-hidden="true"></div>
+            <button id="btnDashOpenPlay" type="button" class="dash-play-btn" aria-label="Open Play brackets">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span>Open Play</span>
+            </button>
+          </div>
+
+          <!-- Session Date + Add to Cal (one line) & Location Pill -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-slate-500/20">
+            <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-initial">
+              <button id="btnHeroDate" type="button"
+                class="hero-date-pill inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0E1319] hover:bg-[#19222C] text-slate-100 font-semibold text-xs sm:text-sm border border-slate-700/75 transition cursor-pointer text-left active:scale-[0.99] min-h-[38px] min-w-0 flex-1 sm:flex-initial">
+                <svg class="t-accent w-4 h-4 shrink-0 text-[#C4F042]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="displayDateTime" class="truncate">Sun, Nov 22, 2026 · 10:00 AM · Eastern time</span>
+              </button>
+
+              <button id="btnAddToCalendar" type="button"
+                class="surface-chip t-accent inline-flex items-center justify-center gap-1 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-2 rounded-xl bg-[#1A232D] hover:bg-[#232F3C] text-[#C4F042] border border-[#C4F042]/30 transition cursor-pointer active:scale-[0.97] min-h-[38px] shrink-0 whitespace-nowrap">
+                📅 <span>Add to Cal</span>
+              </button>
+            </div>
+
+            <div class="hero-date-pill inline-flex items-center rounded-xl bg-[#0E1319] border border-slate-700/75 overflow-hidden min-h-[38px]">
+              <a id="displayLocationLink" href="https://maps.apple.com/?q=The+Springs" target="_blank" rel="noopener noreferrer"
+                class="hero-loc-link inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-bold text-white hover:opacity-80 transition flex-1 min-w-0">
+                <svg class="t-accent w-4 h-4 shrink-0 text-[#C4F042]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span id="displayLocationName" class="truncate">The Springs</span>
+                <span class="t-accent text-[#C4F042] text-xs font-black shrink-0">↗</span>
+              </a>
+              <button id="btnHeroLocationEdit" type="button" title="Edit location" aria-label="Edit location"
+                class="t-accent px-3 py-2 border-l border-slate-700/40 hover:opacity-75 text-[#C4F042] transition cursor-pointer min-h-[38px]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional Session Extras & Weather Alert -->
+          <div id="sessionExtrasBar" class="hidden flex-wrap items-center gap-1.5 text-xs"></div>
+          <div id="weatherStatusBanner" class="hidden items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold border"></div>
         </div>
       </div>
-
-      <!-- Optional Session Extras: Cap/Waitlist, Pod, Match Note, Hangout Spot -->
-      <div id="sessionExtrasBar" class="hidden flex-wrap items-center gap-1.5 text-xs"></div>
-      <!-- Weather / Court Status Alert Banner (shown when Delayed or Canceled) -->
-      <div id="weatherStatusBanner" class="hidden items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold border"></div>
     </section>
 
     <!-- VIEW 1: Clubhouse & Roll Call -->
@@ -1780,6 +2086,40 @@
             </button>
           </div>
         </section>
+
+        <!-- Compact 2x2 Snapshot Grid (Family Fit Crew philosophy) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="t-muted text-[11px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Your Snapshot</span>
+            <button type="button" id="btnSnapshotOpenStats" class="t-accent text-[11px] font-bold hover:opacity-80 cursor-pointer">Full Stats ›</button>
+          </div>
+          <div class="dash-stats-grid" id="dashSnapshotGrid">
+            <div class="dash-stat-card">
+              <div class="dash-stat-top"><span class="dash-stat-ico lime">🎾</span>Court Fill</div>
+              <div id="dashStatCourtVal" class="dash-stat-val">0 <span class="denom">/ 4</span></div>
+              <div class="dash-stat-bar-track"><div id="dashStatCourtBar" class="dash-stat-bar-fill" style="width:0%"></div></div>
+              <div id="dashStatCourtSub" class="dash-stat-delta">Need 4 for 2v2</div>
+            </div>
+            <div class="dash-stat-card">
+              <div class="dash-stat-top"><span class="dash-stat-ico cyan">✓</span>Replied</div>
+              <div id="dashStatReplyVal" class="dash-stat-val">0 <span class="denom">/ 0</span></div>
+              <div class="dash-stat-bar-track"><div id="dashStatReplyBar" class="dash-stat-bar-fill cyan" style="width:0%"></div></div>
+              <div id="dashStatReplySub" class="dash-stat-delta">Waiting on crew</div>
+            </div>
+            <div class="dash-stat-card">
+              <div class="dash-stat-top"><span class="dash-stat-ico orange">⚡</span><span id="dashStatInnerTitle">Here Now</span></div>
+              <div id="dashStatInnerVal" class="dash-stat-val">0 <span class="denom">/ 0</span></div>
+              <div class="dash-stat-bar-track"><div id="dashStatInnerBar" class="dash-stat-bar-fill orange" style="width:0%"></div></div>
+              <div id="dashStatInnerSub" class="dash-stat-delta">Tap Here in Roll Call</div>
+            </div>
+            <div class="dash-stat-card">
+              <div class="dash-stat-top"><span class="dash-stat-ico gold">★</span><span id="dashStatMeTitle">Season</span></div>
+              <div id="dashStatMeVal" class="dash-stat-val">—</div>
+              <div class="dash-stat-bar-track"><div id="dashStatMeBar" class="dash-stat-bar-fill gold" style="width:0%"></div></div>
+              <div id="dashStatMeSub" class="dash-stat-delta">Pick your name</div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Right Column: The Roll Call -->
@@ -5186,8 +5526,159 @@
       const notGoingCount = state.players.filter(p => p.status === 'not_going').length;
       const undecidedCount = state.players.filter(p => p.status === 'undecided').length;
       document.getElementById('heroStatsBadge').textContent = cap > 0
-        ? `${confirmed.length}/${cap} confirmed${waitlist.length ? ` · ${waitlist.length} waitlisted` : ''} · ${notGoingCount} out · ${undecidedCount} no response`
-        : `${goingCount} going · ${notGoingCount} sitting out · ${undecidedCount} no response`;
+        ? `${confirmed.length}/${cap} confirmed${waitlist.length ? ` · ${waitlist.length} waitlisted` : ''} · ${notGoingCount} out · ${undecidedCount} no reply`
+        : `${goingCount} going · ${notGoingCount} out · ${undecidedCount} no reply`;
+
+      // --- Family-Fit-Style Rings, Greeting, Encouragement, Avatar Strip & 2x2 Snapshot ---
+      const mePlayer = state.players.find(p => p.id === localPrefs.selectedPlayerId);
+      const greetEl = document.getElementById('dashGreeting');
+      if (greetEl) {
+        greetEl.textContent = mePlayer ? `Hey, ${mePlayer.name}!` : 'Weekly Matchday';
+      }
+      const regularsAll = state.players.filter(p => !p.isGuest);
+      const repliedCount = regularsAll.filter(p => p.status !== 'undecided').length;
+      const repliedPct = regularsAll.length ? Math.round((repliedCount / regularsAll.length) * 100) : 0;
+
+      const courtTarget = cap > 0
+        ? cap
+        : (confirmed.length < 4 ? 4 : Math.max(4, Math.ceil(confirmed.length / 4) * 4));
+      const courtPct = Math.min(100, Math.round((confirmed.length / Math.max(1, courtTarget)) * 100));
+
+      const hasLiveBracket = Boolean(state.bracket?.rounds?.length);
+      let innerPct = 0, innerNum = 0, innerDen = 0, innerLabel = 'Checked In';
+      const checkedCount = confirmed.filter(p => p.checkedIn).length;
+      if (hasLiveBracket) {
+        const allMatches = state.bracket.rounds.flatMap(r => r.matches).filter(m => !m.isBye);
+        innerDen = allMatches.length;
+        innerNum = allMatches.filter(m => Boolean(m.winnerId)).length;
+        innerPct = innerDen ? Math.round((innerNum / innerDen) * 100) : 0;
+        innerLabel = 'Matches';
+      } else {
+        innerDen = confirmed.length;
+        innerNum = checkedCount;
+        innerPct = innerDen ? Math.round((innerNum / innerDen) * 100) : 0;
+      }
+
+      const overallPct = hasLiveBracket
+        ? Math.round((courtPct + repliedPct + innerPct) / 3)
+        : Math.round((courtPct * 0.5 + repliedPct * 0.5));
+      const subGreetEl = document.getElementById('dashSubgreeting');
+      if (subGreetEl) {
+        subGreetEl.innerHTML = hasLiveBracket
+          ? `Matchday live: <strong>${innerNum}/${innerDen}</strong> matches done • <strong>${confirmed.length}</strong> in`
+          : `Overall readiness: <strong>${overallPct}%</strong> • <strong>${confirmed.length}</strong> confirmed for courts`;
+      }
+      const setRing = (id, circ, pct) => {
+        const c = document.getElementById(id);
+        if (c) c.setAttribute('stroke-dashoffset', String((circ * (1 - Math.max(0, Math.min(100, pct)) / 100)).toFixed(2)));
+      };
+      setRing('dashRingCourts', 358.14, courtPct);
+      setRing('dashRingReplied', 270.18, repliedPct);
+      setRing('dashRingInner', 182.21, innerPct);
+      const pctEl = document.getElementById('dashRingsPct');
+      if (pctEl) pctEl.textContent = `${overallPct}%`;
+      const lc = document.getElementById('dashLegCourts'); if (lc) lc.textContent = `${courtPct}%`;
+      const lr = document.getElementById('dashLegReplied'); if (lr) lr.textContent = `${repliedPct}%`;
+      const li = document.getElementById('dashLegInner'); if (li) li.textContent = `${innerPct}%`;
+      const lil = document.getElementById('dashLegInnerLabel'); if (lil) lil.textContent = innerLabel;
+
+      const encEl = document.getElementById('dashEncourageText');
+      if (encEl) {
+        const cs = state.session.courtStatus || 'clear';
+        if (cs === 'canceled') {
+          encEl.innerHTML = `<strong>Rained out!</strong> Courts canceled${state.session.matchNote ? ` — ${escapeHtml(state.session.matchNote)}` : '. See you next week!'}`;
+        } else if (cs === 'delay') {
+          encEl.innerHTML = `<strong>Weather delay:</strong> Courts are wet${state.session.matchNote ? ` — ${escapeHtml(state.session.matchNote)}` : '. Check group chat for start time.'}`;
+        } else if (hasLiveBracket) {
+          encEl.innerHTML = innerNum >= innerDen && innerDen > 0
+            ? `<strong>All matches complete!</strong> Open <strong>Play</strong> to save today's champions to Season Stats.`
+            : `<strong>Bracket is live!</strong> ${innerNum}/${innerDen} finished — tap <strong>Open Play</strong> to score courts.`;
+        } else if (confirmed.length < 3) {
+          encEl.innerHTML = `Need <strong>${3 - confirmed.length} more</strong> to start rotating courts. Nudge undecided crew from the <strong>Crew</strong> tab!`;
+        } else if (confirmed.length % 4 !== 0 && cap === 0) {
+          const need = 4 - (confirmed.length % 4);
+          encEl.innerHTML = `<strong>${need} more</strong> for ${Math.ceil(confirmed.length / 4)} full 2v2 courts — or play <strong>2v2 + 1v1</strong> right now (no 1v2!).`;
+        } else if (undecidedCount === 0) {
+          encEl.innerHTML = `<strong>Everyone replied!</strong> Ready to build brackets in <strong>Play</strong>.`;
+        } else {
+          encEl.innerHTML = `<strong>${confirmed.length} confirmed</strong> and rolling! Waiting on <strong>${undecidedCount}</strong> more repl${undecidedCount === 1 ? 'y' : 'ies'}.`;
+        }
+      }
+
+      const avatarsEl = document.getElementById('dashCrewAvatars');
+      if (avatarsEl) {
+        const { waitlistMap } = getConfirmedAndWaitlist();
+        const ordered = state.players.slice().sort((a, b) => {
+          const rank = p => p.status === 'going' ? (p.checkedIn ? 0 : (waitlistMap[p.id] ? 2 : 1)) : (p.status === 'undecided' ? 3 : 4);
+          return rank(a) - rank(b) || a.name.localeCompare(b.name);
+        });
+        avatarsEl.innerHTML = ordered.map(p => {
+          const rCls = p.status === 'going'
+            ? (p.checkedIn ? 'ring-here' : (waitlistMap[p.id] ? 'ring-wl' : 'ring-in'))
+            : (p.status === 'undecided' ? 'ring-nr' : '');
+          const shortName = p.name.split(/\s+/)[0];
+          return `
+            <button type="button" class="dash-member-chip" data-dash-player="${escapeHtml(p.id)}" title="${escapeHtml(p.name)} — tap for stats">
+              <span class="dash-avatar-ring ${rCls}"><span class="dash-avatar-inner">${escapeHtml(getInitials(p.name))}</span></span>
+              <span class="dash-member-name">${escapeHtml(shortName)}</span>
+            </button>`;
+        }).join('');
+      }
+
+      // 2x2 Snapshot cards
+      const scv = document.getElementById('dashStatCourtVal');
+      const scb = document.getElementById('dashStatCourtBar');
+      const scs = document.getElementById('dashStatCourtSub');
+      if (scv && scb && scs) {
+        scv.innerHTML = `${confirmed.length} <span class="denom">/ ${courtTarget}</span>`;
+        scb.style.width = `${courtPct}%`;
+        scs.textContent = confirmed.length >= courtTarget
+          ? `${Math.floor(confirmed.length / 4)} full court${Math.floor(confirmed.length / 4) === 1 ? '' : 's'} ready`
+          : `${courtTarget - confirmed.length} more for full set`;
+      }
+      const srv = document.getElementById('dashStatReplyVal');
+      const srb = document.getElementById('dashStatReplyBar');
+      const srs = document.getElementById('dashStatReplySub');
+      if (srv && srb && srs) {
+        srv.innerHTML = `${repliedCount} <span class="denom">/ ${regularsAll.length}</span>`;
+        srb.style.width = `${repliedPct}%`;
+        srs.textContent = undecidedCount > 0 ? `${undecidedCount} still pending` : 'All regulars replied!';
+      }
+      const sit = document.getElementById('dashStatInnerTitle');
+      const siv = document.getElementById('dashStatInnerVal');
+      const sib = document.getElementById('dashStatInnerBar');
+      const sis = document.getElementById('dashStatInnerSub');
+      if (sit && siv && sib && sis) {
+        sit.textContent = hasLiveBracket ? 'Matches Done' : 'Here Now';
+        siv.innerHTML = `${innerNum} <span class="denom">/ ${innerDen}</span>`;
+        sib.style.width = `${innerPct}%`;
+        sis.textContent = hasLiveBracket
+          ? (innerNum >= innerDen && innerDen > 0 ? 'All games final!' : `${innerDen - innerNum} remaining`)
+          : (checkedCount > 0 ? 'Checked in at courts' : 'Tap Here in Roll Call');
+      }
+      const smt = document.getElementById('dashStatMeTitle');
+      const smv = document.getElementById('dashStatMeVal');
+      const smb = document.getElementById('dashStatMeBar');
+      const sms = document.getElementById('dashStatMeSub');
+      if (smt && smv && smb && sms) {
+        if (mePlayer) {
+          const an = computeAnalytics();
+          const rtg = (an.ratings[mePlayer.id] || DEFAULT_RATING).toFixed(2);
+          const mw = mePlayer.wins || 0, ml = mePlayer.losses || 0, mtot = mw + ml;
+          const pct = mtot > 0 ? Math.round((mw / mtot) * 100) : 0;
+          const strk = an.streaks[mePlayer.id] || 0;
+          smt.textContent = mePlayer.name.split(/\s+/)[0];
+          smv.innerHTML = `${rtg} <span class="denom">rtg</span>`;
+          smb.style.width = `${mtot > 0 ? pct : 0}%`;
+          sms.textContent = mtot > 0 ? `${mw}-${ml} (${pct}%)${strk >= 2 ? ` · 🔥${strk}` : ''}` : 'No saved games yet';
+        } else {
+          const totalGames = state.pastChampions?.length || 0;
+          smt.textContent = 'Season';
+          smv.innerHTML = `${totalGames} <span class="denom">games</span>`;
+          smb.style.width = `${Math.min(100, totalGames * 8)}%`;
+          sms.textContent = 'Pick your name above';
+        }
+      }
 
       const menuPodBadge = document.getElementById('menuPodBadge');
       if (menuPodBadge) menuPodBadge.textContent = ACTIVE_POD === 'default' ? 'Main' : ACTIVE_POD;
@@ -6342,6 +6833,23 @@
     document.getElementById('tabBracket').addEventListener('click', () => { localPrefs.activeTab = 'bracket'; saveLocalPrefs(); renderTabs(); });
     document.getElementById('tabLeaderboard').addEventListener('click', () => { localPrefs.activeTab = 'leaderboard'; saveLocalPrefs(); renderTabs(); });
     document.getElementById('tabCrew').addEventListener('click', () => { localPrefs.activeTab = 'crew'; saveLocalPrefs(); renderTabs(); renderCrewView(); });
+
+    const dashPlayBtn = document.getElementById('btnDashOpenPlay');
+    if (dashPlayBtn) dashPlayBtn.addEventListener('click', () => {
+      localPrefs.activeTab = 'bracket'; saveLocalPrefs(); renderTabs(); playSound('click');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    const dashStatsBtn = document.getElementById('btnSnapshotOpenStats');
+    if (dashStatsBtn) dashStatsBtn.addEventListener('click', () => {
+      localPrefs.activeTab = 'leaderboard'; saveLocalPrefs(); renderTabs(); playSound('click');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    const dashAvatarsEl = document.getElementById('dashCrewAvatars');
+    if (dashAvatarsEl) dashAvatarsEl.addEventListener('click', (e) => {
+      const chip = e.target.closest('button[data-dash-player]');
+      if (!chip) return;
+      openPlayerStatsModal(chip.getAttribute('data-dash-player'));
+    });
 
     // One-tap pill name picker ("Who are you?")
     document.getElementById('playerPickPills').addEventListener('click', (e) => {
