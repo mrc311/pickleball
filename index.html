@@ -1867,6 +1867,18 @@
 
       <div class="dash-hero-border">
         <div class="dash-hero-card space-y-3">
+          <!-- Integrated Defending Champs Header Row (theme-matched) -->
+          <div id="rsvpDefendingChampsStrip" class="hidden items-center justify-between gap-2.5 pb-2.5 border-b" style="border-color: var(--border-subtle);">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0" style="background: var(--accent-soft); color: var(--accent);" aria-hidden="true">🏆</span>
+              <div class="min-w-0">
+                <div class="text-[9.5px] font-black uppercase tracking-[0.14em] leading-tight" style="color: var(--gold-ink);">Defending Champs</div>
+                <div id="rsvpDefendingChampsNames" class="font-display text-base sm:text-lg font-extrabold tracking-wide leading-tight truncate" style="color: var(--text-primary);"></div>
+              </div>
+            </div>
+            <div id="rsvpDefendingChampsMeta" class="text-[11px] font-bold text-right shrink-0 whitespace-nowrap tabular-nums" style="color: var(--text-secondary);"></div>
+          </div>
+
           <!-- Concentric Rings + Legend -->
           <div class="dash-hero-top">
             <div class="dash-rings-wrap" aria-label="Matchday readiness progress rings">
@@ -1982,20 +1994,6 @@
           <div id="sessionExtrasBar" class="hidden flex-wrap items-center gap-1.5 text-xs"></div>
           <div id="weatherStatusBanner" class="hidden items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-bold border"></div>
         </div>
-      </div>
-
-      <!-- Compact Gold-Trimmed Defending Champs Strip on RSVP Dashboard -->
-      <div id="rsvpDefendingChampsStrip" class="hidden gold-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#FDE047] via-[#F5C542] to-[#B45309] text-[#0B0F14] flex items-center justify-center text-base shrink-0">
-            🏆
-          </div>
-          <div class="min-w-0">
-            <div class="t-gold text-[9.5px] font-black uppercase tracking-[0.14em] text-[#F5C542] leading-tight">Defending Champs</div>
-            <div id="rsvpDefendingChampsNames" class="t-ink font-display text-lg sm:text-xl font-extrabold tracking-wide text-white leading-tight truncate"></div>
-          </div>
-        </div>
-        <div id="rsvpDefendingChampsMeta" class="t-gold text-[11px] font-bold text-[#FDE68A]/90 text-right shrink-0 whitespace-nowrap"></div>
       </div>
     </section>
 
